@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en" data-module-fixed="tasks">
+<head>
+  {{> layouts/head title="Log work · BT24 Works"}}
+</head>
+<body class="app" x-data="appShell" :data-rail="rail" :data-nav="navOpen && 'open'">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:px-3 focus:py-2 focus:rounded-sm">Skip to content</a>
+  {{!-- BACKUP (v1, week view with the quick-add form). The current page is log-work.html.
+        Works · Log work. Structure from the live Works app; people, projects and numbers are illustrative. --}}
+  {{> works/rail}}
+  <div class="app-main">
+    <div class="app-header">{{> works/topbar}}</div>
+    <main id="main" class="app-content" tabindex="-1">
+      {{> works/crumbs page="Log work" parent="Web team" parentHref="index.html"}}
+      <div class="lw" x-data="logWork">
+        {{> works/log-data}}
+        {{> works/tasks-data}}
+
+        {{#> patterns/page-header title="Log work" desc="Time you've spent on tasks. Your scrum and the sprint's remaining hours are worked out from these entries."
+              primary="Log time" primaryIcon="plus" primaryAction="week = 0; focusAdd(today)" cells="3"}}
+          <div><dt class="type-label">Today</dt><dd :data-tone="todayTotal >= target ? 'success' : ''"><b class="num" x-text="`${h(todayTotal)} h`"></b> <small x-text="todayTotal >= target ? 'target met' : `${h(target - todayTotal)} h to go`"></small></dd></div>
+          <div><dt class="type-label">This week</dt><dd><b class="num" x-text="`${h(thisWeekTotal)} h`"></b> <small class="num" x-text="`of ${target * 5} h`"></small></dd></div>
+          <div><dt class="type-label">This month</dt><dd><b class="num" x-text="`${h(monthTotal)} h`"></b> <small>November</small></dd></div>
+        {{/patterns/page-header}}
+
+        {{!-- Week: navigation, filters, and a strip with each day's hours against the target --}}
+        <section class="lw-week card" aria-labelledby="lw-week-h">
+          <div class="lw-week-bar">
+            <div class="lw-week-nav">
+              <button type="button" class="btn btn-secondary btn-icon btn-sm" aria-label="Previous week" @click="goWeek(-1)">{{icon "chevron-left"}}</button>
+              <h2 id="lw-week-h" class="lw-week-title num" x-text="week === 0 ? `This week · ${weekLabel}` : week === -1 ? `Last week · ${weekLabel}` : weekLabel"></h2>
+              <button type="button" class="btn btn-secondary btn-icon btn-sm" aria-label="Next week" @click="goWeek(1)" :disabled="week === 0">{{icon "chevron-right"}}</button>
+              <button type="button" class="btn btn-ghost btn-sm" x-show="week !== 0" x-cloak @click="goWeek(-week)">This week</button>
+            </div>
+            <div class="lw-filters">
+              <div class="input-group lw-search"><span class="lead">{{icon "search"}}</span><input class="input input-sm" type="search" placeholder="Task or note" aria-label="Search entries" x-model.debounce.150ms="q" /></div>
+              <select class="select input-sm" aria-label="Project" x-model="project">
+                <option value="">All projects</option>
+                <template x-for="(pp, k) in projects" :key="k"><option :value="k" x-text="pp.name"></option></template>
+              </select>
+              <button type="button" class="btn btn-ghost btn-sm" x-show="filtered" x-cloak @click="clearFilters()">{{icon "x"}}<span>Clear</span></button>
+            </div>
+          </div>
+          <ol class="lw-days" aria-label="Hours per day">
+            <template x-for="d in days" :key="d.date">
+              <li>
+                <button type="button" class="lw-day" :class="{ 'is-today': d.isToday, 'is-on': day === d.date, 'is-weekend': d.weekend, 'is-future': d.future }" :aria-pressed="(day === d.date).toString()" :disabled="d.future" @click="pickDay(d.date)" :aria-label="`${fmt(d.date, { weekday: 'long', day: 'numeric', month: 'long' })}: ${h(d.total)} hours`">
+                  <span class="lw-day-name" x-text="fmt(d.date, { weekday: 'short' })"></span>
+                  <span class="lw-day-date num" x-text="fmt(d.date, { day: 'numeric' })"></span>
+                  <span class="lw-day-h num" :class="{ 'is-short': d.short, 'is-zero': !d.total }" x-text="d.total ? `${h(d.total)} h` : (d.future ? '' : '—')"></span>
+                  <span class="lw-day-bar" aria-hidden="true"><i :class="d.short && 'is-short'" :style="{ width: `${d.pct}%` }"></i></span>
+                </button>
+              </li>
+            </template>
+            <li class="lw-days-total">
+              <span class="lw-day-name">Week</span>
+              <span class="lw-day-h num" x-text="`${h(weekTotal)} h`"></span>
+              <span class="lw-day-sub num" x-text="`target ${target * 5} h`"></span>
+            </li>
+          </ol>
+        </section>
+
+        <div class="lw-layout">
+          <div class="lw-main">
+            {{!-- Quick add --}}
+            <form class="lw-add card" novalidate @submit.prevent="submitAdd()" aria-labelledby="lw-add-h">
+              <h2 id="lw-add-h" class="sr-only">Log time</h2>
+              <div class="field lw-add-task">
+                <label class="label" for="lw-task">Task</label>
+                <select id="lw-task" class="select" x-model="add.key" :aria-invalid="(!!addBad.key).toString()">
+                  <option value="">Choose a task…</option>
+                  <template x-for="g in taskGroups" :key="g.p">
+                    <optgroup :label="g.name">
+                      <template x-for="tk in g.tasks" :key="tk.key"><option :value="tk.key" x-text="`${tk.key} · ${tk.title}`"></option></template>
+                    </optgroup>
+                  </template>
+                </select>
+                <p class="field-error" x-show="addBad.key" x-cloak>{{icon "alert-circle"}}<span x-text="addBad.key"></span></p>
+              </div>
+              <div class="field">
+                <label class="label" for="lw-date">Day</label>
+                <input id="lw-date" class="input num" type="date" :max="today" x-model="add.date" :aria-invalid="(!!addBad.date).toString()" />
+                <p class="field-error" x-show="addBad.date" x-cloak>{{icon "alert-circle"}}<span x-text="addBad.date"></span></p>
+              </div>
+              <div class="field">
+                <label class="label" for="lw-hours">Time</label>
+                <div class="input-group"><input id="lw-hours" class="input num" type="number" min="0.1" max="12" step="0.25" inputmode="decimal" placeholder="0.00" x-model="add.hours" :aria-invalid="(!!addBad.hours).toString()" /><span class="trail">h</span></div>
+                <p class="field-error" x-show="addBad.hours" x-cloak>{{icon "alert-circle"}}<span x-text="addBad.hours"></span></p>
+              </div>
+              <div class="field lw-add-note">
+                <label class="label" for="lw-note">What did you do?</label>
+                <input id="lw-note" class="input" type="text" maxlength="200" placeholder="e.g. Review fixes" x-model="add.note" :aria-invalid="(!!addBad.note).toString()" />
+                <p class="field-error" x-show="addBad.note" x-cloak>{{icon "alert-circle"}}<span x-text="addBad.note"></span></p>
+              </div>
+              <div class="lw-add-go"><button type="submit" class="btn btn-primary">{{icon "plus"}}<span>Log</span></button></div>
+              <div class="lw-add-quick" aria-label="Quick hours">
+                <span class="type-caption text-ink-3">Quick:</span>
+                <template x-for="v in [0.5, 1, 2, 4]" :key="v"><button type="button" class="chip-btn num" :class="Number(add.hours) === v && 'is-on'" @click="add.hours = String(v)" x-text="`${v} h`"></button></template>
+              </div>
+            </form>
+
+            {{!-- Entries by day --}}
+            <section class="lw-list" aria-label="Entries">
+              <template x-for="g in groups" :key="g.date">
+                <section class="lw-group card">
+                  <header class="lw-group-head">
+                    <h3><span x-text="fmt(g.date, { weekday: 'long', day: 'numeric', month: 'short' })"></span><span class="badge badge-accent" x-show="g.isToday">Today</span></h3>
+                    <span class="lw-group-bar" aria-hidden="true"><i :class="g.short && 'is-short'" :style="{ width: `${g.pct}%` }"></i></span>
+                    <span class="lw-group-h num" :class="g.short && 'text-warning-ink'" x-text="`${h(g.total)} h`"></span>
+                    <button type="button" class="btn btn-ghost btn-sm" @click="focusAdd(g.date)">{{icon "plus"}}<span>Log time</span></button>
+                  </header>
+                  <ul class="lw-rows">
+                    <template x-for="e in g.items" :key="e.id">
+                      <li class="lw-row" :data-entry="e.id">
+                        <span class="lw-row-h num" x-text="h(e.hours)"></span>
+                        <span class="min-w-0 lw-row-main">
+                          <span class="lw-row-task"><span class="task-swatch" :data-slot="slot(task(e.key).project)" :title="projectName(task(e.key).project)" aria-hidden="true"></span><a class="type-id lw-row-key" href="task.html" x-text="e.key"></a><a class="lw-row-title" href="task.html" x-text="task(e.key).title"></a></span>
+                          <span class="lw-row-note" x-text="e.note"></span>
+                        </span>
+                        <span class="task-status" :data-tone="status(e.key)[1]" x-text="status(e.key)[0]"></span>
+                        <div class="dropdown" x-data="dropdown">
+                          <button type="button" class="btn btn-ghost btn-icon btn-sm" x-bind="trigger" :aria-label="`Actions for ${e.key}, ${h(e.hours)} h`">{{icon "dots"}}</button>
+                          <div class="menu menu-end" x-bind="menu" x-cloak>
+                            <button type="button" class="menu-item" role="menuitem" @click="openEdit(e)">{{icon "pencil"}} Edit</button>
+                            <button type="button" class="menu-item" role="menuitem" @click="duplicate(e)">{{icon "copy"}} Log again today</button>
+                            <div class="menu-sep" role="separator"></div>
+                            <button type="button" class="menu-item is-danger" role="menuitem" @click="remove(e.id)">{{icon "trash"}} Delete</button>
+                          </div>
+                        </div>
+                      </li>
+                    </template>
+                    <li class="lw-empty" x-show="!g.items.length">Nothing logged today yet. Use the form above.</li>
+                  </ul>
+                </section>
+              </template>
+              <div class="lw-none card" x-show="!groups.length" x-cloak>
+                {{icon "clock-off"}}
+                <p x-text="filtered ? 'No entries match the filters.' : 'No time logged this week.'"></p>
+                <button type="button" class="btn btn-secondary btn-sm" x-show="filtered" @click="clearFilters()">Clear filters</button>
+              </div>
+            </section>
+          </div>
+
+          {{!-- The week by project --}}
+          <aside class="lw-side">
+            <section class="card">
+              <div class="card-header"><h2 class="card-title">By project</h2><span class="type-caption text-ink-3 num" x-text="`${h(weekTotal)} h this week`"></span></div>
+              <ul class="lw-proj">
+                <template x-for="r in byProject" :key="r.p">
+                  <li>
+                    <button type="button" class="lw-proj-btn" :class="project === r.p && 'is-on'" :aria-pressed="(project === r.p).toString()" @click="project = project === r.p ? '' : r.p" :title="project === r.p ? 'Show all projects' : `Show only ${r.name}`">
+                      <span class="lw-proj-name"><span class="task-swatch" :data-slot="slot(r.p)" aria-hidden="true"></span><span x-text="r.name"></span></span>
+                      <span class="num lw-proj-h" x-text="`${h(r.hours)} h`"></span>
+                      <span class="lw-proj-bar" aria-hidden="true"><i :data-slot="slot(r.p)" :style="{ width: `${r.pct}%` }"></i></span>
+                      <span class="num lw-proj-pct" x-text="`${Math.round(r.pct)}%`"></span>
+                    </button>
+                  </li>
+                </template>
+                <li class="task-feed-empty" x-show="!byProject.length">No time logged this week.</li>
+              </ul>
+            </section>
+            <p class="lw-tip">{{icon "info-circle"}}<span>A day under <b class="num" x-text="`${target} h`"></b> is marked in amber. The scrum and the sprint's hours left update from these entries.</span></p>
+          </aside>
+        </div>
+
+        {{!-- Edit an entry --}}
+        {{#> components/modal dialog="edit-entry" title="Edit entry" noFooter=true}}
+          <form class="grid gap-4" novalidate @submit.prevent="saveEdit()">
+            <div class="field">
+              <label class="label" for="le-task">Task</label>
+              <select id="le-task" class="select" x-model="edit.key" :aria-invalid="(!!editBad.key).toString()">
+                <template x-for="g in taskGroups" :key="g.p"><optgroup :label="g.name"><template x-for="tk in g.tasks" :key="tk.key"><option :value="tk.key" x-text="`${tk.key} · ${tk.title}`" :selected="edit.key === tk.key"></option></template></optgroup></template>
+              </select>
+            </div>
+            <div class="grid gap-4 sm:grid-cols-2">
+              <div class="field"><label class="label" for="le-date">Day</label><input id="le-date" class="input num" type="date" :max="today" x-model="edit.date" :aria-invalid="(!!editBad.date).toString()" /><p class="field-error" x-show="editBad.date">{{icon "alert-circle"}}<span x-text="editBad.date"></span></p></div>
+              <div class="field"><label class="label" for="le-hours">Time</label><div class="input-group"><input id="le-hours" class="input num" type="number" min="0.1" max="12" step="0.25" x-model="edit.hours" :aria-invalid="(!!editBad.hours).toString()" /><span class="trail">h</span></div><p class="field-error" x-show="editBad.hours">{{icon "alert-circle"}}<span x-text="editBad.hours"></span></p></div>
+            </div>
+            <div class="field"><label class="label" for="le-note">What did you do?</label><textarea id="le-note" class="textarea" rows="3" maxlength="200" x-model="edit.note" :aria-invalid="(!!editBad.note).toString()"></textarea><p class="field-error" x-show="editBad.note">{{icon "alert-circle"}}<span x-text="editBad.note"></span></p></div>
+            <div class="flex flex-wrap justify-end gap-2"><button type="button" class="btn btn-secondary" @click="hide()">Cancel</button><button type="submit" class="btn btn-primary">{{icon "check"}}<span>Save</span></button></div>
+          </form>
+        {{/components/modal}}
+      </div>
+    </main>
+  </div>
+  {{> works/create-task}}
+  {{> components/toast-region}}
+</body>
+</html>

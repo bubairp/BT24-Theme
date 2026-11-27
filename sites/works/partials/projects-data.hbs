@@ -1,0 +1,16 @@
+{{!-- Works project details (illustrative), keyed by project key. Fields follow the live Works project view.
+     Hours by status come from works/tasks-data. variance: % over the estimate allowed before a project is flagged. --}}
+<script type="application/json" data-projects>{
+  "WEB": { "name": "Company Website", "tool": "Works", "team": "Web team", "type": "Website", "parent": "", "owner": "", "scrum": "AM", "lead": "IR", "start": "2026-09-01", "quote": 160, "ballpark": 140, "variance": 20, "varianceDefault": true, "archived": false, "synced": "", "tasksSynced": "", "created": "1 Sep 2026, 10:20 AM", "updated": "26 Nov 2026, 5:58 PM" },
+  "CMS": { "name": "CMS Core", "tool": "Jira (synced)", "team": "Web team", "type": "Software", "parent": "", "owner": "SG", "scrum": "SG", "lead": "PD", "start": "2026-03-15", "quote": 420, "ballpark": 380, "variance": 15, "varianceDefault": false, "archived": false, "synced": "27 Nov 2026, 9:00 AM", "tasksSynced": "27 Nov 2026, 9:02 AM", "created": "15 Mar 2026, 11:00 AM", "updated": "27 Nov 2026, 9:02 AM" },
+  "PLG": { "name": "Studio Plugin", "tool": "Works", "team": "Web team", "type": "Software", "parent": "CMS", "owner": "", "scrum": "AM", "lead": "SG", "start": "2026-07-01", "quote": 120, "ballpark": 100, "variance": 20, "varianceDefault": true, "archived": false, "synced": "", "tasksSynced": "", "created": "1 Jul 2026, 9:30 AM", "updated": "27 Nov 2026, 6:42 AM" },
+  "INT": { "name": "Project Intake", "tool": "Works", "team": "Web team", "type": "Software", "parent": "", "owner": "", "scrum": "AM", "lead": "", "start": "2026-10-05", "quote": 300, "ballpark": 260, "variance": 20, "varianceDefault": true, "archived": false, "synced": "", "tasksSynced": "", "created": "5 Oct 2026, 12:55 PM", "updated": "27 Nov 2026, 8:55 AM" },
+  "LS": { "name": "Laravel Support", "tool": "Works", "team": "Web team", "type": "Support", "parent": "", "owner": "", "scrum": "AM", "lead": "SG", "start": "2026-11-02", "quote": 90, "ballpark": 80, "variance": 25, "varianceDefault": false, "archived": false, "synced": "", "tasksSynced": "", "created": "2 Nov 2026, 3:10 PM", "updated": "26 Nov 2026, 4:00 PM" }
+}</script>
+<script type="application/json" data-milestones>{
+  "MS-01": { "title": "Intake AI upgrade: the AI assistant", "due": "2026-12-31" },
+  "MS-02": { "title": "Fast design-to-development workflow", "due": "2026-11-23" },
+  "MS-03": { "title": "Studio plugin: core and platform", "due": "2026-11-06" },
+  "MS-05": { "title": "Laravel support: docs and mock design", "due": "2026-09-22" },
+  "MS-06": { "title": "Website content sign-off", "due": "2027-01-24" }
+}</script>

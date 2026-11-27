@@ -15,7 +15,7 @@
  *        returns the next value (or one per series). A Pause button is always shown (WCAG 2.2.2).
  *
  * Every chart has a table view (the accessible twin), CSV and PNG downloads, and re-colours itself
- * when the theme or module changes. Call `refresh(data?)` to reload: the old render stays, dimmed,
+ * when the theme or module changes. `data` may come from the page's Alpine state (it is copied). Call `refresh(data?)` to reload: the old render stays, dimmed,
  * until the new data arrives (no skeleton flash). Plain `new Chart(...)` code is themed too (vendor/chart.js).
  */
 import { readTheme } from '../charts/theme.js'
@@ -28,6 +28,9 @@ function merge(a, b) {
   for (const [k, v] of Object.entries(b)) out[k] = isObj(v) && isObj(a?.[k]) ? merge(a[k], v) : v
   return out
 }
+
+/** A plain copy of chart data. Data from an Alpine scope arrives as a reactive Proxy, which structuredClone rejects. */
+const plain = (d) => JSON.parse(JSON.stringify(d))
 
 function hasData(d) {
   if (!d) return false
@@ -72,7 +75,7 @@ export default (cfg = {}) => {
     },
 
     async load() {
-      if (cfg.data) return structuredClone(cfg.data)
+      if (cfg.data) return plain(cfg.data)
       if (cfg.url) {
         const res = await fetch(cfg.url, { headers: { Accept: 'application/json' } })
         if (!res.ok) throw new Error(`${res.status} ${res.statusText}`)
@@ -157,7 +160,7 @@ export default (cfg = {}) => {
     async refresh(next) {
       this.busy = true
       try {
-        _.data = next ?? (await this.load())
+        _.data = next ? plain(next) : await this.load()
         this.state = hasData(_.data) ? 'ready' : 'empty'
         await this.$nextTick()
         await new Promise(requestAnimationFrame) // x-show reveals the canvas box a frame later

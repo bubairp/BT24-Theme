@@ -41,6 +41,9 @@ import scrum from './components/scrum'
 import taskDetail from './components/taskDetail'
 import inbox from './components/inbox'
 import tabScroller from './components/tabScroller'
+import projectDetail from './components/projectDetail'
+import projectForm from './components/projectForm'
+import logWork from './components/logWork'
 import appShell, { railSection } from './components/appShell'
 import detailPanel from './components/detailPanel'
 import kanban from './components/kanban'
@@ -84,6 +87,9 @@ export function register(A = Alpine) {
   A.data('taskDetail', taskDetail)
   A.data('inbox', inbox)
   A.data('tabScroller', tabScroller)
+  A.data('projectDetail', projectDetail)
+  A.data('projectForm', projectForm)
+  A.data('logWork', logWork)
   // Patterns
   A.data('appShell', appShell)
   A.data('railSection', railSection)

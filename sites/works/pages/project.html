@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en" data-module-fixed="tasks">
+<head>
+  {{> layouts/head title="Project · BT24 Works"}}
+</head>
+<body class="app" x-data="appShell" :data-rail="rail" :data-nav="navOpen && 'open'">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:px-3 focus:py-2 focus:rounded-sm">Skip to content</a>
+  {{!-- Works · Project details (project.html?key=INT). Fields follow the live Works project view (key, name, tool, team,
+        type, parent, product owner, scrum master, lead developer, sync times, quote and ballpark hours, variance
+        threshold, start date, archived, created / updated, task hours by status). People and numbers are illustrative. --}}
+  {{> works/rail}}
+  <div class="app-main">
+    <div class="app-header">{{> works/topbar}}</div>
+    <main id="main" class="app-content" tabindex="-1">
+      <div class="project-page" x-data="projectDetail({ fallback: 'INT' })">
+        {{> works/projects-data}}
+        {{> works/tasks-data}}
+
+        <nav class="breadcrumb page-crumbs" aria-label="Breadcrumb"><ol>
+          <li><a href="index.html">{{icon "home"}}<span>Works</span></a></li>
+          <li><a href="projects.html">Projects</a></li>
+          <li><span aria-current="page" x-text="key"></span></li>
+        </ol></nav>
+
+        {{!-- Header --}}
+        <header class="project-head">
+          <div class="project-head-main">
+            <h1 class="project-title"><span class="task-swatch" :data-slot="slot" aria-hidden="true"></span><span class="type-id project-key" x-text="key"></span><span x-text="p.name"></span>
+              <span class="task-status" :data-tone="p.archived ? 'neutral' : 'success'" x-text="p.archived ? 'Archived' : 'Active'"></span></h1>
+            <p class="project-sub"><span x-text="p.type"></span><span aria-hidden="true">·</span><span x-text="p.team"></span><span aria-hidden="true">·</span><span>Scrum master <b x-text="person(p.scrum) || '—'"></b></span><span aria-hidden="true">·</span><span x-text="`Tracked in ${p.tool}`"></span></p>
+          </div>
+          <div class="project-head-actions">
+            <button type="button" class="btn btn-primary btn-sm" @click="openEdit()">{{icon "pencil"}}<span>Edit</span></button>
+            <div class="dropdown" x-data="dropdown">
+              <button type="button" class="btn btn-secondary btn-icon btn-sm" x-bind="trigger" aria-label="More actions">{{icon "dots-vertical"}}</button>
+              <div class="menu menu-end" x-bind="menu" x-cloak>
+                <button type="button" class="menu-item" role="menuitem" @click="copyLink()">{{icon "link"}} Copy link</button>
+                <a class="menu-item" role="menuitem" href="projects.html">{{icon "arrow-left"}} Back to all projects</a>
+                <div class="menu-sep" role="separator"></div>
+                <button type="button" class="menu-item" :class="!p.archived && 'is-danger'" role="menuitem" @click="toggleArchive()"><span x-show="!p.archived">{{icon "archive"}}</span><span x-show="p.archived">{{icon "restore"}}</span> <span x-text="p.archived ? 'Restore project' : 'Archive project'"></span></button>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        {{!-- At a glance --}}
+        <dl class="today project-stats">
+          <div data-tone="accent">{{icon "list-check" class="today-icon"}}<dt class="type-label">Open tasks</dt><dd><span class="num" x-text="total.open"></span> <small class="num" x-text="`of ${total.count}`"></small></dd><p class="today-status num" x-text="`${total.count - total.open} done`"></p></div>
+          <div>{{icon "hourglass" class="today-icon"}}<dt class="type-label">Estimated</dt><dd><span class="num" x-text="h(total.est)"></span> <small>h</small></dd><p class="today-status num" x-text="`quote ${h(p.quote)} h · ballpark ${h(p.ballpark)} h`"></p></div>
+          <div>{{icon "clock" class="today-icon"}}<dt class="type-label">Spent</dt><dd><span class="num" x-text="h(total.spent)"></span> <small>h</small></dd><p class="today-status"><span class="task-time-bar" aria-hidden="true"><i :style="{ width: `${total.pct}%` }"></i></span> <span class="num" x-text="`${Math.round(total.pct)}% of the estimate`"></span></p></div>
+          <div :data-tone="variance.over ? 'danger' : (variance.pct > 0 ? 'warning' : 'success')">{{icon "chart-line" class="today-icon"}}<dt class="type-label">Variance on done work</dt><dd><span class="num" x-text="`${variance.pct > 0 ? '+' : ''}${variance.pct}%`"></span></dd><p class="today-status num" x-text="`threshold ${p.variance}%${p.varianceDefault ? ' (team default)' : ''}`"></p></div>
+        </dl>
+
+        {{!-- Tabs: Overview (what needs attention), Tasks (full width), Details (every field). The tab is in the URL hash. --}}
+        <div class="tabs project-tabs" role="tablist" aria-label="Project sections" @keydown.right.prevent="nextTab(1)" @keydown.left.prevent="nextTab(-1)">
+          <template x-for="tb in tabs" :key="tb.id">
+            <button type="button" class="tab" role="tab" :id="`pt-${tb.id}`" :aria-controls="`pp-${tb.id}`" :aria-selected="(tab === tb.id).toString()" :tabindex="tab === tb.id ? 0 : -1" @click="tab = tb.id">
+              <span x-text="tb.label"></span><span class="badge num" x-show="tb.id === 'tasks'" x-text="total.count"></span>
+            </button>
+          </template>
+        </div>
+
+        {{!-- Overview --}}
+        <div class="project-layout" role="tabpanel" id="pp-overview" aria-labelledby="pt-overview" x-show="tab === 'overview'">
+          <div class="project-main">
+            {{!-- Current sprint: this project's part of it --}}
+            <section class="card" aria-labelledby="h-psprint">
+              <div class="card-header">
+                <div class="min-w-0"><h2 id="h-psprint" class="card-title">Current sprint · November W4</h2><p class="type-caption text-ink-3 num">24 – 30 Nov 2026 · day 4 of 7</p></div>
+                <a class="link type-small" href="sprint-board.html">Sprint board</a>
+              </div>
+              <template x-if="sprint.count">
+                <div>
+                  <div class="project-sprint-sum">
+                    <p class="num"><b x-text="`${sprint.done} of ${sprint.count}`"></b> done <span class="text-ink-3" x-text="`· ${h(sprint.spent)} of ${h(sprint.est)} h spent`"></span></p>
+                    <p class="num" :class="sprint.left < 0 ? 'text-danger-ink' : 'text-ink-2'" x-text="sprint.left < 0 ? `${h(-sprint.left)} h over` : `${h(sprint.left)} h left`"></p>
+                    <span class="scrum-meter-bar" aria-hidden="true"><i :style="{ width: `${sprint.pct}%` }"></i></span>
+                  </div>
+                  <ul class="project-sprint-list">
+                    <template x-for="t in sprint.tasks" :key="t.key">
+                      <li :class="t.status === 'done' && 'is-done'">
+                        <a class="type-id" href="task.html" x-text="t.key"></a>
+                        <a class="project-sprint-title" href="task.html" x-text="t.title"></a>
+                        <span class="task-status" :data-tone="tone(t.status)" x-text="statusLabel(t.status)"></span>
+                        <span class="avatar avatar-xs" :class="!t.assignee && 'avatar-neutral'" :title="person(t.assignee) || 'Unassigned'"><span x-text="initials(t.assignee) || '–'"></span></span>
+                        <span class="num project-sprint-left" :class="t.status !== 'done' && (t.estimate ?? 0) - (t.spent ?? 0) < 0 && 'text-danger-ink'" x-text="t.status === 'done' ? 'done' : `${h((t.estimate ?? 0) - (t.spent ?? 0))} h`"></span>
+                      </li>
+                    </template>
+                  </ul>
+                </div>
+              </template>
+              <p class="task-feed-empty" x-show="!sprint.count">No tasks from this project in the current sprint.</p>
+              <p class="project-sprint-foot" x-show="sprint.backlog"><span class="num" x-text="`${sprint.backlog} more ${sprint.backlog === 1 ? 'task is' : 'tasks are'} in the backlog`"></span> · <a class="link" href="backlog.html">Open the backlog</a></p>
+            </section>
+
+            <section class="card" aria-labelledby="h-hours">
+              <div class="card-header"><h2 id="h-hours" class="card-title">Task hours by status</h2><span class="type-caption text-ink-3">Estimation and spent, from the project's tasks</span></div>
+              <div class="table-wrap">
+                <table class="table project-hours">
+                  <thead><tr><th scope="col">Status</th><th scope="col" class="num">Tasks</th><th scope="col" class="num">Estimation</th><th scope="col" class="num">Spent</th><th scope="col" class="num">Left</th><th scope="col" class="ph-bar"><span class="sr-only">Progress</span></th></tr></thead>
+                  <tbody>
+                    <template x-for="r in rows" :key="r.cat">
+                      <tr :class="!r.count && 'is-empty'">
+                        <th scope="row"><span class="task-status" :data-tone="r.tone" x-text="r.label"></span></th>
+                        <td class="num" x-text="r.count"></td>
+                        <td class="num" x-text="`${h(r.est)} h`"></td>
+                        <td class="num" x-text="`${h(r.spent)} h`"></td>
+                        <td class="num" :class="r.left < 0 && 'text-danger-ink'" x-text="r.left < 0 ? `${h(-r.left)} h over` : `${h(r.left)} h`"></td>
+                        <td class="ph-bar"><span class="scrum-meter-bar" :class="r.over && 'is-over'" aria-hidden="true"><i :style="{ width: `${r.pct}%` }"></i></span></td>
+                      </tr>
+                    </template>
+                  </tbody>
+                  <tfoot><tr><th scope="row">Total</th><td class="num" x-text="total.count"></td><td class="num" x-text="`${h(total.est)} h`"></td><td class="num" x-text="`${h(total.spent)} h`"></td><td class="num" :class="total.left < 0 && 'text-danger-ink'" x-text="`${h(total.left)} h`"></td><td class="ph-bar"><span class="scrum-meter-bar" aria-hidden="true"><i :style="{ width: `${total.pct}%` }"></i></span></td></tr></tfoot>
+                </table>
+              </div>
+            </section>
+          </div>
+
+          <aside class="project-side" aria-label="Milestones, team and people">
+            <section class="card">
+              <div class="card-header"><h2 class="card-title">Milestones</h2><a class="link type-small" href="milestones.html">All</a></div>
+              <ul class="project-ms">
+                <template x-for="m in milestones" :key="m.id">
+                  <li>
+                    <p class="project-ms-head"><span class="type-id" x-text="m.id"></span><a class="project-ms-title" href="milestones.html" x-text="m.title"></a></p>
+                    <span class="scrum-meter-bar" :class="m.late && 'is-over'" aria-hidden="true"><i :style="{ width: `${m.pct}%` }"></i></span>
+                    <p class="project-ms-meta num"><span x-text="`${m.done} of ${m.count} done · ${h(m.left)} h left`"></span><span :class="m.late ? 'text-danger-ink' : ''" x-text="`${m.due} · ${m.when}`"></span></p>
+                  </li>
+                </template>
+                <li class="task-feed-empty" x-show="!milestones.length">No milestones on this project's tasks.</li>
+              </ul>
+            </section>
+
+            <section class="card">
+              <div class="card-header"><h2 class="card-title">Team</h2><span class="type-caption text-ink-3">Open tasks and hours left</span></div>
+              <ul class="task-projects">
+                <template x-for="r in team" :key="r.key">
+                  <li>
+                    <span class="avatar avatar-sm" :class="!r.key && 'avatar-neutral'" aria-hidden="true"><span x-text="initials(r.key) || '–'"></span></span>
+                    <span class="min-w-0"><span class="task-projects-name" x-text="person(r.key) || 'Unassigned'"></span><span class="task-projects-meta num" x-text="`${r.count} open ${r.count === 1 ? 'task' : 'tasks'}`"></span></span>
+                    <span class="task-projects-hours num" :class="r.left < 0 && 'text-danger-ink'"><span x-text="`${h(r.left)} h`"></span><small>left</small></span>
+                  </li>
+                </template>
+                <li class="task-feed-empty" x-show="!team.length">No open tasks.</li>
+              </ul>
+            </section>
+
+            <section class="card">
+              <div class="card-header"><h2 class="card-title">People</h2><button type="button" class="link type-small" @click="tab = 'details'">All details</button></div>
+              <dl class="prop-list project-people">
+                <template x-for="r in [['Product owner', p.owner], ['Scrum master', p.scrum], ['Lead developer', p.lead]]" :key="r[0]">
+                  <div class="prop-row"><dt x-text="r[0]"></dt><dd>
+                    <template x-if="r[1]"><span class="prop-static"><span class="avatar avatar-xs" aria-hidden="true"><span x-text="initials(r[1])"></span></span><span x-text="person(r[1])"></span></span></template>
+                    <template x-if="!r[1]"><span class="prop-static text-ink-3">Not set</span></template>
+                  </dd></div>
+                </template>
+              </dl>
+            </section>
+          </aside>
+        </div>
+
+        {{!-- Tasks --}}
+        <section class="project-panel" role="tabpanel" id="pp-tasks" aria-labelledby="pt-tasks" x-show="tab === 'tasks'" x-cloak>
+          <header class="dash-section-head"><div><h2>Tasks</h2><p>Every task in this project, by status</p></div><a :href="`all-tasks.html?project=${key}`">Open in All tasks{{icon "arrow-right" class="ti-sm"}}</a></header>
+          {{#> patterns/task-list id="project-tasks" label="Tasks in this project" hide="project" opts="project: '$url', projectFallback: 'INT', groupBy: ['status']"}}
+            {{> works/tasks-data}}
+          {{/patterns/task-list}}
+        </section>
+
+        {{!-- Details: the live project view's fields in four groups. Each group's pencil opens Edit at its first field. --}}
+        <section class="project-details" role="tabpanel" id="pp-details" aria-labelledby="pt-details" x-show="tab === 'details'" x-cloak>
+          {{!-- General --}}
+          <section class="pd-group" aria-labelledby="pd-general">
+            <header class="pd-head">{{icon "info-circle"}}<h2 id="pd-general">General</h2><button type="button" class="btn btn-ghost btn-icon btn-sm" aria-label="Edit general" @click="openEdit('ep-name')">{{icon "pencil"}}</button></header>
+            <dl class="pd-list">
+              <div class="pd-row"><dt>Key</dt><dd><span class="type-id pd-key" x-text="key"></span><button type="button" class="btn btn-ghost btn-icon btn-sm pd-copy" aria-label="Copy link to this project" title="Copy link" @click="copyLink()">{{icon "copy"}}</button></dd></div>
+              <div class="pd-row"><dt>Name</dt><dd class="pd-strong" x-text="p.name"></dd></div>
+              <div class="pd-row"><dt>Status</dt><dd><span class="task-status" :data-tone="p.archived ? 'neutral' : 'success'" x-text="p.archived ? 'Archived' : 'Active'"></span><span class="pd-hint" x-text="p.archived ? 'hidden from boards and the backlog' : ''"></span></dd></div>
+              <div class="pd-row"><dt>Project type</dt><dd x-text="orNone(p.type)"></dd></div>
+              <div class="pd-row"><dt>Team</dt><dd x-text="p.team"></dd></div>
+              <div class="pd-row"><dt>Tracked in</dt><dd><span class="badge" :class="p.synced && 'badge-info'" x-text="p.tool"></span></dd></div>
+              <div class="pd-row"><dt>Parent project</dt><dd>
+                <template x-if="p.parent"><a class="pd-chip" :href="`project.html?key=${p.parent}`"><span class="type-id" x-text="p.parent"></span><span x-text="projects[p.parent]?.name"></span></a></template>
+                <template x-if="!p.parent"><span class="text-ink-3">None (top level)</span></template>
+              </dd></div>
+            </dl>
+          </section>
+
+          {{!-- People --}}
+          <section class="pd-group" aria-labelledby="pd-people">
+            <header class="pd-head">{{icon "users"}}<h2 id="pd-people">People</h2><button type="button" class="btn btn-ghost btn-icon btn-sm" aria-label="Edit people" @click="openEdit('ep-owner')">{{icon "pencil"}}</button></header>
+            <ul class="pd-people">
+              <template x-for="r in [['Product owner', p.owner, 'ep-owner'], ['Scrum master', p.scrum, 'ep-scrum'], ['Lead developer', p.lead, 'ep-lead']]" :key="r[0]">
+                <li>
+                  <span class="avatar avatar-sm" :class="!r[1] && 'avatar-neutral'" aria-hidden="true"><span x-text="initials(r[1]) || '?'"></span></span>
+                  <span class="min-w-0"><span class="pd-person" :class="!r[1] && 'text-ink-3'" x-text="person(r[1]) || 'Not set'"></span><span class="pd-role" x-text="r[0]"></span></span>
+                  <button type="button" class="link type-small" x-show="!r[1]" @click="openEdit(r[2])">Assign</button>
+                </li>
+              </template>
+            </ul>
+            <p class="pd-foot num" x-text="`${team.filter((r) => r.key).length} ${team.filter((r) => r.key).length === 1 ? 'person has' : 'people have'} open tasks here`"></p>
+          </section>
+
+          {{!-- Planning and hours --}}
+          <section class="pd-group" aria-labelledby="pd-plan">
+            <header class="pd-head">{{icon "calendar-stats"}}<h2 id="pd-plan">Planning and hours</h2><button type="button" class="btn btn-ghost btn-icon btn-sm" aria-label="Edit planning" @click="openEdit('ep-start')">{{icon "pencil"}}</button></header>
+            <dl class="pd-list">
+              <div class="pd-row"><dt>Start date</dt><dd><span class="num" x-text="fmtDate(p.start)"></span><span class="pd-hint num" x-text="running"></span></dd></div>
+              <div class="pd-row"><dt>Quote hours</dt><dd><span class="num" x-text="`${h(p.quote)} h`"></span><span class="pd-hint">agreed with the client</span></dd></div>
+              <div class="pd-row"><dt>Ballpark hours</dt><dd><span class="num" x-text="`${h(p.ballpark)} h`"></span><span class="pd-hint">internal estimate</span></dd></div>
+              <div class="pd-row pd-row-wide"><dt>Estimated in tasks</dt><dd>
+                <span class="pd-use"><span class="num" x-text="`${h(total.est)} of ${h(p.quote)} h quoted`"></span><span class="num" :class="quoteUse > 100 ? 'text-danger-ink' : 'text-ink-3'" x-text="`${Math.round(quoteUse)}%`"></span></span>
+                <span class="scrum-meter-bar" :class="quoteUse > 100 && 'is-over'" aria-hidden="true"><i :style="{ width: `${Math.min(100, quoteUse)}%` }"></i></span>
+              </dd></div>
+              <div class="pd-row"><dt>Variance threshold</dt><dd><span class="num" x-text="`${p.variance}%`"></span><span class="pd-hint" x-text="p.varianceDefault ? 'team default' : 'set for this project'"></span></dd></div>
+            </dl>
+          </section>
+
+          {{!-- Sync and history --}}
+          <section class="pd-group" aria-labelledby="pd-sync">
+            <header class="pd-head">{{icon "refresh"}}<h2 id="pd-sync">Sync and history</h2></header>
+            <dl class="pd-list">
+              <div class="pd-row"><dt>Project synced</dt><dd><span class="dot" :data-tone="p.synced ? 'success' : 'neutral'" aria-hidden="true"></span><span :class="!p.synced && 'text-ink-3'" x-text="p.synced || 'Not synced'"></span></dd></div>
+              <div class="pd-row"><dt>Tasks synced</dt><dd><span class="dot" :data-tone="p.tasksSynced ? 'success' : 'neutral'" aria-hidden="true"></span><span :class="!p.tasksSynced && 'text-ink-3'" x-text="p.tasksSynced || 'Not synced'"></span></dd></div>
+              <div class="pd-row"><dt>Created</dt><dd x-text="p.created"></dd></div>
+              <div class="pd-row"><dt>Last updated</dt><dd x-text="p.updated"></dd></div>
+            </dl>
+            <p class="pd-foot" x-show="!p.synced">Tracked in Works, so there is nothing to sync.</p>
+          </section>
+        </section>
+
+        {{!-- Edit project --}}
+        {{#> components/modal dialog="edit-project" title="Edit project" size="lg" noFooter=true}}
+          <form class="grid gap-4" novalidate @submit.prevent="saveEdit()">
+            <div class="grid gap-4 sm:grid-cols-2">
+              <div class="field"><label class="label" for="ep-name">Name <span class="text-danger-ink" aria-hidden="true">*</span></label>
+                <input id="ep-name" class="input" type="text" maxlength="80" required x-model="draft.name" :aria-invalid="draftBad.name.toString()" />
+                <p class="field-error" x-show="draftBad.name">Enter the project name.</p></div>
+              <div class="field"><label class="label" for="ep-type">Project type</label>
+                <select id="ep-type" class="select" x-model="draft.type"><template x-for="o in ['Software', 'Website', 'Support', 'Internal']" :key="o"><option :value="o" x-text="o" :selected="draft.type === o"></option></template></select></div>
+            </div>
+            <div class="grid gap-4 sm:grid-cols-3">
+              <template x-for="f in [['owner', 'Product owner'], ['scrum', 'Scrum master'], ['lead', 'Lead developer']]" :key="f[0]">
+                <div class="field"><label class="label" :for="`ep-${f[0]}`" x-text="f[1]"></label>
+                  <select class="select" :id="`ep-${f[0]}`" x-model="draft[f[0]]"><option value="">Not set</option><template x-for="(pp, k) in people" :key="k"><option :value="k" x-text="pp.name" :selected="draft[f[0]] === k"></option></template></select></div>
+              </template>
+            </div>
+            <div class="grid gap-4 sm:grid-cols-4">
+              <div class="field"><label class="label" for="ep-start">Start date</label><input id="ep-start" class="input" type="date" x-model="draft.start" /></div>
+              <div class="field"><label class="label" for="ep-quote">Quote hours</label><div class="input-group"><input id="ep-quote" class="input num" type="number" min="0" step="1" x-model.number="draft.quote" /><span class="trail">h</span></div></div>
+              <div class="field"><label class="label" for="ep-ball">Ballpark hours</label><div class="input-group"><input id="ep-ball" class="input num" type="number" min="0" step="1" x-model.number="draft.ballpark" /><span class="trail">h</span></div></div>
+              <div class="field"><label class="label" for="ep-var">Variance threshold</label><div class="input-group"><input id="ep-var" class="input num" type="number" min="0" max="100" step="1" x-model.number="draft.variance" @input="draft.varianceDefault = false" :aria-invalid="draftBad.variance.toString()" /><span class="trail">%</span></div>
+                <p class="field-error" x-show="draftBad.variance">0 to 100.</p></div>
+            </div>
+            <label class="check"><input type="checkbox" class="checkbox" x-model="draft.archived" /><span class="check-text">Archived (hidden from boards and the backlog)</span></label>
+            <div class="flex justify-end gap-2 pt-1"><button type="button" class="btn btn-secondary" @click="hide()">Cancel</button><button type="submit" class="btn btn-primary">{{icon "check"}}<span>Save</span></button></div>
+          </form>
+        {{/components/modal}}
+      </div>
+    </main>
+  </div>
+  {{> works/create-task}}
+  {{> components/toast-region}}
+</body>
+</html>

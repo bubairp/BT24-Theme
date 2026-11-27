@@ -13,6 +13,7 @@
  *                  (default ['project']); the "Group by" switch sets one level
  *         scope    'sprint' (current sprint only) | 'backlog' (not in a sprint) | 'all' (default)
  *         mine     a people key: only tasks assigned to them (My page widgets)
+ *         project  a project key, or '$url' to read ?key= from the address (projectFallback when it's missing)
  *         open     true: hide done tasks · over  true: only tasks over their estimate · limit  show at most n rows
  *         category start filtered to a status category (todo | inprogress | qa | done) · sort  start sorted by a column
  *         taskHref link pattern, {key} is replaced (default 'task.html?key={key}')
@@ -44,6 +45,7 @@ export default (cfg = {}) => {
     people: {},
     projects: {},
     all: [],
+    onlyProject: '',
     showDone: true,
     q: '',
     project: '',
@@ -70,6 +72,11 @@ export default (cfg = {}) => {
         this.projects[k].slot = this.projects[k].color ?? (i < 6 ? i + 1 : 'other')
       })
       this.all = data.tasks ?? []
+      // project: 'WEB' shows one project; project: '$url' takes it from ?key= (else projectFallback)
+      // ?project=KEY presets the Project filter (e.g. All tasks opened from a project page)
+      const preset = new URLSearchParams(location.search).get('project')
+      if (preset && !cfg.project) this.project = preset
+      this.onlyProject = cfg.project === '$url' ? new URLSearchParams(location.search).get('key') || cfg.projectFallback || '' : cfg.project || ''
       this.showDone = !cfg.open
       // A widget board's "Configure view…" sends { target: <this list's id>, groupBy, sort, showDone, hide }
       // Another list on the page changed a task: keep this copy in step
@@ -93,6 +100,7 @@ export default (cfg = {}) => {
         (t) =>
           (scope === 'all' || (scope === 'sprint' ? t.sprint : !t.sprint)) &&
           (!cfg.mine || t.assignee === cfg.mine) &&
+          (!this.onlyProject || t.project === this.onlyProject) &&
           (!cfg.over || (t.spent ?? 0) > (t.estimate ?? 0)) &&
           (this.showDone || t.status !== 'done'),
       )

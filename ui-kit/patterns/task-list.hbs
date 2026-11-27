@@ -20,7 +20,7 @@
   <div class="tasks-toolbar">
     <div class="tasks-filters" role="group" aria-label="Filter tasks">
       <div class="tasks-search">{{icon "search"}}<input class="input input-sm" type="search" x-model="q" placeholder="Search key or title" aria-label="Search tasks by key or title" /></div>
-      <select class="select input-sm" x-model="project" aria-label="Project"><option value="">All projects</option><template x-for="o in options.projects" :key="o.value"><option :value="o.value" x-text="o.label"></option></template></select>
+      <select class="select input-sm" x-model="project" aria-label="Project" x-show="!onlyProject"><option value="">All projects</option><template x-for="o in options.projects" :key="o.value"><option :value="o.value" x-text="o.label"></option></template></select>
       <select class="select input-sm" x-model="assignee" aria-label="Assignee"><option value="">Everyone</option><template x-for="o in options.people" :key="o.value"><option :value="o.value" x-text="o.label"></option></template></select>
       <select class="select input-sm" x-model="priority" aria-label="Priority"><option value="">Any priority</option><option value="highest">Highest</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select>
       <select class="select input-sm" x-model="type" aria-label="Type"><option value="">Any type</option><template x-for="o in options.types" :key="o"><option :value="o" x-text="o[0].toUpperCase() + o.slice(1)"></option></template></select>

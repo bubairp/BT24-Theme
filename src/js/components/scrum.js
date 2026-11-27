@@ -49,7 +49,7 @@ export default () => {
     at: 0,
     noteFor: null,
     draft: '',
-    logOpen: true,
+    logOpen: false, // work log starts collapsed (the header shows entries and hours)
     tried: false, // Submit pressed with gaps: show the errors
     // Add task picker: key → { plan, note }
     q: '',

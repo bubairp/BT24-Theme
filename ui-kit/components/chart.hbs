@@ -11,11 +11,12 @@
   url      fetch the data instead of the JSON script
   points   "3,5,4,8": a plain list of values (sparklines)      name  the series name for points
   bare=true    no panel chrome (for a chart inside your own card)
+  attrs    raw extra attributes on the figure, e.g. attrs="x-effect=\"…\"" to redraw when page data changes (call refresh(data))
   noTools=true no Chart/Table switch or downloads (only for decorative repeats; the table view is the accessible twin)
   Every chart has a table view, CSV and PNG downloads, and re-colours itself with the theme and module.
 --}}
 <figure class="chart{{#if bare}} chart-bare{{/if}}{{#if class}} {{class}}{{/if}}" {{#if id}}id="{{id}}" {{/if}}
-        x-data="chart({ kind: '{{kind}}'{{#if url}}, url: '{{url}}'{{/if}}{{#if description}}, description: '{{description}}'{{/if}}{{#if points}}, data: { data: [{{points}}], name: '{{name}}' }{{/if}}{{#if opts}}, {{{opts}}}{{/if}} })">
+        x-data="chart({ kind: '{{kind}}'{{#if url}}, url: '{{url}}'{{/if}}{{#if description}}, description: '{{description}}'{{/if}}{{#if points}}, data: { data: [{{points}}], name: '{{name}}' }{{/if}}{{#if opts}}, {{{opts}}}{{/if}} })"{{#if attrs}} {{{attrs}}}{{/if}}>
   {{> @partial-block}}
   {{#unless bare}}
   <figcaption class="chart-head">

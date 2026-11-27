@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en" data-module-fixed="tasks">
+<head>
+  {{> layouts/head title="Add project · BT24 Works"}}
+</head>
+<body class="app" x-data="appShell" :data-rail="rail" :data-nav="navOpen && 'open'">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:px-3 focus:py-2 focus:rounded-sm">Skip to content</a>
+  {{!-- Works · Add project. Fields follow the live Add Project form (name, key, project type, team, product owner,
+        scrum master, lead developer, parent project, initial quote / ballpark, variance threshold). Data is illustrative. --}}
+  {{> works/rail}}
+  <div class="app-main">
+    <div class="app-header">{{> works/topbar}}</div>
+    <main id="main" class="app-content" tabindex="-1">
+      {{> works/crumbs page="Add project" parent="Projects" parentHref="projects.html"}}
+      {{> patterns/page-header title="Add project" plain=true desc="A project groups tasks, sprints and hours for one piece of client or internal work."}}
+
+      <div class="np-page" x-data="formPage">
+       <div x-data="projectForm({ team: 'Web team', scrum: 'AM', defaultVariance: 20 })">
+        {{> works/projects-data}}
+        {{> works/tasks-data}}
+        <form class="form-page" novalidate @submit.prevent="submit()" x-show="!created">
+
+          {{!-- Project --}}
+          <section class="form-section" aria-labelledby="np-s1">
+            <div class="form-section-head"><h2 id="np-s1">Project</h2><p>The key is short and starts every task ID in this project, like PLG-12.</p></div>
+            <div class="form-section-fields">
+              <div class="field span-2">
+                <label class="label" for="np-name">Name<span class="req" aria-hidden="true">*</span></label>
+                <input id="np-name" class="input" type="text" maxlength="80" autocomplete="off" placeholder="e.g. Customer Portal" x-model="f.name" :aria-invalid="(!!err('name')).toString()" aria-describedby="np-name-e" required />
+                <p class="field-error" id="np-name-e" x-show="err('name')" x-cloak>{{icon "alert-circle"}}<span x-text="err('name')"></span></p>
+              </div>
+              <div class="field">
+                <label class="label" for="np-key">Key<span class="req" aria-hidden="true">*</span></label>
+                <input id="np-key" class="input type-id np-key" type="text" maxlength="6" autocomplete="off" spellcheck="false" placeholder="CP" :value="f.key" @input="typeKey($event.target.value); $event.target.value = f.key" :aria-invalid="(!!err('key')).toString()" aria-describedby="np-key-h np-key-e" required />
+                <p class="hint np-key-hint" id="np-key-h" x-show="!err('key')">
+                  <template x-if="keyOk"><span>{{icon "circle-check" class="text-success-ink"}}<span x-text="`Tasks will be ${f.key}-1, ${f.key}-2 …`"></span></span></template>
+                  <template x-if="!keyOk"><span x-text="f.key && errors.key ? errors.key : 'Suggested from the name; type to change it.'"></span></template>
+                </p>
+                <p class="field-error" id="np-key-e" x-show="err('key')" x-cloak>{{icon "alert-circle"}}<span x-text="err('key')"></span></p>
+              </div>
+              <div class="field">
+                <label class="label" for="np-type">Project type<span class="req" aria-hidden="true">*</span></label>
+                <select id="np-type" class="select" x-model="f.type" :aria-invalid="(!!err('type')).toString()" required>
+                  <option value="">Choose…</option>
+                  <template x-for="o in types" :key="o"><option :value="o" x-text="o"></option></template>
+                </select>
+                <p class="field-error" x-show="err('type')" x-cloak>{{icon "alert-circle"}}<span x-text="err('type')"></span></p>
+              </div>
+              <div class="field">
+                <label class="label" for="np-team">Team<span class="req" aria-hidden="true">*</span></label>
+                <select id="np-team" class="select" x-model="f.team" :aria-invalid="(!!err('team')).toString()" required>
+                  <option value="">Choose…</option>
+                  <template x-for="o in teams" :key="o"><option :value="o" x-text="o" :selected="f.team === o"></option></template>
+                </select>
+                <p class="field-error" x-show="err('team')" x-cloak>{{icon "alert-circle"}}<span x-text="err('team')"></span></p>
+              </div>
+              <div class="field">
+                <label class="label" for="np-parent">Parent project <span class="opt">(optional)</span></label>
+                <select id="np-parent" class="select" x-model="f.parent">
+                  <option value="">None (top level)</option>
+                  <template x-for="(pp, k) in projects" :key="k"><option :value="k" x-text="`${k} · ${pp.name}`"></option></template>
+                </select>
+              </div>
+            </div>
+          </section>
+
+          {{!-- People --}}
+          <section class="form-section" aria-labelledby="np-s2">
+            <div class="form-section-head"><h2 id="np-s2">People</h2><p>The scrum master runs this project's sprints and daily scrum. The others can be set later.</p></div>
+            <div class="form-section-fields np-3">
+              <div class="field">
+                <label class="label" for="np-scrum">Scrum master<span class="req" aria-hidden="true">*</span></label>
+                <select id="np-scrum" class="select" x-model="f.scrum" :aria-invalid="(!!err('scrum')).toString()" required>
+                  <option value="">Choose…</option>
+                  <template x-for="(pp, k) in people" :key="k"><option :value="k" x-text="pp.name" :selected="f.scrum === k"></option></template>
+                </select>
+                <p class="field-error" x-show="err('scrum')" x-cloak>{{icon "alert-circle"}}<span x-text="err('scrum')"></span></p>
+              </div>
+              <div class="field">
+                <label class="label" for="np-owner">Product owner <span class="opt">(optional)</span></label>
+                <select id="np-owner" class="select" x-model="f.owner">
+                  <option value="">Not set</option>
+                  <template x-for="(pp, k) in people" :key="k"><option :value="k" x-text="pp.name"></option></template>
+                </select>
+              </div>
+              <div class="field">
+                <label class="label" for="np-lead">Lead developer <span class="opt">(optional)</span></label>
+                <select id="np-lead" class="select" x-model="f.lead">
+                  <option value="">Not set</option>
+                  <template x-for="(pp, k) in people" :key="k"><option :value="k" x-text="pp.name"></option></template>
+                </select>
+              </div>
+            </div>
+          </section>
+
+          {{!-- Hours --}}
+          <section class="form-section" aria-labelledby="np-s3">
+            <div class="form-section-head"><h2 id="np-s3">Hours</h2><p>From the offer. The project page compares the tasks' estimates with the quote.</p></div>
+            <div class="form-section-fields">
+              <div class="field">
+                <label class="label" for="np-quote">Initial quote <span class="opt">(optional)</span></label>
+                <div class="input-group"><input id="np-quote" class="input num" type="number" min="0" step="0.5" inputmode="decimal" placeholder="0" x-model="f.quote" :aria-invalid="(!!err('quote')).toString()" /><span class="trail">h</span></div>
+                <p class="hint" x-show="!err('quote')">Hours agreed with the client.</p>
+                <p class="field-error" x-show="err('quote')" x-cloak>{{icon "alert-circle"}}<span x-text="err('quote')"></span></p>
+              </div>
+              <div class="field">
+                <label class="label" for="np-ball">Initial ballpark <span class="opt">(optional)</span></label>
+                <div class="input-group"><input id="np-ball" class="input num" type="number" min="0" step="0.5" inputmode="decimal" placeholder="0" x-model="f.ballpark" :aria-invalid="(!!err('ballpark')).toString()" /><span class="trail">h</span></div>
+                <p class="hint" x-show="!err('ballpark')" x-text="ballparkNote || 'Your own estimate of the real effort.'"></p>
+                <p class="field-error" x-show="err('ballpark')" x-cloak>{{icon "alert-circle"}}<span x-text="err('ballpark')"></span></p>
+              </div>
+            </div>
+          </section>
+
+          {{!-- Sprint retrospective --}}
+          <section class="form-section" aria-labelledby="np-s4">
+            <div class="form-section-head"><h2 id="np-s4">Sprint retrospective</h2><p>How far a task's actual hours may drift from its plan before the retrospective asks why. Well-understood work can hold a tighter number than new work.</p></div>
+            <div class="form-section-fields">
+              <div class="field">
+                <label class="label" for="np-var">Variance threshold <span class="opt">(optional)</span></label>
+                <div class="input-group"><input id="np-var" class="input num" type="number" min="0" max="100" step="1" inputmode="numeric" :placeholder="defaultVariance" x-model="f.variance" :aria-invalid="(!!err('variance')).toString()" /><span class="trail">%</span></div>
+                <p class="hint" x-show="!err('variance')" x-text="f.variance === '' ? `Blank uses the team default (${defaultVariance}%).` : `Overrides the team default of ${defaultVariance}%.`"></p>
+                <p class="field-error" x-show="err('variance')" x-cloak>{{icon "alert-circle"}}<span x-text="err('variance')"></span></p>
+              </div>
+            </div>
+          </section>
+
+          {{> patterns/form-actions save="Create project" cancelHref="projects.html"}}
+        </form>
+
+        {{!-- Created --}}
+        <section class="np-done card" x-show="created" x-cloak aria-live="polite">
+          <span class="np-done-icon" aria-hidden="true">{{icon "circle-check"}}</span>
+          <h2 id="np-done" tabindex="-1"><span class="type-id" x-text="created?.key"></span> <span x-text="created?.name"></span> is created</h2>
+          <p class="text-ink-2">Next: add its first tasks, or plan them into a sprint.</p>
+          <div class="np-done-actions">
+            <a class="btn btn-primary" href="projects.html">{{icon "list"}}<span>Back to projects</span></a>
+            <button type="button" class="btn btn-secondary" @click="$dispatch('dialog:open', 'new-task')">{{icon "plus"}}<span>Add a task</span></button>
+            <button type="button" class="btn btn-ghost" @click="another()">Add another project</button>
+          </div>
+        </section>
+       </div>
+      </div>
+    </main>
+  </div>
+  {{> works/create-task}}
+  {{> components/toast-region}}
+</body>
+</html>

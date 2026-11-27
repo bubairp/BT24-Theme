@@ -31,7 +31,7 @@
           <div class="scrum-actions">
             <button type="button" class="btn btn-ghost btn-sm" @click="share()">{{icon "link"}}<span>Copy link</span></button>
             <button type="button" class="btn btn-ghost btn-sm" x-show="isToday && !isDraft" x-cloak @click="editPlan()">{{icon "pencil"}}<span>Edit plan</span></button>
-            <button type="button" class="btn btn-secondary btn-sm" x-show="isToday && !isDraft" x-cloak @click="openAdd()">{{icon "plus"}}<span>Add task</span></button>
+            <button type="button" class="btn btn-primary btn-sm" x-show="isToday && !isDraft" x-cloak @click="openAdd()">{{icon "plus"}}<span>Add task</span></button>
           </div>
         </div>
 
