@@ -1,0 +1,15 @@
+{{!--
+  Breadcrumb. Last item is the current page. Below 640px only the parent and current page show.
+    {{#> components/breadcrumb}}
+      <li><a href="/hr">{{icon "home"}}<span class="sr-only">Home</span></a></li>
+      <li><a href="/hr/employees">Employees</a></li>
+      <li><span aria-current="page">Farhana Akter</span></li>
+    {{/components/breadcrumb}}
+  divider = chevron (default) | slash
+  Long trails: put middle items behind <li><button class="breadcrumb-collapse" aria-label="Show 3 more levels">…</button></li>
+--}}
+<nav class="breadcrumb{{#if (eq divider 'slash')}} breadcrumb-slash{{/if}}{{#if class}} {{class}}{{/if}}" aria-label="Breadcrumb">
+  <ol>
+    {{> @partial-block}}
+  </ol>
+</nav>

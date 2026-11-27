@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en" data-module-fixed="tasks">
+<head>
+  {{> layouts/head title="Backlog · BT24 Works"}}
+</head>
+<body class="app" x-data="appShell" :data-rail="rail" :data-nav="navOpen && 'open'">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:px-3 focus:py-2 focus:rounded-sm">Skip to content</a>
+  {{!-- Works · Backlog. Structure from the live Works app; people, projects and numbers are illustrative. --}}
+  {{> works/rail}}
+  <div class="app-main">
+    <div class="app-header">{{> works/topbar}}</div>
+    <main id="main" class="app-content" tabindex="-1" @task-action="toast({ title: { log: `Log work on ${$event.detail.task.key}`, move: `${$event.detail.task.key} moved` }[$event.detail.action], message: $event.detail.task.title, tone: 'info' })"
+          @bulk-action="toast({ title: `${$event.detail.tasks.length} tasks moved`, message: { sprint: 'Into November W4', backlog: 'Back to the backlog', assign: 'Choose an assignee' }[$event.detail.action], tone: 'success' })">
+      {{> works/crumbs page="Backlog" parent="Web team" parentHref="index.html"}}
+      {{> patterns/page-header title="Backlog" plain=true desc="The current sprint and everything not yet scheduled. Select tasks to move them in or out of the sprint."
+            primary="Create task" primaryIcon="plus" primaryAction="$dispatch('dialog:open', 'new-task')"}}
+
+      <div class="dash">
+        {{#> patterns/dash-section id="b-sprint" title="November W4" caption="Current sprint · 24 – 30 Nov 2026" link="Sprint board" href="sprint-board.html"}}
+          {{#> patterns/task-list id="bl-sprint" label="Tasks in November W4" selectable=true bulk="Move to backlog|backlog" opts="groupBy: ['project'], scope: 'sprint'"}}
+            {{> works/tasks-data}}
+          {{/patterns/task-list}}
+        {{/patterns/dash-section}}
+
+        {{#> patterns/dash-section id="b-unscheduled" title="Unscheduled backlog" caption="Not in any sprint yet"}}
+          {{#> patterns/task-list id="bl-backlog" label="Unscheduled tasks" selectable=true filters=false bulk="Move to sprint|sprint" opts="groupBy: ['project'], scope: 'backlog'"}}
+            {{> works/tasks-data}}
+          {{/patterns/task-list}}
+        {{/patterns/dash-section}}
+
+        {{#> patterns/dash-section id="b-summary" title="Assignee summary" caption="Hours across the sprint and the backlog · 1 day = 8 h"}}
+          <div class="table-wrap" x-data="taskList({ scope: 'all' })">
+            {{> works/tasks-data}}
+            <table class="table">
+              <caption class="sr-only">Estimate, spent and remaining hours per assignee</caption>
+              <thead><tr><th scope="col">Assignee</th><th scope="col" class="num">Tasks</th><th scope="col" class="num">Estimate</th><th scope="col" class="num">Spent</th><th scope="col" class="num">Remaining</th></tr></thead>
+              <tbody>
+                <template x-for="r in totalsBy('assignee')" :key="r.key">
+                  <tr>
+                    <th scope="row" class="font-medium"><span class="flex items-center gap-2"><span class="avatar avatar-xs" :class="!r.key && 'avatar-neutral'" aria-hidden="true"><span x-text="initials(r.key) || '–'"></span></span><span x-text="person(r.key)"></span></span></th>
+                    <td class="num" x-text="r.count"></td>
+                    <td class="num"><span x-text="`${hours(r.estimate)} h`"></span> <span class="text-ink-3" x-text="`${(r.estimate / 8).toFixed(1)} d`"></span></td>
+                    <td class="num"><span x-text="`${hours(r.spent)} h`"></span> <span class="text-ink-3" x-text="`${(r.spent / 8).toFixed(1)} d`"></span></td>
+                    <td class="num" :class="r.left < 0 && 'text-danger-ink'"><span x-text="`${hours(r.left)} h`"></span> <span class="text-ink-3" x-text="`${(r.left / 8).toFixed(1)} d`"></span></td>
+                  </tr>
+                </template>
+              </tbody>
+              <tfoot>
+                <tr><th scope="row">Total</th><td class="num" x-text="shown.length"></td>
+                  <td class="num" x-text="`${hours(shown.reduce((s, t) => s + (t.estimate ?? 0), 0))} h`"></td>
+                  <td class="num" x-text="`${hours(shown.reduce((s, t) => s + (t.spent ?? 0), 0))} h`"></td>
+                  <td class="num" x-text="`${hours(shown.reduce((s, t) => s + left(t), 0))} h`"></td></tr>
+              </tfoot>
+            </table>
+          </div>
+        {{/patterns/dash-section}}
+      </div>
+    </main>
+  </div>
+  {{> works/create-task}}
+  {{> components/toast-region}}
+</body>
+</html>

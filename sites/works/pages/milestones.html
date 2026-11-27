@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en" data-module-fixed="tasks">
+<head>
+  {{> layouts/head title="Milestones · BT24 Works"}}
+</head>
+<body class="app" x-data="appShell" :data-rail="rail" :data-nav="navOpen && 'open'">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:px-3 focus:py-2 focus:rounded-sm">Skip to content</a>
+  {{!-- Works · Milestones. Structure from the live Works app; people, projects and numbers are illustrative. --}}
+  {{> works/rail}}
+  <div class="app-main">
+    <div class="app-header">{{> works/topbar}}</div>
+    <main id="main" class="app-content" tabindex="-1">
+      {{> works/crumbs page="Milestones" parent="Web team" parentHref="index.html"}}
+      {{#> patterns/page-header title="Milestones" desc="The dates the team has promised. Hours left is the work still estimated against each one."
+            primary="Add milestone" primaryIcon="plus" primaryAction="toast({ title: 'Add milestone', message: 'Opens the milestone form', tone: 'info' })" cells="3"}}
+        {{> patterns/header-cell label="In progress" value="1"}}
+        {{> patterns/header-cell label="Paused" value="4" tone="warning" note="2 past their date"}}
+        {{> patterns/header-cell label="Done this year" value="3" tone="success"}}
+      {{/patterns/page-header}}
+
+      {{#> components/datatable id="milestones" title="All milestones" caption="Sorted by number" noun="milestone,milestones"
+            opts="pageSize: 10, sort: 'id', exports: ['csv'], actions: [{ action: 'view', label: 'Open milestone' }, { action: 'edit', label: 'Edit' }]"}}
+        <script type="application/json">{"columns": [{"key": "id", "label": "No.", "type": "id"}, {"key": "due", "label": "Due", "type": "date"}, {"key": "title", "label": "Milestone"}, {"key": "owner", "label": "Owner", "type": "person", "filter": true, "priority": 5}, {"key": "left", "label": "Hours left", "type": "number", "format": {"decimals": 1}}, {"key": "people", "label": "People", "type": "number", "format": {"decimals": 0}, "priority": 7}, {"key": "status", "label": "Status", "type": "status", "filter": true, "statuses": {"inprogress": {"label": "In progress", "tone": "accent"}, "paused": {"label": "Paused", "tone": "warning"}, "todo": {"label": "To-do", "tone": "neutral"}, "done": {"label": "Done", "tone": "success"}}}], "rows": [{"id": "MS-01", "due": "2026-12-31", "title": "Intake AI upgrade: the AI assistant", "owner": "Arjun Mitra", "left": 251.0, "people": 1, "status": "inprogress"}, {"id": "MS-02", "due": "2026-11-23", "title": "Fast design-to-development workflow", "owner": "Arjun Mitra", "left": 2.6, "people": 1, "status": "paused"}, {"id": "MS-03", "due": "2026-11-06", "title": "Studio plugin: core and platform", "owner": "Sourav Ghosh", "left": -1.6, "people": 2, "status": "paused"}, {"id": "MS-04", "due": "2026-09-30", "title": "Front-end move to Tailwind CSS", "owner": "Ishita Roy", "left": 0.0, "people": 1, "status": "paused"}, {"id": "MS-05", "due": "2026-09-22", "title": "Laravel support: docs and mock design", "owner": "Sourav Ghosh", "left": 11.5, "people": 2, "status": "paused"}, {"id": "MS-06", "due": "2027-01-24", "title": "Website content sign-off", "owner": "Arjun Mitra", "left": 27.5, "people": 1, "status": "todo"}, {"id": "MS-07", "due": "2027-02-22", "title": "Website production release", "owner": "Arjun Mitra", "left": 0.0, "people": 0, "status": "todo"}, {"id": "MS-08", "due": "2026-11-18", "title": "Project intake: prototype and build", "owner": "Arjun Mitra", "left": 0.0, "people": 1, "status": "done"}, {"id": "MS-09", "due": "2026-10-29", "title": "Studio plugin: theme features", "owner": "Sourav Ghosh", "left": 0.0, "people": 1, "status": "done"}, {"id": "MS-10", "due": "2026-10-09", "title": "Studio plugin: component library", "owner": "Sourav Ghosh", "left": 0.0, "people": 1, "status": "done"}]}</script>
+      {{/components/datatable}}
+    </main>
+  </div>
+  {{> works/create-task}}
+  {{> components/toast-region}}
+</body>
+</html>

@@ -1,0 +1,22 @@
+{{!--
+  Dashboard · a titled block of the dashboard grid.
+    <div class="dash-grid">
+      {{#> patterns/dash-section title="Devices offline" caption="Last 24 hours" link="View all" href="/telemetry/devices?status=offline" span="8"}}
+        …a chart, a table or a list…
+      {{/patterns/dash-section}}
+    </div>
+  span   columns out of 12 on wide screens: 3 · 4 · 5 · 6 · 7 · 8 · 12 (default 12; 3–6 share a row on tablets)
+  title · caption (period or source) · link + href (a "see more" link)
+  panel=true  wraps the block in a bordered panel (for lists; charts and stat strips bring their own)
+  quiet=true  hidden in incident mode (.incident-quiet) · only=incident  shown only in incident mode
+--}}
+<section class="dash-section{{#if span}} dash-span-{{span}}{{/if}}{{#if quiet}} incident-quiet{{/if}}{{#if (eq only 'incident')}} incident-only{{/if}}{{#if class}} {{class}}{{/if}}" aria-labelledby="{{id}}">
+  <header class="dash-section-head">
+    <div class="min-w-0">
+      <h2 id="{{id}}">{{title}}</h2>
+      {{#if caption}}<p>{{caption}}</p>{{/if}}
+    </div>
+    {{#if link}}<a href="{{href}}">{{link}}{{icon "arrow-right" class="ti-sm"}}</a>{{/if}}
+  </header>
+  {{#if panel}}<div class="dash-panel">{{> @partial-block}}</div>{{else}}{{> @partial-block}}{{/if}}
+</section>

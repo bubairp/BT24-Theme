@@ -1,0 +1,6 @@
+{{!--
+  Page breadcrumb, at the top of the page body (use it when the topbar holds quick links instead).
+    {{> patterns/crumbs home="HR" homeHref="index.html" parent="My requests" parentHref="requests.html" page="Leaves"}}
+  home · homeHref · parent · parentHref (optional) · page (the current page)
+--}}
+<nav class="breadcrumb page-crumbs" aria-label="Breadcrumb"><ol><li><a href="{{homeHref}}">{{icon "home"}}<span>{{home}}</span></a></li>{{#if parent}}<li><a href="{{parentHref}}">{{parent}}</a></li>{{/if}}<li><span aria-current="page">{{page}}</span></li></ol></nav>

@@ -1,0 +1,27 @@
+{{!--
+  Empty and error states: one message, one way forward.
+    {{> patterns/state kind="empty" title="No leave requests yet" text="Requests your team sends appear here." action="New request" actionIcon="plus"}}
+    {{> patterns/state kind="no-results" title="No employees match" text="Try fewer filters." action="Clear filters" actionVariant="secondary"}}
+    {{> patterns/state kind="error" title="Couldn't load devices" text="The server didn't respond." action="Try again" actionIcon="refresh" ref="REQ-7F3A21"}}
+
+  kind    empty (first use: blank sheet) · no-results · error · offline · forbidden · not-found · done (all clear)
+  title · text · icon (override the kind's icon)
+  action · actionIcon · actionVariant (primary default; secondary for no-results) · actionAction (raw JS) · actionHref
+  secondary · secondaryHref · secondaryAction
+  ref     request or error ID shown under the actions, so support can trace it
+  size    sm (inside a panel or card) · page (whole page: 404, 500, no access; shows `code`)
+  code    big number for size="page" ("404")
+--}}
+<div class="state{{#if size}} state-{{size}}{{/if}}{{#if class}} {{class}}{{/if}}" data-tone="{{#if (or (eq kind 'error') (eq kind 'offline'))}}danger{{else if (eq kind 'forbidden')}}warning{{else if (eq kind 'done')}}accent{{else}}neutral{{/if}}"{{#if (or (eq kind 'error') (eq kind 'offline'))}} role="alert"{{/if}}>
+  {{#if code}}<p class="state-code" aria-hidden="true">{{code}}</p>
+  {{else}}<span class="state-mark" aria-hidden="true">{{#if this.icon}}{{icon this.icon}}{{else if (eq kind "no-results")}}{{icon "search-off"}}{{else if (eq kind "error")}}{{icon "alert-triangle"}}{{else if (eq kind "offline")}}{{icon "wifi-off"}}{{else if (eq kind "forbidden")}}{{icon "lock"}}{{else if (eq kind "not-found")}}{{icon "file-unknown"}}{{else if (eq kind "done")}}{{icon "checks"}}{{else}}{{icon "file-plus"}}{{/if}}</span>{{/if}}
+  <{{#if (eq size 'page')}}h1{{else}}p{{/if}} class="state-title">{{title}}</{{#if (eq size 'page')}}h1{{else}}p{{/if}}>
+  {{#if text}}<p class="state-text">{{text}}</p>{{/if}}
+  {{#if (or action secondary)}}
+  <div class="state-actions">
+    {{#if action}}{{#if actionHref}}<a class="btn btn-{{#if actionVariant}}{{actionVariant}}{{else}}primary{{/if}}" href="{{actionHref}}">{{#if actionIcon}}{{icon actionIcon}}{{/if}}<span>{{action}}</span></a>{{else}}<button type="button" class="btn btn-{{#if actionVariant}}{{actionVariant}}{{else}}primary{{/if}}"{{#if actionAction}} @click="{{{actionAction}}}"{{/if}}>{{#if actionIcon}}{{icon actionIcon}}{{/if}}<span>{{action}}</span></button>{{/if}}{{/if}}
+    {{#if secondary}}{{#if secondaryHref}}<a class="btn btn-ghost" href="{{secondaryHref}}">{{secondary}}</a>{{else}}<button type="button" class="btn btn-ghost"{{#if secondaryAction}} @click="{{{secondaryAction}}}"{{/if}}>{{secondary}}</button>{{/if}}{{/if}}
+  </div>
+  {{/if}}
+  {{#if ref}}<p class="state-ref">Reference <span class="type-id">{{ref}}</span></p>{{/if}}
+</div>

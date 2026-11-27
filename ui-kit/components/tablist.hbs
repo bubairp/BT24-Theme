@@ -1,0 +1,10 @@
+{{!--
+  Tab list. Use inside components/tabs. label = accessible name of the group.
+  variant = underline (default) | pills
+  fill=true      tabs share the width equally          center=true   tabs centred
+  vertical=true  stacked tabs (Up/Down keys); give the wrapping components/tabs class="tabs-layout-vertical"
+  listClass      extra classes for the tab list (named so it never inherits the wrapper's class)
+--}}
+<div class="tabs{{#if (eq variant 'pills')}} tabs-pills{{/if}}{{#if fill}} tabs-fill{{/if}}{{#if center}} tabs-center{{/if}}{{#if vertical}} tabs-vertical{{/if}}{{#if listClass}} {{listClass}}{{/if}}" role="tablist" aria-label="{{label}}"{{#if vertical}} aria-orientation="vertical"{{/if}} @keydown="onKey">
+  {{> @partial-block}}
+</div>

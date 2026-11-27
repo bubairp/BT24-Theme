@@ -1,0 +1,139 @@
+/* ==========================================================================
+   BT24 UI · Component variants (the Bootstrap-style options)
+   Tooltip placements · tabs (pills, fill, centred, vertical) · breadcrumb dividers
+   · pagination sizes and modes · dropdown directions and item types · split button
+   · modal sizes, fullscreen, position, scrolling, static · drawer placements and sizes
+   · toast positions, countdown, custom content
+   ========================================================================== */
+@layer components {
+
+  /* ── Tooltip ─────────────────────────────────────────────────────────── */
+  .tooltip[data-placement="left"] { left: auto; right: calc(100% + 6px); bottom: auto; top: 50%; translate: 0 -50%; }
+  .tooltip-wrap > span[tabindex="0"] { display: inline-flex; border-radius: var(--ds-radius-sm); } /* wrapper for disabled triggers */
+  .tooltip-wrap > span[tabindex="0"] > :disabled { pointer-events: none; }
+
+  /* ── Tabs ─────────────────────────────────────────────────────────────── */
+  .tabs-pills { gap: 0.25rem; border-bottom: 0; }
+  .tabs-pills .tab { height: var(--ds-control-h-sm); padding-inline: 0.75rem; border-radius: var(--ds-radius-sm); }
+  .tabs-pills .tab::after { display: none; }
+  .tabs-pills .tab:is(:hover, .is-hover):not([aria-selected="true"], :disabled) { background: var(--ds-surface-3); }
+  .tabs-pills .tab[aria-selected="true"] { background: var(--ds-accent-soft); color: var(--ds-accent-ink); }
+  .tabs-fill .tab { flex: 1 1 0; justify-content: center; }
+  .tabs-center { justify-content: center; }
+  .tabs-vertical { flex-direction: column; gap: 0; border-bottom: 0; border-right: 1px solid var(--ds-line); overflow: visible; }
+  .tabs-vertical .tab { height: 2.25rem; padding-inline: 0.75rem 1rem; justify-content: flex-start; }
+  .tabs-vertical .tab::after { left: auto; right: -1px; top: 0; bottom: 0; width: 2px; height: auto; }
+  .tabs-vertical .tab { border-radius: var(--ds-radius-sm) 0 0 var(--ds-radius-sm); }
+  .tabs-vertical .tab:is(:hover, .is-hover):not([aria-selected="true"], :disabled) { background: var(--ds-surface-2); }
+  .tabs-vertical .tab[aria-selected="true"] { background: var(--ds-accent-soft); color: var(--ds-accent-ink); }
+  .tabs-vertical .tab:is(:hover, .is-hover):not([aria-selected="true"], :disabled)::after { background: transparent; }
+  .tabs-layout-vertical { display: grid; gap: 1.25rem; }
+  @media (min-width: 48rem) { .tabs-layout-vertical { grid-template-columns: 12rem minmax(0, 1fr); gap: 1.5rem; align-items: start; } }
+  /* Phones: vertical tabs become a normal horizontal, scrollable tab bar */
+  @media (max-width: 47.99rem) {
+    .tabs-vertical { flex-direction: row; gap: 1.5rem; border-right: 0; border-bottom: 1px solid var(--ds-line); overflow-x: auto; }
+    .tabs-vertical .tab { height: 2.5rem; padding-inline: 0; border-radius: 0; background: none; }
+    .tabs-vertical .tab[aria-selected="true"] { background: none; color: var(--ds-ink); }
+    .tabs-vertical .tab::after { left: 0; right: 0; top: auto; bottom: 0; width: auto; height: 2px; }
+  }
+
+  /* ── Breadcrumb ───────────────────────────────────────────────────────── */
+  .breadcrumb-slash li + li::before {
+    content: "/"; width: auto; height: auto; background: none; -webkit-mask: none; mask: none;
+    color: var(--ds-ink-3); padding-inline: 0.125rem;
+  }
+  .breadcrumb a, .breadcrumb [aria-current="page"] { display: inline-flex; align-items: center; gap: 0.375rem; }
+  .breadcrumb .ti { width: 0.875rem; height: 0.875rem; }
+  .breadcrumb-collapse {
+    display: inline-grid; place-items: center; min-width: 1.5rem; height: 1.5rem; border-radius: var(--ds-radius-sm);
+    color: var(--ds-ink-2);
+  }
+  .breadcrumb-collapse:hover { background: var(--ds-surface-3); color: var(--ds-ink); }
+
+  /* ── Pagination ───────────────────────────────────────────────────────── */
+  .pagination-lg .page-btn { min-width: var(--ds-control-h); height: var(--ds-control-h); font-size: var(--text-body); }
+  .pagination-sm .page-btn { min-width: 1.5rem; height: 1.5rem; font-size: var(--text-caption); }
+  .pagination-center { justify-content: center; }
+  .page-btn-text { display: inline-flex; align-items: center; gap: 0.25rem; padding-inline: 0.625rem; }
+  .page-jump { display: inline-flex; align-items: center; gap: 0.5rem; }
+  .page-jump .input { width: 4.5rem; height: var(--ds-control-h-sm); font-size: var(--text-small); text-align: center; }
+  .load-more { display: grid; justify-items: center; gap: 0.5rem; padding-block: 0.75rem; font-size: var(--text-small); color: var(--ds-ink-3); }
+
+  /* ── Dropdown ─────────────────────────────────────────────────────────── */
+  .menu-right { top: 0; left: calc(100% + 4px); }
+  .menu-left { top: 0; left: auto; right: calc(100% + 4px); }
+  .menu-item:is(.is-active, [aria-current="true"], [aria-current="page"]) { background: var(--ds-accent-soft); color: var(--ds-accent-ink); font-weight: 500; }
+  .menu-item:is(.is-active, [aria-current="true"], [aria-current="page"]) > .ti { color: currentColor; }
+  .menu-item:not([aria-checked="true"]) > .menu-check { visibility: hidden; }
+  .menu-text { padding: 0.375rem 0.5rem; max-width: 17rem; font-size: var(--text-caption); line-height: var(--text-caption--line-height); color: var(--ds-ink-3); }
+  .menu-search { margin: -0.25rem -0.25rem 0.25rem; padding: 0.375rem; border-bottom: 1px solid var(--ds-line); }
+  .menu-search .input { height: var(--ds-control-h-sm); font-size: var(--text-small); }
+  .menu-form { display: grid; gap: 0.75rem; min-width: 17rem; padding: 0.75rem; }
+  .menu-scroll { max-height: 15rem; overflow-y: auto; }
+
+  /* Split button: [ Action | ▾ ] */
+  .btn-group > .dropdown > .btn { border-radius: 0 var(--ds-radius-sm) var(--ds-radius-sm) 0; }
+  .btn-group > .btn + .dropdown { margin-left: -1px; }
+  .btn-group > .btn-primary + .dropdown > .btn-primary { margin-left: 1px; }
+
+  /* ── Modal ────────────────────────────────────────────────────────────── */
+  .modal-xl { max-width: 60rem; }
+  .modal-xxl { max-width: 80rem; }
+  .modal-wrap.is-top { place-items: start center; padding-top: max(1rem, 8dvh); }
+  .modal-wrap.is-page-scroll { place-items: start center; padding-block: 2rem; }
+  .modal-wrap.is-page-scroll .modal { max-height: none; }
+  .modal-wrap.is-page-scroll .modal-body { overflow: visible; }
+  .modal-fullscreen { max-width: none; width: 100vw; height: 100dvh; max-height: none; border: 0; border-radius: 0; }
+  .modal-wrap:has(> .modal-fullscreen) { padding: 0; }
+  .modal-fullscreen .modal-body { flex: 1; }
+  .modal-fullscreen .modal-footer { border-radius: 0; }
+  @media (max-width: 47.99rem) {
+    .modal-fullscreen-md-down { max-width: none; width: 100vw; height: 100dvh; max-height: none; border: 0; border-radius: 0; }
+    .modal-wrap:has(> .modal-fullscreen-md-down) { padding: 0; }
+    .modal-fullscreen-md-down .modal-body { flex: 1; }
+    .modal-fullscreen-md-down .modal-footer { border-radius: 0; }
+  }
+  .modal-body > .long-copy > * + * { margin-top: 0.75rem; }
+
+  /* Static backdrop: the dialog flinches when someone tries to dismiss it */
+  .is-flinching { animation: ds-flinch 300ms var(--ds-ease-out); }
+  @keyframes ds-flinch { 40% { scale: 1.015; } }
+  @media (prefers-reduced-motion: reduce) {
+    .is-flinching { animation: none; outline: 2px solid var(--ds-ring); outline-offset: 2px; }
+  }
+
+  /* ── Drawer ───────────────────────────────────────────────────────────── */
+  .drawer-sm { width: min(20rem, 100vw); }
+  .drawer-xl { width: min(56rem, 100vw); }
+  .drawer-start { right: auto; left: 0; border-left: 0; border-right: 1px solid var(--ds-line); }
+  .drawer-top, .drawer-bottom { left: 0; right: 0; width: auto; height: min(22rem, 85dvh); border-left: 0; }
+  .drawer-top { top: 0; bottom: auto; border-bottom: 1px solid var(--ds-line); }
+  .drawer-bottom { top: auto; bottom: 0; border-top: 1px solid var(--ds-line); border-radius: var(--ds-radius-lg) var(--ds-radius-lg) 0 0; }
+  .ds-slide-up { translate: 0 100%; }
+  .ds-slide-down { translate: 0 -100%; }
+  @media (prefers-reduced-motion: reduce) { .ds-slide-up, .ds-slide-down { translate: 0 0; opacity: 0; } }
+
+  /* ── Toast ────────────────────────────────────────────────────────────── */
+  .toast-region[data-position^="top"] { top: max(1rem, env(safe-area-inset-top)); bottom: auto; }
+  .toast-region[data-position$="left"] { left: 1rem; right: auto; }
+  .toast-region[data-position$="center"] { left: 50%; right: auto; translate: -50% 0; }
+  .toast { position: relative; overflow: hidden; }
+  .toast > .avatar { margin-top: 1px; }
+  .toast-timer {
+    position: absolute; left: 0; bottom: 0; width: 100%; height: 2px;
+    background: currentColor; opacity: 0.35; transform-origin: left;
+    animation: ds-toast-timer linear forwards;
+  }
+  .toast.is-paused .toast-timer { animation-play-state: paused; }
+  @keyframes ds-toast-timer { from { scale: 1 1; } to { scale: 0 1; } }
+  @media (prefers-reduced-motion: reduce) { .toast-timer { display: none; } }
+  .toast-actions { display: flex; gap: 0.5rem; margin-top: 0.625rem; }
+  .toast-btn {
+    height: 1.75rem; padding-inline: 0.625rem; border-radius: var(--ds-radius-sm);
+    font-size: var(--text-small); font-weight: 600; color: inherit;
+    box-shadow: inset 0 0 0 1px color-mix(in oklch, currentColor 35%, transparent);
+  }
+  .toast-btn:hover { background: color-mix(in oklch, currentColor 14%, transparent); }
+  .toast-btn.is-primary { background: var(--ds-canvas); color: var(--ds-ink); box-shadow: none; }
+  [data-theme="dark"] .toast-btn.is-primary { background: var(--ds-accent); color: var(--ds-accent-fg); }
+}

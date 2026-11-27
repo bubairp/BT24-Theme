@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+  {{> layouts/head title="Carousel · BT24 UI" script="/ui-kit/_docs/js/styleguide.js"}}
+</head>
+<body class="sg" x-data>
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:px-3 focus:py-2 focus:rounded-sm">Skip to content</a>
+  {{> docs/rail}}
+  <div class="sg-main">
+    {{> docs/topbar crumb="Components · Carousel"}}
+    <main id="main" class="sg-content" tabindex="-1">
+      <div class="sg-grid-overlay" x-show="$store.sg.grid" x-cloak aria-hidden="true"><div class="sg-grid-cols"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div></div>
+
+      <section class="sg-titleblock" aria-labelledby="page-title">
+        <div class="sg-titleblock-main">
+          <h1 id="page-title" class="type-title">Carousel</h1>
+          <p class="text-ink-2 mt-1 max-w-[65ch]">Sliders built on Swiper, themed with BT24 tokens. Use a carousel when items are peers people browse (announcements, people on leave, device snapshots), never to hide content they must see. Autoplay always has a Pause button and is off when the system asks for reduced motion.</p>
+        </div>
+        <dl class="sg-titleblock-cells">
+          <div><dt class="type-label">Ref</dt><dd class="type-id">DS-CMP-03e</dd></div>
+          <div><dt class="type-label">Library</dt><dd>Swiper 14</dd></div>
+          <div><dt class="type-label">Status</dt><dd class="flex items-center gap-2"><span class="sev sev-warning"></span>In review</dd></div>
+          <div><dt class="type-label">Last changed</dt><dd>26 Nov 2026</dd></div>
+        </dl>
+      </section>
+
+      <!-- ── Hero with autoplay ─────────────────────────────────────────── -->
+      <section id="carousel" class="sg-section" aria-labelledby="h-carousel">
+        <header>
+          <h2 id="h-carousel" class="type-heading">Hero with autoplay</h2>
+          <p>Product announcements on a dashboard. Loops, advances every 6 seconds, pauses on hover and while focus is inside, and has a Pause button. Each slide takes its module's colour.</p>
+        </header>
+        {{#> components/carousel label="Announcements" loop=true autoplay=6000 overlay=true}}
+          <div class="swiper-slide"><div class="slide-hero" data-module="suite"><h3 class="type-title">BT24 now has a dark theme</h3><p class="slide-meta">Settings → Appearance · available to everyone today</p></div></div>
+          <div class="swiper-slide"><div class="slide-hero" data-module="hr"><h3 class="type-title">Leave requests show your remaining balance</h3><p class="slide-meta">HR · rolled out to all 9 departments</p></div></div>
+          <div class="swiper-slide"><div class="slide-hero" data-module="tasks"><h3 class="type-title">Share a board with a client, read-only</h3><p class="slide-meta">Tasks · beta for Sprint 47</p></div></div>
+          <div class="swiper-slide"><div class="slide-hero" data-module="telemetry"><h3 class="type-title">Offline alerts now reach on-call by SMS</h3><p class="slide-meta">Telemetry · from 1 Dec 2026</p></div></div>
+        {{/components/carousel}}
+        <code class="sg-code mt-3">\{{#> components/carousel label="Announcements" loop=true autoplay=6000 overlay=true}}
+  &lt;div class="swiper-slide"&gt;&lt;div class="slide-hero" data-module="hr"&gt;…&lt;/div&gt;&lt;/div&gt;
+\{{/components/carousel}}</code>
+      </section>
+
+      <!-- ── Several per view ───────────────────────────────────────────── -->
+      <section id="carousel-multi" class="sg-section" aria-labelledby="h-carousel-multi">
+        <header>
+          <h2 id="h-carousel-multi" class="type-heading">Several per view, responsive</h2>
+          <p>1 slide on phones, 2 on tablets, 3 on laptops, 4 on wide screens. Previous and Next disable at the ends; dots jump to a slide.</p>
+        </header>
+        {{#> components/carousel label="On leave this week" breakpoints="{ 640: { slidesPerView: 2 }, 1024: { slidesPerView: 3 }, 1440: { slidesPerView: 4 } }"}}
+          <div class="swiper-slide"><div class="slide-card"><div class="flex items-center gap-3">{{> components/avatar name="Farhana Akter" initials="FA" size="lg"}}<div><p class="font-medium">Farhana Akter</p><p class="type-caption text-ink-3">Finance · Payroll lead</p></div></div>{{> components/badge label="28–29 Nov · annual" tone="info" dot="info"}}</div></div>
+          <div class="swiper-slide"><div class="slide-card"><div class="flex items-center gap-3">{{> components/avatar name="Mehedi Hasan" initials="MH" size="lg"}}<div><p class="font-medium">Mehedi Hasan</p><p class="type-caption text-ink-3">Engineering · DevOps</p></div></div>{{> components/badge label="30 Nov · sick" tone="warning" dot="warning"}}</div></div>
+          <div class="swiper-slide"><div class="slide-card"><div class="flex items-center gap-3">{{> components/avatar name="Sadia Rahman" initials="SR" size="lg"}}<div><p class="font-medium">Sadia Rahman</p><p class="type-caption text-ink-3">Design · Product designer</p></div></div>{{> components/badge label="1–3 Dec · annual" tone="info" dot="info"}}</div></div>
+          <div class="swiper-slide"><div class="slide-card"><div class="flex items-center gap-3">{{> components/avatar name="Rafiq Islam" initials="RI" size="lg"}}<div><p class="font-medium">Rafiq Islam</p><p class="type-caption text-ink-3">Operations · Field technician</p></div></div>{{> components/badge label="1 Dec · comp day" tone="info" dot="info"}}</div></div>
+          <div class="swiper-slide"><div class="slide-card"><div class="flex items-center gap-3">{{> components/avatar name="Laila Begum" initials="LB" size="lg"}}<div><p class="font-medium">Laila Begum</p><p class="type-caption text-ink-3">Finance · Accountant</p></div></div>{{> components/badge label="2–4 Dec · annual" tone="info" dot="info"}}</div></div>
+          <div class="swiper-slide"><div class="slide-card"><div class="flex items-center gap-3">{{> components/avatar name="Imran Hossain" initials="IH" size="lg"}}<div><p class="font-medium">Imran Hossain</p><p class="type-caption text-ink-3">Sales · Account manager</p></div></div>{{> components/badge label="3 Dec · half day" tone="info" dot="info"}}</div></div>
+        {{/components/carousel}}
+        <code class="sg-code mt-3">\{{#> components/carousel label="On leave this week" breakpoints="{ 640: { slidesPerView: 2 }, 1024: { slidesPerView: 3 }, 1440: { slidesPerView: 4 } }"}} … \{{/components/carousel}}</code>
+      </section>
+
+      <!-- ── Fraction counter ───────────────────────────────────────────── -->
+      <section id="carousel-fraction" class="sg-section" aria-labelledby="h-carousel-fraction">
+        <header>
+          <h2 id="h-carousel-fraction" class="type-heading">Counter instead of dots</h2>
+          <p>"3 / 8" reads better than dots once there are more than 6 slides.</p>
+        </header>
+        {{#> components/carousel label="Devices needing attention" pagination="fraction" breakpoints="{ 640: { slidesPerView: 2 }, 1024: { slidesPerView: 3 } }"}}
+          <div class="swiper-slide"><div class="slide-card"><div class="flex items-center justify-between"><span class="type-id">DEV-0433</span>{{> components/badge label="Offline" tone="danger" dot="critical"}}</div><p class="font-medium">Pump controller · Sylhet</p><p class="type-caption text-ink-3 num">Last seen 14 min ago</p></div></div>
+          <div class="swiper-slide"><div class="slide-card"><div class="flex items-center justify-between"><span class="type-id">DEV-0419</span>{{> components/badge label="42.1 °C" tone="warning" dot="warning"}}</div><p class="font-medium">Gateway · Dhaka</p><p class="type-caption text-ink-3 num">Above 42.0 °C for 6 min</p></div></div>
+          <div class="swiper-slide"><div class="slide-card"><div class="flex items-center justify-between"><span class="type-id">DEV-0451</span>{{> components/badge label="Low battery" tone="warning" dot="warning"}}</div><p class="font-medium">Meter · Khulna</p><p class="type-caption text-ink-3 num">Battery 11%</p></div></div>
+          <div class="swiper-slide"><div class="slide-card"><div class="flex items-center justify-between"><span class="type-id">DEV-0466</span>{{> components/badge label="Offline" tone="danger" dot="critical"}}</div><p class="font-medium">Camera · Chattogram</p><p class="type-caption text-ink-3 num">Last seen 2 h ago</p></div></div>
+          <div class="swiper-slide"><div class="slide-card"><div class="flex items-center justify-between"><span class="type-id">DEV-0472</span>{{> components/badge label="Firmware" tone="info" dot="info"}}</div><p class="font-medium">Sensor hub · Rajshahi</p><p class="type-caption text-ink-3 num">Update 4.2.1 waiting</p></div></div>
+          <div class="swiper-slide"><div class="slide-card"><div class="flex items-center justify-between"><span class="type-id">DEV-0480</span>{{> components/badge label="−78 dBm" tone="warning" dot="warning"}}</div><p class="font-medium">Gateway · Sylhet</p><p class="type-caption text-ink-3 num">Weak signal for 1 h</p></div></div>
+          <div class="swiper-slide"><div class="slide-card"><div class="flex items-center justify-between"><span class="type-id">DEV-0488</span>{{> components/badge label="Tamper" tone="danger" dot="critical"}}</div><p class="font-medium">Meter · Dhaka</p><p class="type-caption text-ink-3 num">Case opened 09:12</p></div></div>
+          <div class="swiper-slide"><div class="slide-card"><div class="flex items-center justify-between"><span class="type-id">DEV-0493</span>{{> components/badge label="Restarted" tone="info" dot="info"}}</div><p class="font-medium">Pump controller · Khulna</p><p class="type-caption text-ink-3 num">3 restarts today</p></div></div>
+        {{/components/carousel}}
+      </section>
+
+      <!-- ── Fade (status board) ────────────────────────────────────────── -->
+      <section id="carousel-fade" class="sg-section" aria-labelledby="h-carousel-fade">
+        <header>
+          <h2 id="h-carousel-fade" class="type-heading">Fade, with progress bar</h2>
+          <p>For a wall screen that cycles through sites. Cross-fades instead of sliding, which is calmer on a large display; the bar shows the position in the cycle.</p>
+        </header>
+        {{#> components/carousel label="Site status" effect="fade" autoplay=5000 loop=true pagination="progressbar" class="sg-panel p-4"}}
+          <div class="swiper-slide" style="background: var(--ds-surface)"><div class="grid gap-4 md:grid-cols-[1fr_auto] items-end"><div><p class="type-label text-ink-3">Site 1 of 3</p><h3 class="type-title mt-1">Dhaka plant</h3><p class="text-ink-2">42 devices · 41 online · 1 warning</p></div><div class="flex gap-6 num"><div><p class="type-display">97.6%</p><p class="type-caption text-ink-3">Uptime, 7 days</p></div><div><p class="type-display">38.4 °C</p><p class="type-caption text-ink-3">Average gateway temp</p></div></div></div></div>
+          <div class="swiper-slide" style="background: var(--ds-surface)"><div class="grid gap-4 md:grid-cols-[1fr_auto] items-end"><div><p class="type-label text-ink-3">Site 2 of 3</p><h3 class="type-title mt-1">Sylhet pumping station</h3><p class="text-ink-2">18 devices · 16 online · 2 offline</p></div><div class="flex gap-6 num"><div><p class="type-display text-danger-ink">88.9%</p><p class="type-caption text-ink-3">Uptime, 7 days</p></div><div><p class="type-display">31.2 °C</p><p class="type-caption text-ink-3">Average gateway temp</p></div></div></div></div>
+          <div class="swiper-slide" style="background: var(--ds-surface)"><div class="grid gap-4 md:grid-cols-[1fr_auto] items-end"><div><p class="type-label text-ink-3">Site 3 of 3</p><h3 class="type-title mt-1">Khulna substation</h3><p class="text-ink-2">27 devices · 27 online</p></div><div class="flex gap-6 num"><div><p class="type-display">99.9%</p><p class="type-caption text-ink-3">Uptime, 7 days</p></div><div><p class="type-display">35.0 °C</p><p class="type-caption text-ink-3">Average gateway temp</p></div></div></div></div>
+        {{/components/carousel}}
+      </section>
+
+      <!-- ── Thumbnails ─────────────────────────────────────────────────── -->
+      <section id="carousel-thumbs" class="sg-section" aria-labelledby="h-carousel-thumbs">
+        <header>
+          <h2 id="h-carousel-thumbs" class="type-heading">Thumbnails</h2>
+          <p>A strip that shows every slide and the current one. Here it walks a new joiner through onboarding.</p>
+        </header>
+        <div class="carousel" role="region" aria-roledescription="carousel" aria-label="Onboarding steps" x-data="carousel({ thumbs: true })">
+          <div class="swiper" x-ref="swiper">
+            <div class="swiper-wrapper">
+              <div class="swiper-slide"><div class="slide-card" style="min-height: 10rem"><p class="type-label text-ink-3">Step 1 · Day 1</p><h3 class="type-heading">Accounts and access</h3><p class="text-ink-2">Email, BT24 sign-in with two-step verification, and the team chat. IT sets these up before 9:00.</p></div></div>
+              <div class="swiper-slide"><div class="slide-card" style="min-height: 10rem"><p class="type-label text-ink-3">Step 2 · Day 1</p><h3 class="type-heading">Laptop and ID card</h3><p class="text-ink-2">Collect from Facilities on floor 3. Sign the asset form in BT24 HR → Documents.</p></div></div>
+              <div class="swiper-slide"><div class="slide-card" style="min-height: 10rem"><p class="type-label text-ink-3">Step 3 · Week 1</p><h3 class="type-heading">Policies</h3><p class="text-ink-2">Read the leave, expense and security policies, and confirm each one.</p></div></div>
+              <div class="swiper-slide"><div class="slide-card" style="min-height: 10rem"><p class="type-label text-ink-3">Step 4 · Week 1</p><h3 class="type-heading">Meet your buddy</h3><p class="text-ink-2">A 30-minute call is booked with Kamrul Hasan for Tuesday at 11:00.</p></div></div>
+              <div class="swiper-slide"><div class="slide-card" style="min-height: 10rem"><p class="type-label text-ink-3">Step 5 · Month 1</p><h3 class="type-heading">First review</h3><p class="text-ink-2">A check-in with your manager on day 30. Probation runs for 6 months.</p></div></div>
+            </div>
+          </div>
+          <div class="swiper carousel-thumbs" x-ref="thumbs">
+            <div class="swiper-wrapper">
+              <div class="swiper-slide"><div class="slide-tile"><span class="type-label text-ink-3">1</span>Accounts</div></div>
+              <div class="swiper-slide"><div class="slide-tile"><span class="type-label text-ink-3">2</span>Laptop and ID</div></div>
+              <div class="swiper-slide"><div class="slide-tile"><span class="type-label text-ink-3">3</span>Policies</div></div>
+              <div class="swiper-slide"><div class="slide-tile"><span class="type-label text-ink-3">4</span>Buddy</div></div>
+              <div class="swiper-slide"><div class="slide-tile"><span class="type-label text-ink-3">5</span>First review</div></div>
+            </div>
+          </div>
+          <div class="carousel-bar">
+            <div class="carousel-dots" x-ref="pagination"></div>
+            <div class="carousel-nav">
+              <button type="button" class="btn btn-secondary btn-sm btn-icon" x-ref="prev">{{icon "chevron-left"}}</button>
+              <button type="button" class="btn btn-secondary btn-sm btn-icon" x-ref="next">{{icon "chevron-right"}}</button>
+            </div>
+          </div>
+        </div>
+        <code class="sg-code mt-3">&lt;div class="carousel" x-data="carousel({ thumbs: true })" role="region" aria-roledescription="carousel" aria-label="…"&gt;
+  &lt;div class="swiper" x-ref="swiper"&gt;&lt;div class="swiper-wrapper"&gt;…slides…&lt;/div&gt;&lt;/div&gt;
+  &lt;div class="swiper carousel-thumbs" x-ref="thumbs"&gt;&lt;div class="swiper-wrapper"&gt;…thumbnails…&lt;/div&gt;&lt;/div&gt;
+  …carousel-bar with x-ref="pagination", "prev", "next"…
+&lt;/div&gt;</code>
+      </section>
+
+      <!-- ── Free mode + scrollbar ──────────────────────────────────────── -->
+      <section id="carousel-free" class="sg-section" aria-labelledby="h-carousel-free">
+        <header>
+          <h2 id="h-carousel-free" class="type-heading">Free scrolling with a scrollbar</h2>
+          <p>No snapping: a strip people flick or drag through, like recent tasks above a board. Widths come from the content.</p>
+        </header>
+        {{#> components/carousel label="Recent tasks" perView="'auto'" gap=12 freeMode=true scrollbar=true noDots=true}}
+          <div class="swiper-slide" style="width: 15rem"><div class="slide-tile"><span class="type-id text-ink-3">TSK-2207</span><span class="font-medium">Migrate payroll export</span><span class="type-caption text-ink-3">In progress · due 4 Dec</span></div></div>
+          <div class="swiper-slide" style="width: 15rem"><div class="slide-tile"><span class="type-id text-ink-3">TSK-2211</span><span class="font-medium">Leave balance API</span><span class="type-caption text-ink-3">In review · Mehedi Hasan</span></div></div>
+          <div class="swiper-slide" style="width: 15rem"><div class="slide-tile"><span class="type-id text-ink-3">TSK-2215</span><span class="font-medium">Offline alert by SMS</span><span class="type-caption text-ink-3">To do · due 1 Dec</span></div></div>
+          <div class="swiper-slide" style="width: 15rem"><div class="slide-tile"><span class="type-id text-ink-3">TSK-2218</span><span class="font-medium">Dark theme QA</span><span class="type-caption text-ink-3">Done · Sadia Rahman</span></div></div>
+          <div class="swiper-slide" style="width: 15rem"><div class="slide-tile"><span class="type-id text-ink-3">TSK-2220</span><span class="font-medium">Shift rota export</span><span class="type-caption text-ink-3">To do · unassigned</span></div></div>
+          <div class="swiper-slide" style="width: 15rem"><div class="slide-tile"><span class="type-id text-ink-3">TSK-2224</span><span class="font-medium">Gateway firmware 4.2.1</span><span class="type-caption text-ink-3">Blocked · vendor</span></div></div>
+          <div class="swiper-slide" style="width: 15rem"><div class="slide-tile"><span class="type-id text-ink-3">TSK-2229</span><span class="font-medium">Probation review emails</span><span class="type-caption text-ink-3">In progress · Sumaiya Khan</span></div></div>
+        {{/components/carousel}}
+      </section>
+
+      <!-- ── Centred, looping ───────────────────────────────────────────── -->
+      <section id="carousel-centered" class="sg-section" aria-labelledby="h-carousel-centered">
+        <header>
+          <h2 id="h-carousel-centered" class="type-heading">Centred and looping</h2>
+          <p>The active slide sits in the middle with its neighbours peeking in, which tells people there is more to swipe on a phone.</p>
+        </header>
+        {{#> components/carousel label="Quick actions" perView=1.25 centered=true loop=true breakpoints="{ 640: { slidesPerView: 2.25 }, 1024: { slidesPerView: 3.5 } }"}}
+          <div class="swiper-slide"><div class="slide-card">{{icon "calendar-event" class="ti-xl text-accent"}}<p class="font-medium">Request leave</p><p class="type-caption text-ink-3">14.5 days left this year</p></div></div>
+          <div class="swiper-slide"><div class="slide-card">{{icon "receipt" class="ti-xl text-accent"}}<p class="font-medium">Submit an expense</p><p class="type-caption text-ink-3">Claims close on the 26th</p></div></div>
+          <div class="swiper-slide"><div class="slide-card">{{icon "clock-hour-4" class="ti-xl text-accent"}}<p class="font-medium">Log hours</p><p class="type-caption text-ink-3">6.5 h logged this week</p></div></div>
+          <div class="swiper-slide"><div class="slide-card">{{icon "layout-kanban" class="ti-xl text-accent"}}<p class="font-medium">Open my board</p><p class="type-caption text-ink-3">6 tasks assigned to you</p></div></div>
+          <div class="swiper-slide"><div class="slide-card">{{icon "router" class="ti-xl text-accent"}}<p class="font-medium">Check my devices</p><p class="type-caption text-ink-3">2 need attention</p></div></div>
+          <div class="swiper-slide"><div class="slide-card">{{icon "file-text" class="ti-xl text-accent"}}<p class="font-medium">View my payslip</p><p class="type-caption text-ink-3">November · paid 25 Nov</p></div></div>
+          <div class="swiper-slide"><div class="slide-card">{{icon "alert-octagon" class="ti-xl text-accent"}}<p class="font-medium">Report an incident</p><p class="type-caption text-ink-3">Safety, IT or facilities</p></div></div>
+          <div class="swiper-slide"><div class="slide-card">{{icon "users" class="ti-xl text-accent"}}<p class="font-medium">Find a colleague</p><p class="type-caption text-ink-3">248 people in 9 departments</p></div></div>
+        {{/components/carousel}}
+        <div class="grid gap-3 mt-4 md:grid-cols-3 type-small">
+          <p class="sg-do"><strong>Do</strong> keep every slide useful on its own; many people never see slide 3.</p>
+          <p class="sg-do"><strong>Do</strong> give autoplay a Pause button and stop it on hover and focus.</p>
+          <p class="sg-dont"><strong>Don't</strong> put the only copy of important information or the main action in a carousel.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+  {{> components/toast-region}}
+</body>
+</html>

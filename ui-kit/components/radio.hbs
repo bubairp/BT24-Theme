@@ -1,0 +1,13 @@
+{{!--
+  Radio. Always inside a fieldset with a legend:
+    <fieldset class="fieldset">
+      <legend class="label">Leave type</legend>
+      {{> components/radio id="lt-annual" name="leave-type" value="annual" label="Annual leave" checked=true}}
+      {{> components/radio id="lt-sick" name="leave-type" value="sick" label="Sick leave"}}
+    </fieldset>
+  id · name (required, shared) · value · label · desc · checked · disabled · invalid · attrs
+--}}
+<label class="check{{#if class}} {{class}}{{/if}}" for="{{id}}">
+  <input type="radio" class="radio" id="{{id}}" name="{{name}}"{{#if value}} value="{{value}}"{{/if}}{{#if checked}} checked{{/if}}{{#if disabled}} disabled{{/if}}{{#if invalid}} aria-invalid="true"{{/if}}{{#if desc}} aria-describedby="{{id}}-desc"{{/if}}{{#if rules}} data-rules="{{rules}}"{{/if}} {{{attrs}}} />
+  <span class="check-text"><span>{{label}}</span>{{#if desc}}<span class="check-desc" id="{{id}}-desc">{{desc}}</span>{{/if}}</span>
+</label>

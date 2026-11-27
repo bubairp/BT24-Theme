@@ -1,0 +1,34 @@
+{{!-- Styleguide toolbar: module, theme, density and grid switches. crumb = current page name --}}
+<header class="sg-topbar">
+  <button type="button" class="sg-btn sg-btn-icon sg-menu-btn" @click="$store.ui.sidebarOpen = true" aria-label="Open navigation">{{icon "menu-2" class="ti-lg"}}</button>
+  <p class="type-small text-ink-2 hidden md:block">Design system <span class="text-ink-3">/</span> <span class="text-ink font-medium">{{crumb}}</span></p>
+  <div class="flex flex-wrap items-center gap-x-4 gap-y-2 ml-auto">
+    <div class="sg-ctl" role="group" aria-label="Module">
+      <span>Module</span>
+      <div class="sg-seg">
+        <button type="button" :aria-pressed="!$store.ui.module" @click="$store.ui.setModule(null)">Suite</button>
+        <button type="button" :aria-pressed="$store.ui.module === 'hr'" @click="$store.ui.setModule('hr')">HR</button>
+        <button type="button" :aria-pressed="$store.ui.module === 'tasks'" @click="$store.ui.setModule('tasks')">Tasks</button>
+        <button type="button" :aria-pressed="$store.ui.module === 'telemetry'" @click="$store.ui.setModule('telemetry')">Telemetry</button>
+      </div>
+    </div>
+    <div class="sg-ctl" role="group" aria-label="Theme">
+      <span>Theme</span>
+      <div class="sg-seg">
+        <button type="button" :aria-pressed="$store.ui.theme === 'light'" @click="$store.ui.setTheme('light')">Light</button>
+        <button type="button" :aria-pressed="$store.ui.theme === 'dark'" @click="$store.ui.setTheme('dark')">Dark</button>
+        <button type="button" :aria-pressed="$store.ui.theme === 'system'" @click="$store.ui.setTheme('system')">System</button>
+      </div>
+    </div>
+    <div class="sg-ctl" role="group" aria-label="Density">
+      <span>Density</span>
+      <div class="sg-seg">
+        <button type="button" :aria-pressed="$store.ui.density === 'comfortable'" @click="$store.ui.setDensity('comfortable')">Comfortable</button>
+        <button type="button" :aria-pressed="$store.ui.density === 'compact'" @click="$store.ui.setDensity('compact')">Compact</button>
+      </div>
+    </div>
+    <button type="button" class="sg-btn" :aria-pressed="$store.sg.grid" @click="$store.sg.grid = !$store.sg.grid">
+      {{icon "grid-dots"}} <span x-text="$store.sg.grid ? 'Hide grid' : 'Show grid'">Show grid</span>
+    </button>
+  </div>
+</header>

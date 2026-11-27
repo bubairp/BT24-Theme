@@ -1,0 +1,21 @@
+{{!--
+  Split bar: one whole split into parts (≤ 6). A figure, not a chart: no axis, no library.
+    {{> components/split-bar label="Headcount by department" parts="Engineering:412,Operations:298,Sales:141,Finance:63,People:44" unit="people"}}
+  label (accessible name and visible title) · parts "Name:value,…" in the order they should read
+  tall=true   28px bar with each share printed inside where it fits (thin 8px bar otherwise)
+  unit        appended to values in the legend
+  Colours follow the fixed categorical order; the legend names every part and gives value and share.
+--}}
+<figure class="split{{#if tall}} split-tall{{/if}}{{#if class}} {{class}}{{/if}}" x-data="splitBar('{{parts}}')">
+  <figcaption class="split-title">{{label}}</figcaption>
+  <div class="split-bar" role="img" :aria-label="`{{label}}: ` + parts.map((p) => `${p.name} ${p.value}{{#if unit}} {{unit}}{{/if}}, ${p.pct}`).join('; ')">
+    <template x-for="(p, i) in parts" :key="p.name">
+      <span class="split-part" :style="`flex-grow:${p.raw};--slot:var(--ds-chart-${(i % 6) + 1})`" :data-ink="i % 2 ? 'dark' : 'light'" x-show="p.raw > 0">{{#if tall}}<span x-show="p.share >= 0.09" x-text="p.pct"></span>{{/if}}</span>
+    </template>
+  </div>
+  <ul class="split-legend">
+    <template x-for="(p, i) in parts" :key="p.name">
+      <li><span class="split-key" :style="`--slot:var(--ds-chart-${(i % 6) + 1})`" aria-hidden="true"></span><span x-text="p.name"></span><b class="num" x-text="p.value{{#if unit}} + ' {{unit}}'{{/if}}"></b>{{#unless tall}}<span class="num split-pct" x-text="p.pct"></span>{{/unless}}</li>
+    </template>
+  </ul>
+</figure>

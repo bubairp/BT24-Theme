@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+  {{> layouts/head title="Patterns · BT24 UI" script="/ui-kit/_docs/js/styleguide.js"}}
+</head>
+<body class="sg" x-data>
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:px-3 focus:py-2 focus:rounded-sm">Skip to content</a>
+  {{> docs/rail}}
+  <div class="sg-main">
+    {{> docs/topbar crumb="Patterns"}}
+    <main id="main" class="sg-content" tabindex="-1">
+      <div class="sg-grid-overlay" x-show="$store.sg.grid" x-cloak aria-hidden="true"><div class="sg-grid-cols"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div></div>
+
+      <section class="sg-titleblock" aria-labelledby="page-title">
+        <div class="sg-titleblock-main">
+          <h1 id="page-title" class="type-title">Patterns</h1>
+          <p class="text-ink-2 mt-1 max-w-[65ch]">Whole page parts built from the components: the app shell, the title block, lists with revision marks and a detail panel, empty and error states, dashboards, the Kanban board, form pages and Telemetry's incident mode. Copy a pattern, change the content, and the page already behaves like every other BT24 page.</p>
+        </div>
+        <dl class="sg-titleblock-cells">
+          <div><dt class="type-label">Ref</dt><dd class="type-id">DS-PAT-01</dd></div>
+          <div><dt class="type-label">Owner</dt><dd>Design system team</dd></div>
+          <div><dt class="type-label">Status</dt><dd class="flex items-center gap-2"><span class="sev sev-warning"></span>In review</dd></div>
+          <div><dt class="type-label">Last changed</dt><dd>26 Nov 2026</dd></div>
+        </dl>
+      </section>
+
+      <!-- ── Full-page templates ────────────────────────────────────────── -->
+      <section id="page-templates" class="sg-section" aria-labelledby="h-page-templates">
+        <header>
+          <h2 id="h-page-templates" class="type-heading">Full-page templates</h2>
+          <p>Each pattern below also runs as a whole page. Open one to see it at real size, resize the window, and copy the file as the start of a new page in <code>sites/&lt;site&gt;/pages/</code>.</p>
+        </header>
+        <div class="list-group">
+            <a class="list-item" href="patterns/list.html">{{icon "list-details" class="ti-lg text-accent"}}<span class="list-item-text"><span>List with detail panel</span><span class="meta">HR · shell, title block, data table with revision marks, detail panel</span></span><span class="list-item-end">{{icon "arrow-up-right"}}</span></a>
+            <a class="list-item" href="patterns/dashboard.html">{{icon "layout-dashboard" class="ti-lg text-accent"}}<span class="list-item-text"><span>Dashboard and incident mode</span><span class="meta">Telemetry · key figures, charts, alerts; start an incident to see the page change</span></span><span class="list-item-end">{{icon "arrow-up-right"}}</span></a>
+            <a class="list-item" href="patterns/board.html">{{icon "layout-kanban" class="ti-lg text-accent"}}<span class="list-item-text"><span>Kanban board</span><span class="meta">Works · drag cards, or move them with the keyboard</span></span><span class="list-item-end">{{icon "arrow-up-right"}}</span></a>
+            <a class="list-item" href="patterns/form.html">{{icon "forms" class="ti-lg text-accent"}}<span class="list-item-text"><span>Form page</span><span class="meta">HR · sections, validation, sticky action bar, unsaved-changes warning</span></span><span class="list-item-end">{{icon "arrow-up-right"}}</span></a>
+            <a class="list-item" href="patterns/not-found.html">{{icon "file-unknown" class="ti-lg text-accent"}}<span class="list-item-text"><span>Page not found</span><span class="meta">Full-page state for 404, 500 and no access</span></span><span class="list-item-end">{{icon "arrow-up-right"}}</span></a>
+        </div>
+      </section>
+
+      <!-- ── App shell ──────────────────────────────────────────────────── -->
+      <section id="app-shell" class="sg-section" aria-labelledby="h-app-shell">
+        <header>
+          <h2 id="h-app-shell" class="type-heading">App shell</h2>
+          <p>The frame of every app page. The rail carries the module colour and the app's navigation; the switcher at the top moves between BT24 apps. Menu groups are accordions: the group holding the current page opens by itself and the others remember how you left them. On wide screens the rail collapses to icons (Ctrl B, remembered); a group then opens as a flyout on hover, click or Enter. Below 1024px the rail slides in from the menu button, with a close button. The topbar holds the breadcrumb, search (Ctrl K), notifications, theme and the user menu.</p>
+        </header>
+        <div class="sg-panel">
+          <div class="sg-demo block">
+            <div class="app-frame">
+              <div class="app" x-data="appShell" :data-rail="rail" :data-nav="navOpen && 'open'">
+                {{#> patterns/rail product="People" app="hr" suiteHref="#{app}" note="Synced 2 min ago"}}
+                  {{> patterns/rail-link href="#app-shell" icon="layout-dashboard" label="Dashboard"}}
+                  {{#> patterns/rail-section id="demo-people" label="People" icon="users"}}
+                    {{> patterns/rail-link href="#app-shell" icon="list-details" label="Employees" current=true}}
+                    {{> patterns/rail-link href="#app-shell" icon="calendar-event" label="Leave requests" count="4"}}
+                    {{> patterns/rail-link href="#app-shell" icon="clock-hour-4" label="Attendance"}}
+                  {{/patterns/rail-section}}
+                  {{#> patterns/rail-section id="demo-pay" label="Pay" icon="receipt" count="1" alert=true}}
+                    {{> patterns/rail-link href="#app-shell" icon="receipt" label="Payroll" count="1" alert=true}}
+                    {{> patterns/rail-link href="#app-shell" icon="report-money" label="Expense claims"}}
+                  {{/patterns/rail-section}}
+                  {{> patterns/rail-link href="#app-shell" icon="settings" label="Settings"}}
+                {{/patterns/rail}}
+                <div class="app-main">
+                  <div class="app-header">
+                    {{#> patterns/topbar user="Nusrat Jahan" initials="NJ" role="HR manager" notifications="3" search="Search people and requests"}}
+                      <li><a href="#app-shell">People</a></li>
+                      <li><span aria-current="page">Employees</span></li>
+                    {{/patterns/topbar}}
+                  </div>
+                  <div class="app-content">
+                    {{> patterns/page-header title="Employees" id="shell-title" level="3" desc="Everyone on the payroll, across all sites." updated="Updated 2 min ago" primary="Add employee" primaryIcon="plus" plain=true}}
+                    <div class="grid gap-3">
+                      <span class="skeleton skeleton-block"></span>
+                      <span class="skeleton skeleton-text" style="width: 70%"></span>
+                      <span class="skeleton skeleton-text" style="width: 45%"></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <code class="sg-code">&lt;body class="app" x-data="appShell" :data-rail="rail" :data-nav="navOpen &amp;&amp; 'open'"&gt;
+  \{{#> patterns/rail product="People" app="hr" suiteHref="/{app}/"}}
+    \{{> patterns/rail-link href="/hr" icon="layout-dashboard" label="Dashboard"}}
+    \{{#> patterns/rail-section id="people" label="People" icon="users"}} \{{> patterns/rail-link …}} … \{{/patterns/rail-section}}
+  \{{/patterns/rail}}
+  &lt;div class="app-main"&gt;
+    &lt;div class="app-header"&gt; \{{#> patterns/topbar …}} breadcrumb items \{{/patterns/topbar}} \{{> patterns/incident-bar}} &lt;/div&gt;
+    &lt;main id="main" class="app-content" tabindex="-1"&gt; … &lt;/main&gt;
+  &lt;/div&gt;
+&lt;/body&gt;
+The rail colour follows &lt;html data-module-fixed="hr"&gt;. App content fills the width beside the rail; class="app-content app-content-narrow" caps it at 1440px.</code>
+        </div>
+      </section>
+
+      <!-- ── Page header ────────────────────────────────────────────────── -->
+      <section id="page-header" class="sg-section" aria-labelledby="h-page-header">
+        <header>
+          <h2 id="h-page-header" class="type-heading">Page header (title block)</h2>
+          <p>Every record reads like a drawing's title block: what it is, its ID and status, how fresh it is, up to four key figures, and the one or two things you can do. List pages use the plain version and go straight into the table.</p>
+        </header>
+        <div class="sg-panel">
+          <div class="sg-demo block">
+            <p class="type-label text-ink-3 mb-3">Record</p>
+            {{#> patterns/page-header title="Farhana Akter" id="ph-record" level="3" ref="EMP-0142" status="On leave" statusTone="warning" statusDot="warning" desc="Shift lead, Operations · Gazipur depot" updated="Updated 12 min ago by Kamrul Hasan" changes="2 changes since your last visit" primary="Edit employee" primaryIcon="pencil" secondary="Message" secondaryIcon="message" cells="4"}}
+              {{> patterns/header-cell label="Manager" value="Kamrul Hasan"}}
+              {{> patterns/header-cell label="Joined" value="11 Mar 2019" note="7 yrs"}}
+              {{> patterns/header-cell label="Leave balance" value="6 days" note="was 8"}}
+              {{> patterns/header-cell label="Back on" value="2 Dec 2026" dot="warning"}}
+            {{/patterns/page-header}}
+          </div>
+          <div class="sg-demo block">
+            <p class="type-label text-ink-3 mb-3">List page (plain)</p>
+            {{> patterns/page-header title="Employees" id="ph-list" level="3" plain=true desc="Everyone on the payroll, across all sites." updated="Updated 2 min ago" changes="3 changed since 24 Nov" primary="Add employee" primaryIcon="plus" secondary="Import" secondaryIcon="upload"}}
+          </div>
+          <div class="sg-demo block">
+            <p class="type-label text-ink-3 mb-3">Device, two key figures</p>
+            {{#> patterns/page-header title="Cold-room sensor 14" id="ph-device" level="3" ref="DEV-0419" status="Offline" statusTone="danger" statusDot="critical" updated="Last reading 14:02 · 22 min ago" primary="Restart device" primaryIcon="refresh" cells="2"}}
+              {{> patterns/header-cell label="Site" value="Gazipur depot"}}
+              {{> patterns/header-cell label="Battery" value="18%" dot="warning" note="replace soon"}}
+            {{/patterns/page-header}}
+          </div>
+          <code class="sg-code">\{{#> patterns/page-header title="Farhana Akter" ref="EMP-0142" status="On leave" statusTone="warning" updated="Updated 12 min ago"
+      changes="2 changes since your last visit" primary="Edit employee" primaryIcon="pencil" cells="4"}}
+  \{{> patterns/header-cell label="Manager" value="Kamrul Hasan"}}
+\{{/patterns/page-header}}
+plain=true → no sheet · cells = number of header-cell items (1–4) · id / level when there is already an h1</code>
+        </div>
+      </section>
+
+      <!-- ── List + detail ──────────────────────────────────────────────── -->
+      <section id="list-detail" class="sg-section" aria-labelledby="h-list-detail">
+        <header>
+          <h2 id="h-list-detail" class="type-heading">List with revisions and detail panel</h2>
+          <p>Rows changed since your last visit carry a revision mark, and the changed cells are tinted: hover one to see the old value. "Changed" shows only those rows; "Mark as seen" clears the marks. Click a row (or use its menu) to open it in the detail panel beside the list; the arrows step through the rows in their current order. Where the list is narrow, the panel opens over the page instead.</p>
+        </header>
+        <div class="sg-panel">
+          <div class="sg-demo block">
+            <div class="detail-split" x-data="detailPanel({ list: 'pat-people' })" :data-open="open" :data-docked="docked">
+              {{#> components/datatable id="pat-people" title="Employees" caption="12 people · illustrative data" noun="employee,employees"
+                    opts="pageSize: 8, rowClick: 'view', changed: { since: '24 Nov' }, sort: 'name', exports: false, actions: [{ action: 'view', label: 'View details' }, { action: 'edit', label: 'Edit employee' }]"}}
+                {{> docs/employees-json}}
+              {{/components/datatable}}
+              {{#> patterns/detail-panel id="pat-detail" title="record.name" sub="record.id" avatar=true href="`#${record.id}`" primary="Edit employee" secondary="Message"}}
+                {{#> patterns/detail-section title="Job"}}
+                  {{> patterns/detail-field label="Role" key="role"}}
+                  {{> patterns/detail-field label="Team" key="team"}}
+                  {{> patterns/detail-field label="Manager" key="manager"}}
+                  {{> patterns/detail-field label="Joined" key="joined" format="date"}}
+                {{/patterns/detail-section}}
+                {{#> patterns/detail-section title="Leave"}}
+                  {{> patterns/detail-field label="Status" key="status" map="{ active: 'Active', leave: 'On leave', probation: 'Probation', notice: 'Notice period' }"}}
+                  {{> patterns/detail-field label="Balance (days)" key="leaveBalance" format="number"}}
+                {{/patterns/detail-section}}
+                {{#> patterns/detail-section title="Contact"}}
+                  {{> patterns/detail-field label="Email" key="email"}}
+                  {{> patterns/detail-field label="Phone" key="phone"}}
+                  {{> patterns/detail-field label="Location" key="location"}}
+                {{/patterns/detail-section}}
+              {{/patterns/detail-panel}}
+            </div>
+          </div>
+          <code class="sg-code">&lt;div class="detail-split" x-data="detailPanel({ list: 'people' })" :data-open="open" :data-docked="docked"&gt;
+  \{{#> components/datatable id="people" … opts="rowClick: 'view', changed: { since: '24 Nov' }, …"}} … \{{/components/datatable}}
+  \{{#> patterns/detail-panel title="record.name" sub="record.id" avatar=true primary="Edit employee"}}
+    \{{#> patterns/detail-section title="Job"}} \{{> patterns/detail-field label="Team" key="team"}} \{{/patterns/detail-section}}
+  \{{/patterns/detail-panel}}
+&lt;/div&gt;
+Row data: "_changed": { "status": "Active" } → status changed, it was "Active". Server tables send _changed too.</code>
+        </div>
+      </section>
+
+      <!-- ── States ─────────────────────────────────────────────────────── -->
+      <section id="states" class="sg-section" aria-labelledby="h-states">
+        <header>
+          <h2 id="h-states" class="type-heading">Empty and error states</h2>
+          <p>One message and one way forward. An empty list is a blank sheet with the action that fills it; problems name what went wrong and how to recover, with a reference support can trace. Use the small size inside panels and cards, the page size for 404, 500 and no access.</p>
+        </header>
+        <div class="sg-panel">
+          <div class="sg-demo block">
+            <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              <div class="sg-panel">{{> patterns/state kind="empty" size="sm" title="No leave requests yet" text="Requests your team sends appear here, newest first." action="New request" actionIcon="plus"}}</div>
+              <div class="sg-panel">{{> patterns/state kind="no-results" size="sm" title="No employees match" text="Nobody in Finance is on probation. Try fewer filters." action="Clear filters" actionVariant="secondary"}}</div>
+              <div class="sg-panel">{{> patterns/state kind="error" size="sm" title="Couldn't load devices" text="The server didn't answer in time. Your filters are kept." action="Try again" actionIcon="refresh" actionVariant="secondary" ref="REQ-7F3A21"}}</div>
+              <div class="sg-panel">{{> patterns/state kind="offline" size="sm" title="You're offline" text="Changes are saved on this device and sent when you reconnect." action="Retry now" actionVariant="secondary"}}</div>
+              <div class="sg-panel">{{> patterns/state kind="forbidden" size="sm" title="Payroll is restricted" text="Only payroll officers can see salaries. Ask Nusrat Jahan for access." action="Request access" actionVariant="secondary"}}</div>
+              <div class="sg-panel">{{> patterns/state kind="done" size="sm" title="All caught up" text="No alerts need you right now. New ones appear here as they fire."}}</div>
+            </div>
+          </div>
+          <div class="sg-demo block">
+            <p class="type-label text-ink-3 mb-3">Default size, inside a list area</p>
+            <div class="sg-panel">{{> patterns/state kind="empty" title="Add your first device" text="Devices send readings once they're registered. Scan the label or enter the serial number." action="Register device" actionIcon="plus" secondary="Import a list" }}</div>
+          </div>
+          <code class="sg-code">\{{> patterns/state kind="error" title="Couldn't load devices" text="…" action="Try again" actionIcon="refresh" ref="REQ-7F3A21"}}
+kind = empty | no-results | error | offline | forbidden | not-found | done     size = sm | page (with code="404")</code>
+        </div>
+      </section>
+
+      <!-- ── Dashboard ──────────────────────────────────────────────────── -->
+      <section id="dashboard" class="sg-section" aria-labelledby="h-dashboard">
+        <header>
+          <h2 id="h-dashboard" class="type-heading">Dashboard</h2>
+          <p>Filters in one row at the top, the key figures as one strip, then panels on a 12-column grid. Every chart keeps its table view and downloads. Name the period on every figure, and link each panel to the list behind it.</p>
+        </header>
+        <div class="sg-panel">
+          <div class="sg-demo block">
+            <div class="dash">
+              <div class="dash-filters">
+                {{#> components/select id="dash-site" label="Site"}}<option>All sites</option><option>Dhaka HQ</option><option>Gazipur depot</option><option>Chattogram</option>{{/components/select}}
+                {{#> components/select id="dash-period" label="Period"}}<option>Last 12 weeks</option><option>This month</option><option>This year</option>{{/components/select}}
+                <p class="dash-filters-end">{{icon "clock"}} Updated 14:20</p>
+              </div>
+              <div class="stat-grid">
+                {{> components/stat label="Headcount" value="1,284" delta="+3.1%" trend="up" tone="good" period="vs October"}}
+                {{> components/stat label="On leave today" value="46" delta="+9" trend="up" tone="neutral" period="vs last Wednesday"}}
+                {{> components/stat label="Open positions" value="23" delta="−4" trend="down" tone="good" period="since 1 Nov"}}
+                {{> components/stat label="Attrition, 12 months" value="9.4" unit="%" delta="−0.8 pts" trend="down" tone="good" period="vs last year"}}
+              </div>
+              <div class="dash-grid">
+                {{#> patterns/dash-section id="dash-attendance" title="Attendance rate" caption="Weekly, Sep–Nov 2026" link="Attendance" href="#dashboard" span="8"}}
+                  {{#> components/chart kind="line" title="Attendance rate by site" caption="Weekly, % of scheduled shifts" opts="unit: '%'"}}
+                    <script type="application/json">{ "categories": ["W38","W39","W40","W41","W42","W43","W44","W45","W46","W47"], "xName": "Week",
+                      "series": [{ "name": "Dhaka HQ", "data": [95.2,94.8,95.6,96.1,95.4,94.9,95.8,96.2,95.9,96.4] },
+                                 { "name": "Gazipur depot", "data": [91.4,90.2,92.1,92.8,91.9,90.4,91.2,92.6,93.1,92.4] },
+                                 { "name": "Chattogram", "data": [93.0,93.4,92.6,93.9,94.2,93.1,93.8,94.4,94.0,94.9] }] }</script>
+                  {{/components/chart}}
+                {{/patterns/dash-section}}
+                {{#> patterns/dash-section id="dash-leave" title="Leave requests" caption="This month" link="Leave" href="#dashboard" span="4"}}
+                  {{#> components/chart kind="donut" title="Leave requests by status" caption="251 requests, November"}}
+                    <script type="application/json">{ "nameLabel": "Status", "valueLabel": "Requests", "totalLabel": "Requests",
+                      "items": [{ "name": "Approved", "value": 184 }, { "name": "Pending", "value": 46 }, { "name": "Declined", "value": 21 }] }</script>
+                  {{/components/chart}}
+                {{/patterns/dash-section}}
+                {{#> patterns/dash-section id="dash-approvals" title="Waiting for you" caption="4 requests" link="All requests" href="#dashboard" span="6" panel=true}}
+                  <div class="list-group">
+                    <a class="list-item" href="#dashboard">{{> components/avatar name="Farhana Akter" initials="FA" size="sm"}}<span class="list-item-text"><span>Farhana Akter</span><span class="meta">Annual leave · 28 Nov – 1 Dec · 3 days</span></span><span class="list-item-end">{{icon "chevron-right"}}</span></a>
+                    <a class="list-item" href="#dashboard">{{> components/avatar name="Jahid Hossain" initials="JH" size="sm"}}<span class="list-item-text"><span>Jahid Hossain</span><span class="meta">Shift swap · 29 Nov night</span></span><span class="list-item-end">{{icon "chevron-right"}}</span></a>
+                    <a class="list-item" href="#dashboard">{{> components/avatar name="Mitu Akhter" initials="MA" size="sm"}}<span class="list-item-text"><span>Mitu Akhter</span><span class="meta">Expense claim · BDT 2,350</span></span><span class="list-item-end">{{icon "chevron-right"}}</span></a>
+                  </div>
+                {{/patterns/dash-section}}
+                {{#> patterns/dash-section id="dash-hires" title="Hires per month" caption="All departments, 2026" span="6"}}
+                  {{#> components/chart kind="bar" title="Hires per month" caption="Jun–Nov 2026" opts="labels: true" height=240}}
+                    <script type="application/json">{ "categories": ["Jun","Jul","Aug","Sep","Oct","Nov"], "xName": "Month", "series": [{ "name": "Hires", "data": [14,22,18,25,11,19] }] }</script>
+                  {{/components/chart}}
+                {{/patterns/dash-section}}
+              </div>
+            </div>
+          </div>
+          <code class="sg-code">&lt;div class="dash"&gt;
+  &lt;div class="dash-filters"&gt; …selects… &lt;/div&gt;
+  &lt;div class="stat-grid"&gt; \{{> components/stat …}} … &lt;/div&gt;
+  &lt;div class="dash-grid"&gt;
+    \{{#> patterns/dash-section id="d-att" title="Attendance rate" caption="Weekly" link="Attendance" href="/hr/attendance" span="8"}} …chart… \{{/patterns/dash-section}}
+  &lt;/div&gt;
+&lt;/div&gt;
+span = 3 | 4 | 5 | 6 | 7 | 8 | 12 · panel=true for lists · quiet=true hides it in incident mode</code>
+        </div>
+      </section>
+
+      <!-- ── Incident mode ──────────────────────────────────────────────── -->
+      <section id="incident" class="sg-section" aria-labelledby="h-incident">
+        <header>
+          <h2 id="h-incident" class="type-heading">Incident mode</h2>
+          <p>When Telemetry has an open incident, the whole app says so: a bar under the topbar shows the incident, how long it has been open and who owns it, and stays until it is resolved. The page steps back to what matters. Blocks marked <code>incident-quiet</code> are hidden, and blocks marked <code>incident-only</code> (affected devices, the runbook) appear. Try it below.</p>
+        </header>
+        <div class="sg-panel">
+          <div class="sg-demo">
+            <button type="button" class="btn btn-danger" x-show="!$store.incident.active" @click="$store.incident.start({ ref: 'INC-0412', severity: 'critical', title: 'Cold-chain sensors offline at Gazipur depot', startedAt: new Date(Date.now() - 18 * 60000).toISOString() })">{{icon "flame"}}<span>Start a critical incident</span></button>
+            <button type="button" class="btn btn-secondary" x-show="!$store.incident.active" @click="$store.incident.start({ ref: 'INC-0413', severity: 'major', title: 'Readings delayed from 41 devices in Chattogram', startedAt: new Date(Date.now() - 6 * 60000).toISOString() })">Start a major incident</button>
+            <button type="button" class="btn btn-secondary" x-show="$store.incident.active" x-cloak @click="$store.incident.resolve()">{{icon "circle-check"}}<span>Resolve the incident</span></button>
+            <p class="type-small text-ink-3">Incident mode applies to the whole page, like it would in the app.</p>
+          </div>
+          <div class="sg-demo block">
+            <div class="app-frame" style="height: 34rem">
+              <div class="app" x-data="appShell" :data-rail="rail" :data-nav="navOpen && 'open'" data-module="telemetry">
+                {{> docs/demo-rail-telemetry}}
+                <div class="app-main">
+                  <div class="app-header">
+                    {{#> patterns/topbar user="Rafiq Islam" initials="RI" role="On-call engineer" notifications="5"}}
+                      <li><a href="#incident">Telemetry</a></li>
+                      <li><span aria-current="page">Overview</span></li>
+                    {{/patterns/topbar}}
+                    {{> patterns/incident-bar room="#incident" me="Rafiq Islam"}}
+                  </div>
+                  <div class="app-content">
+                    <div class="dash">
+                      <div class="incident-only">
+                        {{#> components/alert tone="danger" title="12 devices affected at Gazipur depot"}}Cold rooms 2 and 3 stopped reporting at 14:02. Last known temperatures were within range. Runbook: check the gateway power first, then the uplink.{{/components/alert}}
+                      </div>
+                      <div class="stat-grid">
+                        {{> components/stat label="Devices online" value="4,800" unit="of 4,812" delta="−12" trend="down" tone="bad" period="since 14:00"}}
+                        {{> components/stat label="Open alerts" value="3" delta="+3" trend="up" tone="bad" period="since 14:00"}}
+                        {{> components/stat label="Readings per minute" value="18.2K" delta="−0.4%" trend="down" tone="neutral" period="vs last hour"}}
+                      </div>
+                      <div class="dash-grid">
+                        {{#> patterns/dash-section id="inc-energy" title="Energy use" caption="Plant 2 · today" span="8" quiet=true}}
+                          <div class="dash-panel">{{> patterns/state kind="done" size="sm" title="Chart hidden here" text="A routine chart: hidden while an incident is open."}}</div>
+                        {{/patterns/dash-section}}
+                        {{#> patterns/dash-section id="inc-maint" title="Maintenance due" caption="Next 7 days" span="4" quiet=true panel=true}}
+                          <div class="list-group"><a class="list-item" href="#incident"><span class="list-item-text"><span>Gateway GW-07</span><span class="meta">Firmware update · Fri</span></span></a></div>
+                        {{/patterns/dash-section}}
+                        {{#> patterns/dash-section id="inc-affected" title="Affected devices" caption="Gazipur depot · cold rooms 2 and 3" span="12" only="incident" panel=true}}
+                          <div class="list-group">
+                            <a class="list-item" href="#incident"><span class="sev sev-critical" aria-hidden="true"></span><span class="list-item-text"><span>Cold-room sensor 14 <span class="type-id text-ink-3">DEV-0419</span></span><span class="meta">No reading for 22 min · last 3.1 °C</span></span>{{> components/badge label="Offline" tone="danger"}}</a>
+                            <a class="list-item" href="#incident"><span class="sev sev-critical" aria-hidden="true"></span><span class="list-item-text"><span>Cold-room sensor 15 <span class="type-id text-ink-3">DEV-0420</span></span><span class="meta">No reading for 22 min · last 3.4 °C</span></span>{{> components/badge label="Offline" tone="danger"}}</a>
+                            <a class="list-item" href="#incident"><span class="sev sev-warning" aria-hidden="true"></span><span class="list-item-text"><span>Gateway GW-03 <span class="type-id text-ink-3">DEV-0102</span></span><span class="meta">Uplink dropping packets · 38% loss</span></span>{{> components/badge label="Degraded" tone="warning"}}</a>
+                          </div>
+                        {{/patterns/dash-section}}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <code class="sg-code">$store.incident.start({ ref: 'INC-0412', severity: 'critical', title: '…', startedAt: '2026-11-26T14:02' })
+$store.incident.acknowledge('Rafiq Islam') · $store.incident.resolve()
+Server-rendered: &lt;html data-incident="critical" data-incident-ref="INC-0412" data-incident-title="…" data-incident-started="…"&gt;
+\{{> patterns/incident-bar room="/telemetry/incidents/INC-0412" me="Rafiq Islam"}}   inside .app-header
+class="incident-quiet" → hidden during an incident · class="incident-only" → shown only during one</code>
+        </div>
+      </section>
+
+      <!-- ── Kanban ─────────────────────────────────────────────────────── -->
+      <section id="kanban" class="sg-section" aria-labelledby="h-kanban">
+        <header>
+          <h2 id="h-kanban" class="type-heading">Kanban board</h2>
+          <p>Drag a card to another column or position. On touch screens, press and hold first. With the keyboard, focus a card and press Space to pick it up, the arrow keys to move it and Space to drop it. Esc puts it back. A column over its work-in-progress limit shows its count in amber. Cards changed since your last visit carry a revision mark.</p>
+        </header>
+        <div class="sg-panel">
+          <div class="sg-demo block">
+            {{#> patterns/kanban id="pat-board" label="Sprint 46 board" opts="today: '2026-11-26'" style="--kanban-h: 34rem"}}
+              {{> docs/board-json}}
+            {{/patterns/kanban}}
+          </div>
+          <code class="sg-code">\{{#> patterns/kanban id="sprint" label="Sprint 46 board"}}
+  &lt;script type="application/json"&gt;{ "columns": [{ "id": "doing", "title": "In progress", "wip": 3 }, …], "cards": [{ "id": "TSK-2207", "col": "doing", "title": "…" }, …] }&lt;/script&gt;
+\{{/patterns/kanban}}
+@card-move="save($event.detail)"  →  { card, from, to, index } · @card-open · @card-add</code>
+        </div>
+      </section>
+
+      <!-- ── Form page ──────────────────────────────────────────────────── -->
+      <section id="form-page" class="sg-section" aria-labelledby="h-form-page">
+        <header>
+          <h2 id="h-form-page" class="type-heading">Form page</h2>
+          <p>Long forms are split into sections: what the section is for on the left, its fields on the right. The action bar sticks to the bottom of the screen and says whether there are unsaved changes. Leaving with unsaved changes asks first. Validation checks a field when you leave it, re-checks it live after an error, and lists every problem at the top on submit.</p>
+        </header>
+        <div class="sg-panel">
+          <div class="sg-demo block" x-data="formPage({ warn: false })">
+            <form class="form-page" novalidate
+                  x-data="formValidation({ onSubmit(data) { $dispatch('form:saving'); setTimeout(() => { $dispatch('form:saved'); toast({ title: 'Employee saved', message: data.full_name, tone: 'success' }) }, 700) } })">
+              {{#> patterns/form-section id="fp-personal" title="Personal details" desc="As written on the national ID card. Used on payslips and contracts."}}
+                {{> components/field id="fp-name" name="full_name" label="Full name" required=true autocomplete="name"}}
+                {{> components/field id="fp-email" name="email" type="email" label="Work email" required=true hint="name@company.com"}}
+                {{> components/field id="fp-phone" name="phone" type="tel" label="Mobile number" placeholder="+880 1XXX-XXXXXX"}}
+                {{> components/datepicker id="fp-dob" name="dob" label="Date of birth"}}
+              {{/patterns/form-section}}
+              {{#> patterns/form-section id="fp-job" title="Job" desc="Where they work and who they report to. You can change this later."}}
+                {{#> components/select id="fp-team" name="team" label="Team" required=true}}<option value="">Choose a team</option><option>Engineering</option><option>Finance</option><option>Operations</option><option>People</option><option>Sales</option>{{/components/select}}
+                {{> components/field id="fp-role" name="role" label="Role" required=true}}
+                {{> components/datepicker id="fp-start" name="start" label="Start date" required=true}}
+                {{#> components/select id="fp-site" name="site" label="Site"}}<option>Dhaka HQ</option><option>Gazipur depot</option><option>Chattogram</option>{{/components/select}}
+              {{/patterns/form-section}}
+              {{> patterns/form-actions save="Save employee"}}
+            </form>
+          </div>
+          <code class="sg-code">&lt;div x-data="formPage"&gt;
+  &lt;form class="form-page" x-data="formValidation({ onSubmit: save })" novalidate&gt;
+    \{{#> patterns/form-section id="personal" title="Personal details" desc="…"}} …fields… \{{/patterns/form-section}}
+    \{{> patterns/form-actions save="Save employee" cancelHref="/hr/employees"}}
+  &lt;/form&gt;
+&lt;/div&gt;
+While saving: $dispatch('form:saving') … $dispatch('form:saved')</code>
+        </div>
+      </section>
+    </main>
+  </div>
+  {{> components/toast-region}}
+</body>
+</html>

@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+  {{> layouts/head title="Charts · BT24 UI" script="/ui-kit/_docs/js/styleguide.js"}}
+  <script>
+    /* Demo data that is easier to generate than to type. A real page gets this from the server. */
+    (function () {
+      var seed = 7
+      var rnd = function () { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646 }
+      var day = 864e5, hour = 36e5
+
+      // Calendar: leave days taken per day, 2026
+      var cal = []
+      for (var t = Date.UTC(2026, 0, 1); t <= Date.UTC(2026, 11, 31); t += day) {
+        var d = new Date(t), wd = d.getUTCDay()
+        var base = wd === 5 || wd === 6 ? 0 : Math.round(rnd() * 9 + (d.getUTCMonth() === 11 ? 8 : 0) + (d.getUTCMonth() === 3 ? 6 : 0))
+        cal.push([d.toISOString().slice(0, 10), base])
+      }
+
+      // Heatmap: badge check-ins by weekday × hour (Sat–Thu working week)
+      var days = ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'], hours = []
+      for (var h = 7; h <= 20; h++) hours.push(String(h).padStart(2, '0') + ':00')
+      var heat = []
+      days.forEach(function (_, yi) {
+        hours.forEach(function (_, xi) {
+          var peak = Math.exp(-Math.pow(xi - 2, 2) / 2) * 120 + Math.exp(-Math.pow(xi - 6, 2) / 3) * 35
+          heat.push([xi, yi, yi === 6 ? Math.round(rnd() * 6) : Math.round(peak * (0.8 + rnd() * 0.4))])
+        })
+      })
+
+      // Band: supply-air temperature, 48 hours, hourly min / mean / max
+      var start = Date.UTC(2026, 10, 24, 0), mn = [], me = [], mx = []
+      for (var i = 0; i < 48; i++) {
+        var tt = start + i * hour, m = 21.5 + Math.sin((i - 8) / 24 * Math.PI * 2) * 2.2 + (rnd() - 0.5) * 0.6
+        var spread = 0.6 + rnd() * 1.1
+        me.push([tt, +m.toFixed(1)]); mn.push([tt, +(m - spread).toFixed(1)]); mx.push([tt, +(m + spread * 1.2).toFixed(1)])
+      }
+
+      // Live: the last 60 readings, every 2 s
+      var now = Date.now(), live = [], v = 46
+      for (var j = 59; j >= 0; j--) { v = Math.max(20, Math.min(80, v + (rnd() - 0.5) * 5)); live.push([now - j * 2000, +v.toFixed(1)]) }
+
+      // Long series for zoom: hourly energy use, 30 days
+      var zoom = [], e0 = Date.UTC(2026, 9, 27)
+      for (var k = 0; k < 24 * 30; k++) {
+        var hh = k % 24, work = hh >= 8 && hh <= 19
+        zoom.push([e0 + k * hour, +(work ? 180 + rnd() * 60 : 60 + rnd() * 25).toFixed(0)])
+      }
+
+      // Device state timeline, today
+      var t0 = Date.UTC(2026, 10, 26, 0) - 6 * hour
+      var at = function (hh, mm) { return t0 + hh * hour + (mm || 0) * 6e4 }
+      var tl = {
+        lanes: ['GW-0419 · Gateway', 'PMP-0207 · Pump', 'MTR-1182 · Meter', 'CAM-0033 · Camera', 'HVAC-0012 · Chiller'],
+        states: { online: { label: 'Online', tone: 'success' }, degraded: { label: 'Degraded', tone: 'warning' }, offline: { label: 'Offline', tone: 'danger' } },
+        time: 'time',
+        items: [
+          { lane: 'GW-0419 · Gateway', state: 'online', start: at(0), end: at(9, 40) },
+          { lane: 'GW-0419 · Gateway', state: 'offline', start: at(9, 40), end: at(10, 25), label: 'Power loss' },
+          { lane: 'GW-0419 · Gateway', state: 'online', start: at(10, 25), end: at(18) },
+          { lane: 'PMP-0207 · Pump', state: 'online', start: at(0), end: at(13, 10) },
+          { lane: 'PMP-0207 · Pump', state: 'degraded', start: at(13, 10), end: at(15, 45), label: 'High vibration' },
+          { lane: 'PMP-0207 · Pump', state: 'online', start: at(15, 45), end: at(18) },
+          { lane: 'MTR-1182 · Meter', state: 'online', start: at(0), end: at(18) },
+          { lane: 'CAM-0033 · Camera', state: 'degraded', start: at(0), end: at(2, 30), label: 'Low bitrate' },
+          { lane: 'CAM-0033 · Camera', state: 'online', start: at(2, 30), end: at(16, 5) },
+          { lane: 'CAM-0033 · Camera', state: 'offline', start: at(16, 5), end: at(18), label: 'No signal' },
+          { lane: 'HVAC-0012 · Chiller', state: 'online', start: at(0), end: at(6) },
+          { lane: 'HVAC-0012 · Chiller', state: 'degraded', start: at(6), end: at(7, 15), label: 'Defrost cycle' },
+          { lane: 'HVAC-0012 · Chiller', state: 'online', start: at(7, 15), end: at(18) }
+        ]
+      }
+
+      window.demo = {
+        calendar: { range: '2026', values: cal, valueName: 'People on leave', firstDay: 6 },
+        heatmap: { x: hours, y: days, values: heat, valueName: 'Check-ins' },
+        band: { x: 'time', min: mn, mean: me, max: mx, name: 'Mean temperature', xName: 'Hour' },
+        live: { x: 'time', series: [{ name: 'Power draw', data: live }] },
+        zoom: { x: 'time', series: [{ name: 'Energy use', data: zoom }] },
+        timeline: tl
+      }
+      /* Refresh demo: new numbers each time */
+      window.demoHires = function () {
+        return { categories: ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'], series: [{ name: 'Hires', data: [0, 0, 0, 0, 0, 0].map(function () { return Math.round(4 + Math.random() * 14) }) }] }
+      }
+    })()
+  </script>
+</head>
+<body class="sg" x-data>
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:px-3 focus:py-2 focus:rounded-sm">Skip to content</a>
+  {{> docs/rail}}
+  <div class="sg-main">
+    {{> docs/topbar crumb="Data · Charts"}}
+    <main id="main" class="sg-content" tabindex="-1">
+      <div class="sg-grid-overlay" x-show="$store.sg.grid" x-cloak aria-hidden="true"><div class="sg-grid-cols"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div></div>
+
+      <section class="sg-titleblock" aria-labelledby="page-title">
+        <div class="sg-titleblock-main">
+          <h1 id="page-title" class="type-title">Charts</h1>
+          <p class="text-ink-2 mt-1 max-w-[65ch]">Fifteen chart types on Chart.js, themed from BT24 tokens and loaded only on pages that draw a chart. Each one takes plain JSON, has a table view and CSV/PNG downloads, follows the theme and module, and handles loading, empty and error states.</p>
+        </div>
+        <dl class="sg-titleblock-cells">
+          <div><dt class="type-label">Ref</dt><dd class="type-id">DS-DAT-02</dd></div>
+          <div><dt class="type-label">Owner</dt><dd>Design system team</dd></div>
+          <div><dt class="type-label">Status</dt><dd class="flex items-center gap-2"><span class="sev sev-warning"></span>In review</dd></div>
+          <div><dt class="type-label">Last changed</dt><dd>26 Nov 2026</dd></div>
+        </dl>
+      </section>
+
+      <!-- ── Colour ─────────────────────────────────────────────────────── -->
+      <section id="chart-colour" class="sg-section" aria-labelledby="h-chart-colour">
+        <header>
+          <h2 id="h-chart-colour" class="type-heading">Chart colour</h2>
+          <p>Six series colours in a fixed order, the same in every module, so a series keeps its colour wherever it appears. Dark and light colours alternate, which keeps neighbours apart for colour-blind readers. A chart with one series uses the module accent instead. Status colours mean status only; they are never "series 4".</p>
+        </header>
+        <div class="sg-panel p-5 grid gap-6 md:grid-cols-[1fr_auto]">
+          <ol class="chart-swatches">
+            <li><span style="background: var(--ds-chart-1)"></span><b>1</b> Blue</li>
+            <li><span style="background: var(--ds-chart-2)"></span><b>2</b> Orange</li>
+            <li><span style="background: var(--ds-chart-3)"></span><b>3</b> Magenta</li>
+            <li><span style="background: var(--ds-chart-4)"></span><b>4</b> Teal</li>
+            <li><span style="background: var(--ds-chart-5)"></span><b>5</b> Violet</li>
+            <li><span style="background: var(--ds-chart-6)"></span><b>6</b> Olive</li>
+            <li><span style="background: var(--ds-chart-other)"></span><b>–</b> Other, targets</li>
+            <li><span style="background: var(--ds-chart-accent)"></span><b>–</b> One series (module accent)</li>
+          </ol>
+          <ul class="sg-rules max-w-[40ch]">
+            <li>Validated for colour-blind separation in light and dark (worst neighbouring pair ΔE 14.8 and 9.6; 8 is the target).</li>
+            <li>Scatter and bubble charts take at most 3 series, the slots that stay apart in every pairing.</li>
+            <li>A seventh series folds into "Other" or moves to small multiples.</li>
+            <li>One value axis per chart. Two measures on different scales get two charts.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ── Stat tiles ─────────────────────────────────────────────────── -->
+      <section id="stat-tiles" class="sg-section" aria-labelledby="h-stat-tiles">
+        <header>
+          <h2 id="h-stat-tiles" class="type-heading">Stat tiles and split bars</h2>
+          <p>When the story is one number, show the number. A tile names the measure, gives the value, says how it moved against a named period, and can carry a short trend line. A split bar shows one whole in up to six parts.</p>
+        </header>
+        <div class="sg-panel p-5 grid gap-6">
+          <div class="stat-grid">
+            {{> components/stat label="Headcount" value="1,284" delta="+3.1%" trend="up" tone="good" period="vs October" spark="1201,1210,1222,1230,1236,1241,1250,1262,1270,1284" sparkLabel="Rising steadily from 1,201 to 1,284 over 10 weeks"}}
+            {{> components/stat label="Attrition, last 12 months" value="9.4" unit="%" delta="−0.8 pts" trend="down" tone="good" period="vs last year" spark="11.2,11,10.8,10.9,10.5,10.2,10,9.9,9.6,9.4" sparkLabel="Falling from 11.2% to 9.4%"}}
+            {{> components/stat label="Open incidents" value="7" delta="+3" trend="up" tone="bad" period="since yesterday" spark="2,3,2,4,3,3,4,5,4,7" sparkLabel="Up from 2 to 7"}}
+            {{> components/stat label="Payroll, November" value="BDT 48.2M" delta="0.0%" trend="flat" tone="neutral" period="vs October" href="#waterfall"}}
+          </div>
+          <div class="grid gap-8 md:grid-cols-2">
+            {{> components/split-bar label="Headcount by department" parts="Engineering:412,Operations:298,Sales:141,Finance:63,People:44,Other:26" unit="people"}}
+            {{> components/split-bar label="Leave requests this month" parts="Approved:184,Pending:46,Declined:21" tall=true}}
+          </div>
+          <code class="sg-code">\{{> components/stat label="Headcount" value="1,284" delta="+3.1%" trend="up" tone="good" period="vs October" spark="1201,1210,…,1284"}}
+\{{> components/split-bar label="Headcount by department" parts="Engineering:412,Operations:298,Sales:141" unit="people"}}</code>
+        </div>
+      </section>
+
+      <!-- ── Line and area ──────────────────────────────────────────────── -->
+      <section id="line" class="sg-section" aria-labelledby="h-line">
+        <header>
+          <h2 id="h-line" class="type-heading">Line and area</h2>
+          <p>Change over time. Lines are 2px; the crosshair finds the date and the tooltip lists every series at that point. Area is a 10% wash of the line colour. Stacked areas show how parts add up over time.</p>
+        </header>
+        <div class="grid gap-4 lg:grid-cols-2">
+          {{#> components/chart kind="line" title="Attendance rate by site" caption="Weekly, Sep–Nov 2026" opts="unit: '%'"}}
+            <script type="application/json">{
+              "categories": ["W36","W37","W38","W39","W40","W41","W42","W43","W44","W45","W46","W47"],
+              "xName": "Week",
+              "series": [
+                { "name": "Dhaka", "data": [94.1,94.6,93.8,95.2,95.0,94.4,93.9,95.6,95.9,96.1,95.4,96.3] },
+                { "name": "Chattogram", "data": [91.2,90.8,92.4,91.9,92.8,93.1,92.2,93.5,93.0,93.9,94.2,94.0] },
+                { "name": "Khulna", "data": [88.5,89.9,88.1,90.2,89.6,90.8,91.4,90.6,91.8,92.5,92.1,93.2] }
+              ]
+            }</script>
+          {{/components/chart}}
+          {{#> components/chart kind="area" title="Headcount" caption="End of month, 2026"}}
+            <script type="application/json">{
+              "categories": ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov"],
+              "xName": "Month",
+              "series": [{ "name": "Headcount", "data": [1102,1118,1131,1150,1162,1189,1204,1221,1240,1245,1284] }]
+            }</script>
+          {{/components/chart}}
+          {{#> components/chart kind="area" title="Hours logged by type" caption="Tasks module, last 8 weeks" opts="stack: true, unit: 'h'"}}
+            <script type="application/json">{
+              "categories": ["W40","W41","W42","W43","W44","W45","W46","W47"],
+              "xName": "Week",
+              "series": [
+                { "name": "Feature work", "data": [612,640,598,655,702,688,720,744] },
+                { "name": "Bugs", "data": [180,166,210,190,172,160,151,148] },
+                { "name": "Meetings", "data": [140,150,138,146,152,149,155,150] },
+                { "name": "Support", "data": [90,96,120,88,84,92,80,86] }
+              ]
+            }</script>
+          {{/components/chart}}
+          {{#> components/chart kind="line" title="Energy use, Plant 2" caption="Hourly, last 30 days · 720 readings, thinned to fit the width" opts="data: demo.zoom, unit: 'kWh'"}}{{/components/chart}}
+        </div>
+        <code class="sg-code mt-4">\{{#> components/chart kind="line" title="attendance rate by site" opts="unit: '%'"}}
+  &lt;script type="application/json"&gt;{ "categories": ["W36", …], "series": [{ "name": "Dhaka", "data": [94.1, …] }, …] }&lt;/script&gt;
+\{{/components/chart}}</code>
+      </section>
+
+      <!-- ── Bar ────────────────────────────────────────────────────────── -->
+      <section id="bar" class="sg-section" aria-labelledby="h-bar">
+        <header>
+          <h2 id="h-bar" class="type-heading">Bar and column</h2>
+          <p>Comparing amounts. Bars are at most 24px thick with a 4px rounded end and grow from one baseline. Rank horizontal bars and label their ends; stack only when the total matters as much as the parts.</p>
+        </header>
+        <div class="grid gap-4 lg:grid-cols-2">
+          {{#> components/chart kind="bar" title="Hires per month" caption="All departments, 2026" opts="labels: true"}}
+            <script type="application/json">{ "categories": ["Jun","Jul","Aug","Sep","Oct","Nov"], "xName": "Month", "series": [{ "name": "Hires", "data": [14,22,18,25,11,19] }] }</script>
+          {{/components/chart}}
+          {{#> components/chart kind="bar" title="Leave days taken" caption="By leave type, per quarter"}}
+            <script type="application/json">{
+              "categories": ["Q1","Q2","Q3","Q4 to date"], "xName": "Quarter",
+              "series": [
+                { "name": "Annual", "data": [820,1140,1360,960] },
+                { "name": "Sick", "data": [410,320,380,290] },
+                { "name": "Unpaid", "data": [60,45,80,52] }
+              ]
+            }</script>
+          {{/components/chart}}
+          {{#> components/chart kind="bar" title="Tasks by status" caption="Per sprint, Platform team" opts="stack: true"}}
+            <script type="application/json">{
+              "categories": ["Sprint 41","Sprint 42","Sprint 43","Sprint 44","Sprint 45","Sprint 46"], "xName": "Sprint",
+              "series": [
+                { "name": "Done", "data": [38,42,35,47,44,51] },
+                { "name": "In review", "data": [6,4,9,5,7,6] },
+                { "name": "Carried over", "data": [8,5,11,4,6,3] }
+              ]
+            }</script>
+          {{/components/chart}}
+          {{#> components/chart kind="bar" title="Overtime by department" caption="Hours, November" opts="horizontal: true, labels: true, unit: 'h'" height=300}}
+            <script type="application/json">{
+              "categories": ["Operations","Engineering","Support","Finance","Sales","People"], "xName": "Department",
+              "series": [{ "name": "Overtime", "data": [1284,962,640,212,188,64] }]
+            }</script>
+          {{/components/chart}}
+          {{#> components/chart kind="bar" title="Tickets closed against target" caption="Support, last 8 weeks · the line is the 7-day average"}}
+            <script type="application/json">{
+              "categories": ["W40","W41","W42","W43","W44","W45","W46","W47"], "xName": "Week",
+              "target": 240, "targetLabel": "Target",
+              "series": [
+                { "name": "Closed", "data": [212,248,231,262,239,271,254,280] },
+                { "name": "7-day average", "type": "line", "slot": "other", "data": [218,226,229,240,244,252,256,262] }
+              ]
+            }</script>
+          {{/components/chart}}
+          <div id="waterfall">
+          {{#> components/chart kind="waterfall" title="Payroll, November" caption="From gross pay to net pay" opts="format: 'currency', currency: 'BDT'"}}
+            <script type="application/json">{
+              "steps": [
+                { "name": "Base salary", "value": 41200000 },
+                { "name": "Overtime", "value": 3850000 },
+                { "name": "Allowances", "value": 6120000 },
+                { "name": "Gross", "total": true },
+                { "name": "Income tax", "value": -2240000 },
+                { "name": "Provident fund", "value": -1630000 },
+                { "name": "Other deductions", "value": -410000 },
+                { "name": "Net pay", "total": true }
+              ]
+            }</script>
+          {{/components/chart}}
+          </div>
+        </div>
+        <code class="sg-code mt-4">opts="stack: true"            stacked             opts="horizontal: true, labels: true"   ranked bars
+"type": "line" on a series   bar + line          "target": 240                           a target line
+kind="waterfall" with "steps": [{ "name", "value" }, { "name": "Gross", "total": true }]</code>
+      </section>
+
+      <!-- ── Part to whole ──────────────────────────────────────────────── -->
+      <section id="part-to-whole" class="sg-section" aria-labelledby="h-part">
+        <header>
+          <h2 id="h-part" class="type-heading">Part to whole</h2>
+          <p>A donut answers "roughly what share" at a glance, with six parts at most; the rest folds into Other. A funnel follows ordered stages. For comparing close values, use ranked bars or the split bar above.</p>
+        </header>
+        <div class="grid gap-4 lg:grid-cols-2">
+          {{#> components/chart kind="donut" title="Headcount by department" caption="1,284 people, November" opts="unit: ''"}}
+            <script type="application/json">{
+              "nameLabel": "Department", "valueLabel": "People", "totalLabel": "People",
+              "items": [
+                { "name": "Engineering", "value": 412 }, { "name": "Operations", "value": 298 }, { "name": "Sales", "value": 141 },
+                { "name": "Support", "value": 118 }, { "name": "Finance", "value": 63 }, { "name": "People", "value": 44 },
+                { "name": "Legal", "value": 21 }, { "name": "Facilities", "value": 187 }
+              ]
+            }</script>
+          {{/components/chart}}
+          {{#> components/chart kind="funnel" title="Hiring pipeline" caption="Backend engineer, Q4"}}
+            <script type="application/json">{ "items": [ { "name": "Applied", "value": 1240 }, { "name": "Screened", "value": 386 }, { "name": "Interviewed", "value": 94 }, { "name": "Offered", "value": 14 }, { "name": "Joined", "value": 11 } ] }</script>
+          {{/components/chart}}
+          {{#> components/chart kind="pie" title="Devices by connection type" caption="Telemetry fleet, 2,416 devices"}}
+            <script type="application/json">{
+              "nameLabel": "Connection", "valueLabel": "Devices",
+              "items": [ { "name": "Ethernet", "value": 1120 }, { "name": "4G", "value": 806 }, { "name": "LoRaWAN", "value": 490 } ]
+            }</script>
+          {{/components/chart}}
+        </div>
+      </section>
+
+      <!-- ── Distribution and relationship ──────────────────────────────── -->
+      <section id="distribution" class="sg-section" aria-labelledby="h-distribution">
+        <header>
+          <h2 id="h-distribution" class="type-heading">Distribution and relationship</h2>
+          <p>Scatter plots show how two measures move together; bubbles add a third as area. Radar compares a few profiles across five to eight dimensions.</p>
+        </header>
+        <div class="grid gap-4 lg:grid-cols-2">
+          {{#> components/chart kind="scatter" title="Salary and tenure" caption="Engineers and operations staff" height=300}}
+            <script type="application/json">{
+              "xName": "Tenure (years)", "yName": "Monthly salary (BDT k)", "labelName": "Person",
+              "series": [
+                { "name": "Engineering", "data": [[0.5,62,"A. Rahman"],[1,68,"S. Islam"],[1.5,74,"T. Ahmed"],[2,81,"N. Jahan"],[3,92,"M. Hasan"],[3.5,88,"R. Karim"],[4,104,"F. Akter"],[5,118,"K. Hasan"],[6,126,"L. Begum"],[7,141,"S. Rahman"],[8,138,"J. Uddin"],[2.5,79,"P. Das"]] },
+                { "name": "Operations", "data": [[0.5,38,"H. Ali"],[1,41,"B. Roy"],[2,45,"M. Khatun"],[3,52,"A. Sarkar"],[4,55,"R. Mia"],[5,61,"S. Paul"],[6,64,"N. Haque"],[7,70,"D. Barua"],[9,78,"Z. Hossain"],[10,84,"I. Chowdhury"],[1.5,43,"Y. Akter"]] }
+              ]
+            }</script>
+          {{/components/chart}}
+          {{#> components/chart kind="bubble" title="Projects: effort and value" caption="Bubble size is team size" height=300}}
+            <script type="application/json">{
+              "xName": "Effort (person-weeks)", "yName": "Expected value (score)", "sizeName": "Team size", "labelName": "Project",
+              "series": [
+                { "name": "In progress", "data": [[12,72,4,"Leave approvals v2"],[30,88,9,"Payroll engine"],[8,40,3,"Badge sync"],[22,64,6,"Shift planner"]] },
+                { "name": "Proposed", "data": [[16,81,5,"Device OTA"],[40,70,12,"Data lake"],[6,52,2,"Kiosk mode"]] }
+              ]
+            }</script>
+          {{/components/chart}}
+          {{#> components/chart kind="radar" title="Skills profile" caption="Two candidates for the platform lead role"}}
+            <script type="application/json">{
+              "indicators": [ { "name": "Architecture", "max": 5 }, { "name": "Delivery", "max": 5 }, { "name": "Mentoring", "max": 5 }, { "name": "Operations", "max": 5 }, { "name": "Security", "max": 5 }, { "name": "Communication", "max": 5 } ],
+              "series": [ { "name": "Farhana Akter", "data": [4.5,4,4.5,3,3.5,4.5] }, { "name": "Mehedi Hasan", "data": [3.5,4.5,3,4.5,4,3.5] } ]
+            }</script>
+          {{/components/chart}}
+        </div>
+      </section>
+
+      <!-- ── Telemetry ──────────────────────────────────────────────────── -->
+      <section id="telemetry-charts" class="sg-section" aria-labelledby="h-telemetry-charts">
+        <header>
+          <h2 id="h-telemetry-charts" class="type-heading">Telemetry</h2>
+          <p>A gauge reads one value against its limits, and its status is written out with an icon, never colour alone. Live charts stream new readings and always have a Pause button. A band shows the spread around a mean; a state timeline shows when each device was up, degraded or down.</p>
+        </header>
+        <div class="grid gap-4 lg:grid-cols-3">
+          {{#> components/chart kind="gauge" title="CPU load" caption="GW-0419, now" opts="unit: '%'" height=200}}
+            <script type="application/json">{ "name": "CPU load", "value": 64, "min": 0, "max": 100, "thresholds": [ { "upTo": 70, "tone": "success", "label": "Normal" }, { "upTo": 90, "tone": "warning", "label": "High: watch it" }, { "upTo": 100, "tone": "danger", "label": "Critical: act now" } ] }</script>
+          {{/components/chart}}
+          {{#> components/chart kind="gauge" title="Disk used" caption="Telemetry archive" opts="unit: '%'" height=200}}
+            <script type="application/json">{ "name": "Disk used", "value": 83, "thresholds": [ { "upTo": 75, "tone": "success", "label": "Normal" }, { "upTo": 90, "tone": "warning", "label": "High: plan cleanup" }, { "upTo": 100, "tone": "danger", "label": "Critical" } ] }</script>
+          {{/components/chart}}
+          {{#> components/chart kind="gauge" title="Supply pressure" caption="PMP-0207" opts="unit: 'bar', decimals: 1" height=200}}
+            <script type="application/json">{ "name": "Supply pressure", "value": 9.6, "min": 0, "max": 10, "thresholds": [ { "upTo": 7, "tone": "success", "label": "Normal" }, { "upTo": 9, "tone": "warning", "label": "High" }, { "upTo": 10, "tone": "danger", "label": "Over limit: check valve" } ] }</script>
+          {{/components/chart}}
+        </div>
+        <div class="grid gap-4 lg:grid-cols-2 mt-4">
+          {{#> components/chart kind="live" title="Power draw" caption="Chiller HVAC-0012 · every 2 seconds" opts="data: demo.live, unit: 'kW', live: { interval: 2000, points: 60, noise: 5 }"}}{{/components/chart}}
+          {{#> components/chart kind="band" title="Supply-air temperature" caption="Hourly mean with min–max range, last 48 hours" opts="data: demo.band, unit: '°C', decimals: 1"}}{{/components/chart}}
+          {{#> components/chart kind="timeline" title="Device state" caption="Today, 00:00–18:00" opts="data: demo.timeline" class="lg:col-span-2" height=260}}{{/components/chart}}
+        </div>
+      </section>
+
+      <!-- ── States ─────────────────────────────────────────────────────── -->
+      <section id="chart-states" class="sg-section" aria-labelledby="h-chart-states">
+        <header>
+          <h2 id="h-chart-states" class="type-heading">Loading, empty, error and refresh</h2>
+          <p>The first load shows a calm placeholder at the chart's real height. A refresh keeps the current chart, dimmed, until the new data arrives, so nothing jumps. Empty and error states say what happened and what to do.</p>
+        </header>
+        <div class="grid gap-4 lg:grid-cols-3">
+          <div x-data="{ c: null }" class="grid gap-2 content-start">
+            {{#> components/chart kind="bar" title="Hires per month" caption="Click Refresh: the chart dims, then updates" opts="data: demoHires()" height=200 id="refresh-demo"}}{{/components/chart}}
+            <button type="button" class="btn btn-secondary btn-sm justify-self-start" @click="const el = document.querySelector('#refresh-demo'); const cmp = Alpine.$data(el); cmp.busy = true; setTimeout(() => cmp.refresh(demoHires()), 700)">{{icon "refresh"}}<span>Refresh</span></button>
+          </div>
+          {{#> components/chart kind="line" title="Sensor readings" caption="Nothing recorded in this period" height=200 emptyTitle="No readings for 24–26 Nov" emptyText="MTR-1182 hasn't reported in this period. Check that it is online, or pick a longer range."}}
+            <script type="application/json">{ "categories": [], "series": [] }</script>
+          {{/components/chart}}
+          {{#> components/chart kind="line" title="Overtime trend" caption="The data source is unreachable" url="./missing-data.json" height=200}}{{/components/chart}}
+        </div>
+        <code class="sg-code mt-4">url="/api/overtime"        fetch JSON instead of an inline script; a failed request shows the error state with Try again
+Alpine.$data(el).refresh(data?)   reload; the current render stays dimmed until the new data lands</code>
+      </section>
+    </main>
+  </div>
+  {{> components/toast-region}}
+</body>
+</html>

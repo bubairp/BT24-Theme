@@ -1,0 +1,27 @@
+{{!--
+  Stat tile: one number, what it is, how it moved.
+    {{> components/stat label="Headcount" value="1,284" delta="+3.1%" trend="up" tone="good" period="vs October" spark="1201,1210,1222,1230,1236,1241,1250,1262,1270,1284"}}
+  label (sentence case, no colon) · value (already formatted; auto-compact large numbers, e.g. 12.9K) · unit
+  delta (signed, e.g. "+3.1%") · trend up | down | flat · tone good | bad | neutral (is this direction good?)
+  period ("vs October": always name what the delta compares against)
+  note   a plain line under the value when there is no delta ("total 167:17")
+  valueTone  success | warning | danger: colours the value by how good it is; the note must say why in words
+  spark  comma-separated values for a 12-point trend line in the module accent · sparkLabel (screen-reader summary)
+  href   makes the whole tile a link to the detail view
+--}}
+<{{#if href}}a href="{{href}}"{{else}}div{{/if}} class="stat{{#if href}} stat-link{{/if}}{{#if class}} {{class}}{{/if}}"{{#if valueTone}} data-value-tone="{{valueTone}}"{{/if}}>
+  <p class="stat-label">{{label}}</p>
+  <p class="stat-value">{{value}}{{#if unit}}<span class="stat-unit">{{unit}}</span>{{/if}}</p>
+  {{#if note}}{{#unless delta}}<p class="stat-delta" data-tone="neutral"><span>{{note}}</span></p>{{/unless}}{{/if}}
+  {{#if delta}}
+  <p class="stat-delta" data-tone="{{#if tone}}{{tone}}{{else}}neutral{{/if}}">
+    {{#if (eq trend "up")}}{{icon "trending-up"}}{{else if (eq trend "down")}}{{icon "trending-down"}}{{else}}{{icon "arrow-narrow-right"}}{{/if}}
+    <b class="num">{{delta}}</b>{{#if period}}<span>{{period}}</span>{{/if}}
+  </p>
+  {{/if}}
+  {{#if spark}}
+  <div class="stat-spark">
+    {{#> components/chart kind="spark" bare=true noTools=true height=40 description=sparkLabel points=spark name=label}}{{/components/chart}}
+  </div>
+  {{/if}}
+</{{#if href}}a{{else}}div{{/if}}>

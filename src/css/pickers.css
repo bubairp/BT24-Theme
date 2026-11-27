@@ -1,0 +1,267 @@
+/* ==========================================================================
+   BT24 UI · Pickers
+   Popover (own component) + BT24 theme for the picker libraries:
+   Select2 (combobox) · flatpickr (date, range, time) · Coloris (colour).
+   Library base CSS lives in the `vendor` layer (vendor.css); this file is in the
+   `components` layer, so these rules win without specificity fights.
+   ========================================================================== */
+@layer components {
+
+  /* ── Popover ─────────────────────────────────────────────────────────── */
+  .popover-wrap { position: relative; display: inline-flex; }
+  .popover {
+    position: absolute; z-index: var(--ds-z-popover); top: calc(100% + 6px); left: 0;
+    width: max-content; max-width: min(22rem, calc(100vw - 2rem));
+    background: var(--ds-surface); color: var(--ds-ink);
+    border: 1px solid var(--ds-line); border-radius: var(--ds-radius-md); box-shadow: var(--ds-shadow-2);
+    text-align: left;
+  }
+  .popover[data-placement="bottom-end"] { left: auto; right: 0; }
+  .popover[data-placement="top"] { top: auto; bottom: calc(100% + 6px); }
+  .popover[data-placement="top-end"] { top: auto; bottom: calc(100% + 6px); left: auto; right: 0; }
+  .popover[data-placement="right"] { top: 0; left: calc(100% + 6px); }
+  .popover[data-placement="left"] { top: 0; left: auto; right: calc(100% + 6px); }
+  .popover-header { padding: 0.75rem 1rem 0.25rem; }
+  .popover-title { font-size: var(--text-body); font-weight: 600; }
+  .popover-body { padding: 0.25rem 1rem 0.875rem; font-size: var(--text-small); line-height: var(--text-small--line-height); color: var(--ds-ink-2); }
+  .popover-header + .popover-body { padding-top: 0.125rem; }
+  .popover-body:first-child { padding-top: 0.75rem; }
+  .popover-footer {
+    display: flex; justify-content: flex-end; gap: 0.5rem; padding: 0.5rem 0.75rem;
+    border-top: 1px solid var(--ds-line); background: var(--ds-surface-2);
+    border-radius: 0 0 calc(var(--ds-radius-md) - 1px) calc(var(--ds-radius-md) - 1px);
+  }
+  .popover-wide { width: min(22rem, calc(100vw - 2rem)); }
+
+  /* ── Combobox: Select2 ───────────────────────────────────────────────────
+     Themes every Select2 on the page (default theme), so old $(el).select2() code matches too. */
+  .select2-container { min-width: 0; font-size: var(--text-body); color: var(--ds-ink); }
+  .select2-container .select2-selection {
+    position: relative; min-height: var(--ds-control-h); background: var(--ds-surface); color: var(--ds-ink);
+    border: 1px solid var(--ds-line-input); border-radius: var(--ds-radius-sm); box-shadow: var(--ds-shadow-1);
+    transition: border-color var(--ds-dur-fast);
+  }
+  .select2-container .select2-selection:hover { border-color: var(--ds-ink-3); }
+  .select2-container:is(.select2-container--focus, .select2-container--open) .select2-selection {
+    outline: 2px solid var(--ds-ring); outline-offset: -1px; border-color: var(--ds-accent);
+  }
+  .select2-container--open .select2-selection { border-radius: var(--ds-radius-sm); }
+  .select2-container--disabled .select2-selection { background: var(--ds-surface-2); border-color: var(--ds-line); color: var(--ds-ink-3); box-shadow: none; cursor: not-allowed; }
+
+  /* Single */
+  .select2-container .select2-selection--single { display: flex; align-items: center; height: var(--ds-control-h); cursor: pointer; }
+  .select2-container .select2-selection--single .select2-selection__rendered {
+    flex: 1; min-width: 0; padding: 0 2.25rem 0 0.75rem; color: var(--ds-ink); line-height: calc(var(--ds-control-h) - 2px);
+  }
+  .select2-container .select2-selection__placeholder { color: var(--ds-ink-3); }
+  .select2-container .select2-selection--single .select2-selection__arrow { position: absolute; top: 0; right: 0.375rem; bottom: 0; width: 1.5rem; height: auto; }
+  .select2-container .select2-selection--single .select2-selection__arrow b { display: none; }
+  .select2-container .select2-selection--single .select2-selection__arrow::after {
+    content: ""; position: absolute; inset: 0; margin: auto; width: 1rem; height: 1rem; background: var(--ds-ink-3);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 15 5 5 5-5M7 9l5-5 5 5'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 15 5 5 5-5M7 9l5-5 5 5'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+
+  /* Clear button (single and multiple) */
+  .select2-container .select2-selection__clear {
+    position: absolute; top: 50%; right: 2rem; translate: 0 -50%; z-index: var(--ds-z-base);
+    display: grid; place-items: center; width: 1.5rem; height: 1.5rem; margin: 0; padding: 0; border: 0;
+    border-radius: var(--ds-radius-sm); background: transparent; color: var(--ds-ink-3); font-size: 0; cursor: pointer;
+  }
+  .select2-container .select2-selection__clear::before { content: ""; width: 0.875rem; height: 0.875rem; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .select2-container .select2-selection__clear:hover { background: var(--ds-surface-3); color: var(--ds-ink); }
+  .select2-container .select2-selection--single:has(.select2-selection__clear) .select2-selection__rendered { padding-right: 3.75rem; }
+  .select2-container .select2-selection--multiple .select2-selection__clear { right: 0.5rem; }
+
+  /* Multiple: tags wrap inside the box */
+  .select2-container .select2-selection--multiple {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; padding: 0.1875rem 2.25rem 0.1875rem 0.25rem; cursor: text;
+  }
+  .select2-container .select2-selection--multiple .select2-selection__rendered { display: contents; }
+  .select2-container .select2-selection--multiple .select2-selection__choice {
+    position: relative; display: inline-flex; align-items: center; gap: 0.125rem; max-width: 100%; height: 1.5rem; margin: 0;
+    padding: 0 0.125rem 0 0.5rem; border: 0; border-radius: var(--ds-radius-xs);
+    background: var(--ds-accent-soft); color: var(--ds-accent-ink); font-size: var(--text-small); font-weight: 500; white-space: nowrap;
+  }
+  .select2-container .select2-selection__choice__display { order: 1; overflow: hidden; text-overflow: ellipsis; padding: 0; cursor: default; }
+  .select2-container .select2-selection--multiple .select2-selection__choice__remove {
+    position: relative; order: 2; display: inline-block; flex: none; width: 1.25rem; height: 1.25rem; margin: 0; padding: 0;
+    border: 0; border-radius: 2px; background: transparent; color: inherit; font-size: 0; cursor: pointer;
+  }
+  .select2-container .select2-selection--multiple .select2-selection__choice__remove span { display: none; }
+  .select2-container .select2-selection--multiple .select2-selection__choice__remove::before {
+    content: ""; position: absolute; inset: 0; margin: auto; width: 0.75rem; height: 0.75rem; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  .select2-container .select2-selection--multiple .select2-selection__choice__remove::after { content: ""; position: absolute; inset: -2px; } /* 24px hit area */
+  .select2-container .select2-selection--multiple .select2-selection__choice__remove:is(:hover, :focus-visible) { background: color-mix(in oklch, currentColor 16%, transparent); color: inherit; outline: none; }
+  .select2-container .select2-search--inline { display: inline-flex; flex: 1 1 4rem; min-width: 4rem; }
+  .select2-container .select2-search--inline .select2-search__field {
+    width: 100% !important; height: 1.5rem; margin: 0; padding: 0 0.5rem; border: 0; outline: none; resize: none; overflow: hidden;
+    background: transparent; color: var(--ds-ink); font: inherit; font-size: var(--text-body); line-height: 1.5rem;
+  }
+  .select2-container .select2-search--inline .select2-search__field::placeholder { color: var(--ds-ink-3); }
+
+  /* Invalid (the validator sets data-state on .field; the partial's error param sets data-invalid) */
+  :is(.combo[data-invalid], .field[data-state="invalid"]) .select2-container .select2-selection { border-color: var(--ds-danger); }
+  :is(.combo[data-invalid], .field[data-state="invalid"]) .select2-container:is(.select2-container--focus, .select2-container--open) .select2-selection { outline-color: var(--ds-danger); }
+
+  /* Dropdown */
+  .select2-container--open .select2-dropdown {
+    z-index: var(--ds-z-dropdown); padding: 0.25rem; overflow: hidden;
+    background: var(--ds-surface); color: var(--ds-ink);
+    border: 1px solid var(--ds-line); border-radius: var(--ds-radius-md); box-shadow: var(--ds-shadow-2);
+    font-size: var(--text-small);
+  }
+  .select2-container--open .select2-dropdown--below { margin-top: 4px; }
+  .select2-container--open .select2-dropdown--above { margin-top: -4px; }
+  .select2-dropdown .select2-search--dropdown { padding: 0.125rem 0.125rem 0.375rem; }
+  .select2-dropdown .select2-search--dropdown .select2-search__field {
+    height: var(--ds-control-h-sm); padding: 0 0.5rem; border: 1px solid var(--ds-line-input); border-radius: var(--ds-radius-sm);
+    background: var(--ds-surface); color: var(--ds-ink); font: inherit; font-size: var(--text-small); outline: none;
+  }
+  .select2-dropdown .select2-search--dropdown .select2-search__field:focus { outline: 2px solid var(--ds-ring); outline-offset: -1px; border-color: var(--ds-accent); }
+  .select2-results > .select2-results__options { max-height: 17rem; overflow-y: auto; overscroll-behavior: contain; }
+  .select2-results__option {
+    position: relative; padding: 0.375rem 0.5rem 0.375rem 1.875rem;
+    border-radius: var(--ds-radius-sm); color: var(--ds-ink); cursor: pointer; user-select: none;
+  }
+  .select2-results__option--highlighted { background: var(--ds-surface-2); box-shadow: inset 0 0 0 1px var(--ds-line-strong); }
+  .select2-results__option--selected { font-weight: 500; }
+  .select2-results__option--selected::before {
+    content: ""; position: absolute; left: 0.5rem; top: 0.5rem; width: 1rem; height: 1rem; background: var(--ds-accent); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") center / 0.875rem no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") center / 0.875rem no-repeat;
+  }
+  .select2-results__option--disabled { opacity: 0.55; cursor: not-allowed; }
+  .select2-results__option--group { padding: 0; cursor: default; }
+  .select2-results__option--group:hover { background: none; }
+  .select2-results__group {
+    display: block; padding: 0.5rem 0.5rem 0.25rem; color: var(--ds-ink-3); cursor: default;
+    font-size: var(--text-caption); font-weight: 600; font-stretch: 80%; letter-spacing: 0.05em; text-transform: uppercase;
+  }
+  .select2-results__message, .select2-results__option.loading-results { padding: 0.5rem; color: var(--ds-ink-3); cursor: default; }
+  .s2-option { display: block; min-width: 0; }
+  .s2-name { display: block; }
+  .select2-results__option--highlighted .combo-desc { color: var(--ds-ink-2); }
+  .combo-desc { display: block; font-size: var(--text-caption); line-height: var(--text-caption--line-height); color: var(--ds-ink-3); font-weight: 400; }
+
+  /* ── Date, range and time: flatpickr ─────────────────────────────────── */
+  .flatpickr-input[readonly] { cursor: pointer; background: var(--ds-surface); }
+  .bt-picker.flatpickr-calendar {
+    /* flatpickr sets the width inline from the day grid; content-box keeps our padding outside it */
+    box-sizing: content-box; margin-top: 4px; padding: 0.5rem; width: auto;
+    background: var(--ds-surface); color: var(--ds-ink); font-family: inherit;
+    border: 1px solid var(--ds-line); border-radius: var(--ds-radius-md); box-shadow: var(--ds-shadow-2);
+  }
+  .bt-picker.flatpickr-calendar::before, .bt-picker.flatpickr-calendar::after { display: none; }
+  /* Month arrows position against the month row, not the calendar (which also holds the presets column). */
+  .bt-picker .flatpickr-months { position: relative; padding-bottom: 0.25rem; }
+  .bt-picker .flatpickr-month { height: 2.25rem; color: var(--ds-ink); fill: var(--ds-ink); }
+  .bt-picker .flatpickr-current-month { padding-top: 0.5rem; font-size: var(--text-body); font-weight: 600; }
+  .bt-picker .flatpickr-current-month .cur-month { font-weight: 600; }
+  .bt-picker .flatpickr-current-month input.cur-year { font-weight: 600; color: var(--ds-ink); }
+  .bt-picker .flatpickr-current-month .numInputWrapper span { border: 0; }
+  .bt-picker :is(.flatpickr-prev-month, .flatpickr-next-month) {
+    top: 0.125rem; display: grid; place-items: center; width: 2rem; height: 2rem; padding: 0;
+    border-radius: var(--ds-radius-sm); color: var(--ds-ink-2); fill: none;
+  }
+  .bt-picker .flatpickr-prev-month { left: 0.5rem; }
+  .bt-picker .flatpickr-next-month { right: 0.5rem; }
+  .bt-picker :is(.flatpickr-prev-month, .flatpickr-next-month):hover { background: var(--ds-surface-3); color: var(--ds-ink); }
+  .bt-picker :is(.flatpickr-prev-month, .flatpickr-next-month) svg { width: 1rem; height: 1rem; fill: none; }
+  .bt-picker :is(.flatpickr-prev-month, .flatpickr-next-month):hover svg, .bt-picker :is(.flatpickr-prev-month, .flatpickr-next-month) svg path { fill: none; }
+  .bt-picker .flatpickr-weekdays { height: 1.75rem; }
+  .bt-picker span.flatpickr-weekday { color: var(--ds-ink-3); font-size: var(--text-caption); font-weight: 500; background: transparent; }
+  .bt-picker .flatpickr-day {
+    max-width: none; flex-basis: 14.2857%; height: 2.125rem; line-height: 2.125rem; margin: 1px 0;
+    border: 0; border-radius: var(--ds-radius-sm); color: var(--ds-ink);
+    font-size: var(--text-small); font-variant-numeric: tabular-nums;
+  }
+  .bt-picker .flatpickr-day:is(:hover, :focus) { background: var(--ds-surface-3); border-color: transparent; color: var(--ds-ink); }
+  .bt-picker .flatpickr-day:focus-visible { outline: 2px solid var(--ds-ring); outline-offset: 1px; z-index: 1; }
+  .bt-picker .flatpickr-day.today { border: 0; box-shadow: inset 0 0 0 1px var(--ds-line-input); font-weight: 600; }
+  .bt-picker .flatpickr-day:is(.prevMonthDay, .nextMonthDay) { color: var(--ds-ink-3); }
+  /* Range mode: weekends/holidays the range may span but not start or end on */
+  .bt-picker .flatpickr-day.is-blocked { color: var(--ds-ink-3); text-decoration: line-through; cursor: not-allowed; }
+  .bt-picker .flatpickr-day.is-blocked:not(.inRange):hover { background: none; }
+  .bt-picker .flatpickr-day.is-blocked.inRange { color: color-mix(in oklch, var(--ds-accent-ink) 55%, transparent); }
+  .bt-picker .flatpickr-day.inRange { background: var(--ds-accent-soft); color: var(--ds-accent-ink); border-radius: 0; box-shadow: none; }
+  .bt-picker .flatpickr-day:is(.selected, .startRange, .endRange),
+  .bt-picker .flatpickr-day:is(.selected, .startRange, .endRange):is(:hover, :focus) {
+    background: var(--ds-accent); color: var(--ds-accent-fg); border: 0; box-shadow: none; font-weight: 600;
+  }
+  .bt-picker .flatpickr-day.startRange { border-radius: var(--ds-radius-sm) 0 0 var(--ds-radius-sm); }
+  .bt-picker .flatpickr-day.endRange { border-radius: 0 var(--ds-radius-sm) var(--ds-radius-sm) 0; }
+  .bt-picker .flatpickr-day.startRange.endRange { border-radius: var(--ds-radius-sm); }
+  .bt-picker .flatpickr-day.flatpickr-disabled,
+  .bt-picker .flatpickr-day.flatpickr-disabled:hover { color: var(--ds-ink-3); opacity: 0.5; text-decoration: line-through; background: none; cursor: not-allowed; }
+  /* Keep every day in its weekday column: start rows at the left, and let the other
+     month's days (hidden in multi-month view) keep their cell instead of collapsing. */
+  .bt-picker .dayContainer { justify-content: flex-start; }
+  .bt-picker .flatpickr-innerContainer { border: 0; }
+  /* Range presets (added by datepicker.js) */
+  .bt-picker.has-presets { padding-left: 9.75rem; min-height: 17rem; } /* the presets column always fits, even for 5-row months */
+  .bt-picker-presets {
+    position: absolute; left: 0; top: 0; bottom: 0; width: 9rem; padding: 0.5rem;
+    display: grid; align-content: start; gap: 1px; border-right: 1px solid var(--ds-line);
+  }
+  .bt-picker-presets button { text-align: left; padding: 0.3125rem 0.5rem; border-radius: var(--ds-radius-sm); font-size: var(--text-small); color: var(--ds-ink-2); }
+  .bt-picker-presets button:hover { background: var(--ds-surface-2); color: var(--ds-ink); }
+  .bt-picker-presets button[aria-pressed="true"] { background: var(--ds-accent-soft); color: var(--ds-accent-ink); font-weight: 600; }
+  .bt-picker-presets .bt-picker-custom { margin-top: 0.25rem; position: relative; }
+  .bt-picker-presets .bt-picker-custom::before { content: ""; position: absolute; left: 0.5rem; right: 0.5rem; top: -0.1875rem; border-top: 1px solid var(--ds-line); }
+  @media (max-width: 39.99rem) {
+    .bt-picker.has-presets { padding-left: 0.5rem; padding-top: 3rem; }
+    .bt-picker-presets { right: 0; bottom: auto; width: auto; display: flex; overflow-x: auto; scrollbar-width: none; border-right: 0; border-bottom: 1px solid var(--ds-line); }
+    .bt-picker-presets::-webkit-scrollbar { display: none; }
+    .bt-picker-presets button { white-space: nowrap; }
+    .bt-picker.has-presets { min-height: 0; }
+    .bt-picker-presets .bt-picker-custom { margin-top: 0; }
+    .bt-picker-presets .bt-picker-custom::before { display: none; }
+  }
+  /* Time */
+  .bt-picker .flatpickr-time { height: 2.75rem; max-height: 2.75rem; line-height: 2.75rem; border-top: 0; }
+  .bt-picker.hasTime .flatpickr-innerContainer + .flatpickr-time, .bt-picker:not(.noCalendar) .flatpickr-time { border-top: 1px solid var(--ds-line); }
+  .bt-picker .flatpickr-time :is(input, .flatpickr-am-pm, .flatpickr-time-separator) {
+    color: var(--ds-ink); font-size: var(--text-heading); font-weight: 500; font-variant-numeric: tabular-nums; border-radius: var(--ds-radius-sm);
+  }
+  .bt-picker .flatpickr-time :is(input, .flatpickr-am-pm):is(:hover, :focus) { background: var(--ds-surface-2); }
+  .bt-picker .flatpickr-time input:focus-visible { outline: 2px solid var(--ds-ring); outline-offset: -2px; }
+  .bt-picker .numInputWrapper span.arrowUp::after { border-bottom-color: var(--ds-ink-3); }
+  .bt-picker .numInputWrapper span.arrowDown::after { border-top-color: var(--ds-ink-3); }
+  .bt-picker-time.flatpickr-calendar { width: 12rem; padding: 0.25rem; }
+
+  /* ── Colour: Coloris ─────────────────────────────────────────────────── */
+  .clr-field { display: block; position: relative; color: transparent; }
+  .clr-field > .input { padding-left: 2.75rem; font-family: var(--font-mono); font-size: var(--text-small); text-transform: uppercase; }
+  .clr-field > button {
+    left: 0.3125rem; right: auto; width: 1.625rem; height: 1.625rem; border-radius: var(--ds-radius-xs);
+    box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--ds-ink) 18%, transparent);
+  }
+  .clr-field > button::after { border-radius: inherit; box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--ds-ink) 18%, transparent); }
+  .clr-picker {
+    background: var(--ds-surface); color: var(--ds-ink);
+    border: 1px solid var(--ds-line); border-radius: var(--ds-radius-md); box-shadow: var(--ds-shadow-2);
+    font-family: inherit;
+  }
+  .clr-picker.clr-dark { background: var(--ds-surface); }
+  .clr-gradient { border-radius: var(--ds-radius-sm) var(--ds-radius-sm) 0 0; }
+  .clr-picker .clr-swatches button { border-radius: var(--ds-radius-xs); box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--ds-ink) 18%, transparent); }
+  .clr-picker input.clr-color {
+    height: var(--ds-control-h-sm); border: 1px solid var(--ds-line-input); border-radius: var(--ds-radius-sm);
+    background: var(--ds-surface); color: var(--ds-ink); font-family: var(--font-mono); font-size: var(--text-small);
+  }
+  .clr-picker input.clr-color:focus { outline: 2px solid var(--ds-ring); outline-offset: -1px; border-color: var(--ds-accent); box-shadow: none; }
+  .clr-picker .clr-preview { border-radius: var(--ds-radius-sm); }
+  .clr-picker .clr-close {
+    height: var(--ds-control-h-sm); padding-inline: 0.75rem; border-radius: var(--ds-radius-sm);
+    background: var(--ds-accent); color: var(--ds-accent-fg); font-family: inherit; font-size: var(--text-small); font-weight: 600;
+  }
+  .clr-keyboard-nav .clr-picker :focus { outline: 2px solid var(--ds-ring); outline-offset: 2px; }
+  .color-sample { display: flex; align-items: center; justify-content: center; height: 2rem; border-radius: var(--ds-radius-sm); font-size: var(--text-small); font-weight: 600; }
+}
+
+/* flatpickr marks the other month's days with the class "hidden", which collides with
+   Tailwind's .hidden utility (display: none). Utilities outrank components, so this
+   override lives in the utilities layer; its higher specificity wins there. Without it,
+   days collapse and every date sits under the wrong weekday. */
+@layer utilities {
+  .bt-picker .flatpickr-day.hidden { display: block; visibility: hidden; pointer-events: none; }
+}

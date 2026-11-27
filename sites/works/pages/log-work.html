@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en" data-module-fixed="tasks">
+<head>
+  {{> layouts/head title="Log work · BT24 Works"}}
+</head>
+<body class="app" x-data="appShell" :data-rail="rail" :data-nav="navOpen && 'open'">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:px-3 focus:py-2 focus:rounded-sm">Skip to content</a>
+  {{!-- Works · Log work. Structure from the live Works app; people, projects and numbers are illustrative. --}}
+  {{> works/rail}}
+  <div class="app-main">
+    <div class="app-header">{{> works/topbar}}</div>
+    <main id="main" class="app-content" tabindex="-1">
+      {{> works/crumbs page="Log work" parent="Web team" parentHref="index.html"}}
+      {{#> patterns/page-header title="Log work" desc="Time you've spent on tasks. Your scrum and the sprint's remaining hours are worked out from these entries."
+            primary="Add entry" primaryIcon="plus" primaryAction="$dispatch('dialog:open', 'new-entry')" cells="3"}}
+        {{> patterns/header-cell label="This month" value="152.17 h" note="19 working days"}}
+        {{> patterns/header-cell label="Daily average" value="8.01 h"}}
+        {{> patterns/header-cell label="Today" value="8.50 h" tone="success" note="target met"}}
+      {{/patterns/page-header}}
+
+      <div class="dash">
+        <form class="dash-filters" x-data="{ changed: false }" @change="changed = true" @date-change="changed = true" @submit.prevent="toast({ title: 'Showing your log', tone: 'info' })" @reset="setTimeout(() => changed = false, 80)">
+          {{> components/field id="lw-q" label="Search" icon="search" placeholder="Task or note"}}
+          {{#> components/select id="lw-team" label="Team"}}<option>All teams</option><option>Web team</option><option>Overhead</option>{{/components/select}}
+          {{#> components/select id="lw-project" label="Project"}}<option>All projects</option><option>Company Website</option><option>Project Intake</option><option>Overhead</option>{{/components/select}}
+          {{> components/datepicker id="lw-period" class="w-80" label="Period" range=true months=2 presets=true start="2026-11-01" end="2026-11-30"}}
+          <div class="flex gap-2"><button type="submit" class="btn btn-soft">{{icon "filter"}}<span>Apply filters</span></button><button type="reset" class="btn btn-ghost" x-show="changed" x-cloak>{{icon "rotate"}}<span>Reset</span></button></div>
+        </form>
+
+        {{#> patterns/dash-section id="lw-sum" title="Summary" caption="November 2026"}}
+          <div class="table-wrap">
+            <table class="table">
+              <caption class="sr-only">Hours spent by team and project</caption>
+              <thead><tr><th scope="col">Team</th><th scope="col">Project</th><th scope="col" class="num">Spent</th><th scope="col" class="num">Team total</th></tr></thead>
+              <tbody>
+                <tr><th scope="rowgroup" rowspan="2" class="font-medium">Web team</th><td>Company Website (WEB)</td><td class="num">40.57 h</td><td class="num" rowspan="2">148.47 h</td></tr>
+                <tr><td>Project Intake (INT)</td><td class="num">107.90 h</td></tr>
+                <tr><th scope="row" class="font-medium">Overhead</th><td>Miscellaneous (OH)</td><td class="num">3.70 h</td><td class="num">3.70 h</td></tr>
+              </tbody>
+              <tfoot><tr><th scope="row" colspan="3" class="text-right">Total spent</th><td class="num">152.17 h</td></tr></tfoot>
+            </table>
+          </div>
+        {{/patterns/dash-section}}
+
+        {{#> patterns/dash-section id="lw-days" title="Entries" caption="Newest first"}}
+          <div class="table-wrap">
+            <table class="table table-log">
+              <caption class="sr-only">Work entries by day</caption>
+              <thead><tr><th scope="col">Day</th><th scope="col" class="num">Spent</th><th scope="col">Task and note</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+              <tbody>
+                <tr><th scope="rowgroup" rowspan="4" class="logday"><span class="day-date">Thu 26 Nov</span><b class="num block">9.03 h</b></th>
+                  <td class="num">0.48</td>
+                  <td><span class="flex flex-wrap items-center gap-2"><a class="task-key type-id" href="task.html">WEB-24</a><a class="task-title-link" href="task.html">November: scrum and discussion</a>{{> components/badge label="Ongoing" tone="accent"}}</span><span class="block type-caption text-ink-3">Scrum and discussion</span></td>
+                  <td class="w-0"><div class="dropdown" x-data="dropdown"><button type="button" class="btn btn-ghost btn-icon btn-sm" x-bind="trigger" aria-label="Actions for this entry">{{icon "dots"}}</button><div class="menu menu-end" x-bind="menu" x-cloak><button type="button" class="menu-item" role="menuitem" @click="toast({ title: 'Edit entry', tone: 'info' })">{{icon "pencil"}} Edit</button><button type="button" class="menu-item is-danger" role="menuitem" @click="toast({ title: 'Entry deleted', tone: 'info' })">{{icon "trash"}} Delete</button></div></div></td>
+                </tr>
+                <tr>
+                  <td class="num">3.89</td>
+                  <td><span class="flex flex-wrap items-center gap-2"><a class="task-key type-id" href="task.html">INT-26</a><a class="task-title-link" href="task.html">AI assistant: per-site context and data model</a>{{> components/badge label="In progress" tone="accent"}}</span><span class="block type-caption text-ink-3">Data model draft</span></td>
+                  <td class="w-0"><div class="dropdown" x-data="dropdown"><button type="button" class="btn btn-ghost btn-icon btn-sm" x-bind="trigger" aria-label="Actions for this entry">{{icon "dots"}}</button><div class="menu menu-end" x-bind="menu" x-cloak><button type="button" class="menu-item" role="menuitem" @click="toast({ title: 'Edit entry', tone: 'info' })">{{icon "pencil"}} Edit</button><button type="button" class="menu-item is-danger" role="menuitem" @click="toast({ title: 'Entry deleted', tone: 'info' })">{{icon "trash"}} Delete</button></div></div></td>
+                </tr>
+                <tr>
+                  <td class="num">1.64</td>
+                  <td><span class="flex flex-wrap items-center gap-2"><a class="task-key type-id" href="task.html">INT-25</a><a class="task-title-link" href="task.html">AI assistant: spec, UX flow and modal design</a>{{> components/badge label="QA" tone="info"}}</span><span class="block type-caption text-ink-3">Review fixes</span></td>
+                  <td class="w-0"><div class="dropdown" x-data="dropdown"><button type="button" class="btn btn-ghost btn-icon btn-sm" x-bind="trigger" aria-label="Actions for this entry">{{icon "dots"}}</button><div class="menu menu-end" x-bind="menu" x-cloak><button type="button" class="menu-item" role="menuitem" @click="toast({ title: 'Edit entry', tone: 'info' })">{{icon "pencil"}} Edit</button><button type="button" class="menu-item is-danger" role="menuitem" @click="toast({ title: 'Entry deleted', tone: 'info' })">{{icon "trash"}} Delete</button></div></div></td>
+                </tr>
+                <tr>
+                  <td class="num">3.02</td>
+                  <td><span class="flex flex-wrap items-center gap-2"><a class="task-key type-id" href="task.html">WEB-2</a><a class="task-title-link" href="task.html">Page content for the new website</a>{{> components/badge label="To-do" tone="neutral"}}</span><span class="block type-caption text-ink-3">Pricing page draft</span></td>
+                  <td class="w-0"><div class="dropdown" x-data="dropdown"><button type="button" class="btn btn-ghost btn-icon btn-sm" x-bind="trigger" aria-label="Actions for this entry">{{icon "dots"}}</button><div class="menu menu-end" x-bind="menu" x-cloak><button type="button" class="menu-item" role="menuitem" @click="toast({ title: 'Edit entry', tone: 'info' })">{{icon "pencil"}} Edit</button><button type="button" class="menu-item is-danger" role="menuitem" @click="toast({ title: 'Entry deleted', tone: 'info' })">{{icon "trash"}} Delete</button></div></div></td>
+                </tr>
+                <tr><th scope="rowgroup" rowspan="3" class="logday"><span class="day-date">Wed 25 Nov</span><b class="num block">8.40 h</b></th>
+                  <td class="num">0.50</td>
+                  <td><span class="flex flex-wrap items-center gap-2"><a class="task-key type-id" href="task.html">WEB-24</a><a class="task-title-link" href="task.html">November: scrum and discussion</a>{{> components/badge label="Ongoing" tone="accent"}}</span><span class="block type-caption text-ink-3">Scrum and discussion</span></td>
+                  <td class="w-0"><div class="dropdown" x-data="dropdown"><button type="button" class="btn btn-ghost btn-icon btn-sm" x-bind="trigger" aria-label="Actions for this entry">{{icon "dots"}}</button><div class="menu menu-end" x-bind="menu" x-cloak><button type="button" class="menu-item" role="menuitem" @click="toast({ title: 'Edit entry', tone: 'info' })">{{icon "pencil"}} Edit</button><button type="button" class="menu-item is-danger" role="menuitem" @click="toast({ title: 'Entry deleted', tone: 'info' })">{{icon "trash"}} Delete</button></div></div></td>
+                </tr>
+                <tr>
+                  <td class="num">4.00</td>
+                  <td><span class="flex flex-wrap items-center gap-2"><a class="task-key type-id" href="task.html">WEB-2</a><a class="task-title-link" href="task.html">Page content for the new website</a>{{> components/badge label="To-do" tone="neutral"}}</span><span class="block type-caption text-ink-3">Home page sections</span></td>
+                  <td class="w-0"><div class="dropdown" x-data="dropdown"><button type="button" class="btn btn-ghost btn-icon btn-sm" x-bind="trigger" aria-label="Actions for this entry">{{icon "dots"}}</button><div class="menu menu-end" x-bind="menu" x-cloak><button type="button" class="menu-item" role="menuitem" @click="toast({ title: 'Edit entry', tone: 'info' })">{{icon "pencil"}} Edit</button><button type="button" class="menu-item is-danger" role="menuitem" @click="toast({ title: 'Entry deleted', tone: 'info' })">{{icon "trash"}} Delete</button></div></div></td>
+                </tr>
+                <tr>
+                  <td class="num">3.90</td>
+                  <td><span class="flex flex-wrap items-center gap-2"><a class="task-key type-id" href="task.html">INT-26</a><a class="task-title-link" href="task.html">AI assistant: per-site context and data model</a>{{> components/badge label="In progress" tone="accent"}}</span><span class="block type-caption text-ink-3">Context builder spike</span></td>
+                  <td class="w-0"><div class="dropdown" x-data="dropdown"><button type="button" class="btn btn-ghost btn-icon btn-sm" x-bind="trigger" aria-label="Actions for this entry">{{icon "dots"}}</button><div class="menu menu-end" x-bind="menu" x-cloak><button type="button" class="menu-item" role="menuitem" @click="toast({ title: 'Edit entry', tone: 'info' })">{{icon "pencil"}} Edit</button><button type="button" class="menu-item is-danger" role="menuitem" @click="toast({ title: 'Entry deleted', tone: 'info' })">{{icon "trash"}} Delete</button></div></div></td>
+                </tr>
+                <tr><th scope="rowgroup" rowspan="2" class="logday"><span class="day-date">Tue 24 Nov</span><b class="num block">8.75 h</b></th>
+                  <td class="num">0.50</td>
+                  <td><span class="flex flex-wrap items-center gap-2"><a class="task-key type-id" href="task.html">WEB-24</a><a class="task-title-link" href="task.html">November: scrum and discussion</a>{{> components/badge label="Ongoing" tone="accent"}}</span><span class="block type-caption text-ink-3">Sprint planning</span></td>
+                  <td class="w-0"><div class="dropdown" x-data="dropdown"><button type="button" class="btn btn-ghost btn-icon btn-sm" x-bind="trigger" aria-label="Actions for this entry">{{icon "dots"}}</button><div class="menu menu-end" x-bind="menu" x-cloak><button type="button" class="menu-item" role="menuitem" @click="toast({ title: 'Edit entry', tone: 'info' })">{{icon "pencil"}} Edit</button><button type="button" class="menu-item is-danger" role="menuitem" @click="toast({ title: 'Entry deleted', tone: 'info' })">{{icon "trash"}} Delete</button></div></div></td>
+                </tr>
+                <tr>
+                  <td class="num">8.25</td>
+                  <td><span class="flex flex-wrap items-center gap-2"><a class="task-key type-id" href="task.html">INT-25</a><a class="task-title-link" href="task.html">AI assistant: spec, UX flow and modal design</a>{{> components/badge label="QA" tone="info"}}</span><span class="block type-caption text-ink-3">Modal flow and copy</span></td>
+                  <td class="w-0"><div class="dropdown" x-data="dropdown"><button type="button" class="btn btn-ghost btn-icon btn-sm" x-bind="trigger" aria-label="Actions for this entry">{{icon "dots"}}</button><div class="menu menu-end" x-bind="menu" x-cloak><button type="button" class="menu-item" role="menuitem" @click="toast({ title: 'Edit entry', tone: 'info' })">{{icon "pencil"}} Edit</button><button type="button" class="menu-item is-danger" role="menuitem" @click="toast({ title: 'Entry deleted', tone: 'info' })">{{icon "trash"}} Delete</button></div></div></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        {{/patterns/dash-section}}
+      </div>
+
+      {{#> components/modal dialog="new-entry" title="Add a work entry" noFooter=true}}
+        <form class="grid gap-4" novalidate x-data="formValidation({ onSubmit(data) { $dispatch('dialog:close', 'new-entry'); toast({ title: `${data.hours} h logged`, message: data.task, tone: 'success' }) } })">
+          {{#> components/select id="ne-task" name="task" label="Task" required=true}}<option value="">Choose a task</option><option>WEB-2 Page content for the new website</option><option>WEB-24 November: scrum and discussion</option><option>INT-26 AI assistant: per-site context and data model</option><option>INT-25 AI assistant: spec, UX flow and modal design</option>{{/components/select}}
+          <div class="grid gap-4 sm:grid-cols-2">
+            {{> components/datepicker id="ne-date" name="date" label="Date" value="2026-11-27" required=true}}
+            {{> components/field id="ne-hours" name="hours" type="number" label="Time spent" suffix="h" required=true rules="required|number|between:0.1,12"}}
+          </div>
+          {{> components/textarea id="ne-note" name="note" label="What did you do?" rows="3" required=true}}
+          <div class="flex flex-wrap justify-end gap-2"><button type="button" class="btn btn-secondary" @click="$dispatch('dialog:close', 'new-entry')">Cancel</button><button type="submit" class="btn btn-primary">Add entry</button></div>
+        </form>
+      {{/components/modal}}
+    </main>
+  </div>
+  {{> works/create-task}}
+  {{> components/toast-region}}
+</body>
+</html>

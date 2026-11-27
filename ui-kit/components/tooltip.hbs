@@ -1,0 +1,14 @@
+{{!--
+  Tooltip: wraps one focusable trigger. Short supporting text only, never essential information.
+    {{#> components/tooltip text="Export as CSV"}}
+      {{> components/button label="Export CSV" icon="download" iconOnly=true variant="ghost"}}
+    {{/components/tooltip}}
+  text · placement  top (default) | bottom | right
+  Shows after 400ms on hover, at once on keyboard focus; Esc hides it; stays while hovered.
+--}}
+<span class="tooltip-wrap{{#if class}} {{class}}{{/if}}" x-data="tooltip" x-bind="wrap" data-text="{{text}}">
+  {{> @partial-block}}
+  <span class="tooltip" x-bind="bubble" x-cloak data-placement="{{#if placement}}{{placement}}{{else}}top{{/if}}"
+        x-transition:enter="ds-enter-fast" x-transition:enter-start="ds-fade" x-transition:enter-end="ds-shown"
+        x-transition:leave="ds-leave-fast" x-transition:leave-start="ds-shown" x-transition:leave-end="ds-fade"></span>
+</span>

@@ -1,0 +1,15 @@
+{{!--
+  Range slider with a live value.
+    {{> components/range id="notice" label="Notice period" min=0 max=90 step=5 value=30 unit=" days" scale=true}}
+  id · label · name (id) · min (0) · max (100) · step (1) · value · unit (after the number) · prefix
+  scale=true shows min and max under the track · hint · disabled · rules (validation)
+--}}
+<div class="field{{#if class}} {{class}}{{/if}}">
+  <div class="range-head">
+    <label class="label" for="{{id}}">{{label}}</label>
+    <output for="{{id}}" data-unit="{{unit}}" data-prefix="{{prefix}}">{{prefix}}{{value}}{{unit}}</output>
+  </div>
+  <input type="range" class="range" id="{{id}}" name="{{#if name}}{{name}}{{else}}{{id}}{{/if}}" min="{{#if min}}{{min}}{{else}}0{{/if}}" max="{{#if max}}{{max}}{{else}}100{{/if}}" step="{{#if step}}{{step}}{{else}}1{{/if}}" value="{{value}}"{{#if hint}} aria-describedby="{{id}}-hint"{{/if}}{{#if disabled}} disabled{{/if}}{{#if rules}} data-rules="{{rules}}"{{/if}} />
+  {{#if scale}}<div class="range-scale" aria-hidden="true"><span>{{prefix}}{{#if min}}{{min}}{{else}}0{{/if}}{{unit}}</span><span>{{prefix}}{{#if max}}{{max}}{{else}}100{{/if}}{{unit}}</span></div>{{/if}}
+  {{#if hint}}<p class="hint" id="{{id}}-hint">{{hint}}</p>{{/if}}
+</div>

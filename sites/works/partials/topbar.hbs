@@ -1,0 +1,9 @@
+{{!--
+  Works topbar: quick links to the other suite apps, the team switcher, Create task and Log work, notifications,
+  theme and the signed-in person (illustrative).   {{> works/topbar}}
+  Pages that use it include {{> works/create-task}} so "Create task" has its dialog.
+--}}
+{{> patterns/topbar user="Arjun Mitra" initials="AM" role="Scrum master · Web team" notifications="3" showName=true
+    team="Web team" teams="Web team;Mobile team;Platform team"
+    actions="Create task|#dialog:new-task|plus;Log work|log-work.html|clock-plus"
+    links="Account|../../account/pages/index.html|user-circle;Watch|../../watch/pages/index.html|device-desktop;HR|../../hr/pages/index.html|users;Telemetry|../../telemetry/pages/index.html|activity;Talk|../../talk/pages/index.html|messages;Reports|../../reports/pages/index.html|report-analytics"}}

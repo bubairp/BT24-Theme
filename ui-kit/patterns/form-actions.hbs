@@ -1,0 +1,19 @@
+{{!--
+  Form page · the action bar, stuck to the bottom of the screen while the form scrolls.
+    {{> patterns/form-actions save="Save employee" cancelHref="/hr/employees"}}
+  Needs formPage on a wrapper (it tracks unsaved changes and warns before leaving).
+  save (submit label) · cancel (default "Cancel") · cancelHref (a link) · extra + extraAction (a third, secondary action)
+  The status line reads "No changes" → "Unsaved changes" → "Saving…" → "Saved 14:32".
+--}}
+<div class="form-actions">
+  <p class="form-actions-status" aria-live="polite">
+    <span class="sev" :class="dirty ? 'sev-warning' : 'sev-ok'" x-show="dirty || savedAt" aria-hidden="true"></span>
+    <span x-text="status">No changes</span>
+  </p>
+  {{#if extra}}<button type="button" class="btn btn-ghost"{{#if extraAction}} @click="{{{extraAction}}}"{{/if}}>{{extra}}</button>{{/if}}
+  {{#if cancelHref}}<a class="btn btn-secondary" href="{{cancelHref}}">{{#if cancel}}{{cancel}}{{else}}Cancel{{/if}}</a>{{else}}<button type="reset" class="btn btn-secondary">{{#if cancel}}{{cancel}}{{else}}Discard changes{{/if}}</button>{{/if}}
+  <button type="submit" class="btn btn-primary" :aria-busy="saving" :disabled="saving">
+    <span class="spinner spinner-sm" x-show="saving" x-cloak aria-hidden="true"></span>
+    <span>{{#if save}}{{save}}{{else}}Save changes{{/if}}</span>
+  </button>
+</div>

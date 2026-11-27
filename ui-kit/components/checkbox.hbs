@@ -1,0 +1,11 @@
+{{!--
+  Checkbox
+    {{> components/checkbox id="notify" label="Email me when a request is approved" checked=true}}
+    {{> components/checkbox id="all" label="Select all" indeterminate=true}}
+  id · name · value · label · desc (second line) · checked · indeterminate · disabled · invalid · attrs
+  Group several in a fieldset:  <fieldset class="fieldset"><legend class="label">…</legend> … </fieldset>
+--}}
+<label class="check{{#if class}} {{class}}{{/if}}" for="{{id}}">
+  <input type="checkbox" class="checkbox" id="{{id}}" name="{{#if name}}{{name}}{{else}}{{id}}{{/if}}"{{#if value}} value="{{value}}"{{/if}}{{#if checked}} checked{{/if}}{{#if disabled}} disabled{{/if}}{{#if invalid}} aria-invalid="true"{{/if}}{{#if desc}} aria-describedby="{{id}}-desc"{{/if}}{{#if indeterminate}} x-data x-init="$el.indeterminate = true"{{/if}}{{#if rules}} data-rules="{{rules}}"{{/if}} {{{attrs}}} />
+  <span class="check-text"><span>{{label}}</span>{{#if desc}}<span class="check-desc" id="{{id}}-desc">{{desc}}</span>{{/if}}</span>
+</label>

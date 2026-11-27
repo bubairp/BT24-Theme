@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en" data-module-fixed="tasks">
+<head>
+  {{> layouts/head title="Board · BT24 Works"}}
+</head>
+<body class="app" x-data="appShell" :data-rail="rail" :data-nav="navOpen && 'open'">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:px-3 focus:py-2 focus:rounded-sm">Skip to content</a>
+  {{!-- Template: Kanban board. Illustrative data. --}}
+  {{> docs/demo-rail-works}}
+  <div class="app-main">
+    <div class="app-header">
+      {{#> patterns/topbar user="Tanvir Ahmed" initials="TA" role="Engineering lead" notifications="2" search="Search tasks"}}
+        <li><a href="#">Works</a></li>
+        <li><a href="#">Platform team</a></li>
+        <li><span aria-current="page">Sprint 46</span></li>
+      {{/patterns/topbar}}
+    </div>
+    <main id="main" class="app-content app-content-full" tabindex="-1">
+      {{#> patterns/page-header title="Sprint 46" ref="SPR-46" status="Active" statusTone="success" statusDot="ok" updated="Updated 4 min ago" changes="2 cards changed since yesterday" primary="New task" primaryIcon="plus" primaryAction="toast({ title: 'New task', message: 'Opens the task form', tone: 'info' })" secondary="Sprint settings" secondaryIcon="settings" cells="4"}}
+        {{> patterns/header-cell label="Dates" value="18 Nov – 2 Dec"}}
+        {{> patterns/header-cell label="Days left" value="6"}}
+        {{> patterns/header-cell label="Done" value="2 of 11" note="18%"}}
+        {{> patterns/header-cell label="Late" value="1" dot="critical"}}
+      {{/patterns/page-header}}
+
+      <div @card-move="toast({ title: `${$event.detail.card.id} moved`, message: `${$event.detail.from} → ${$event.detail.to}`, tone: 'success' })"
+           @card-open="toast({ title: $event.detail.card.title, message: 'Opens the task', tone: 'info' })"
+           @card-add="toast({ title: 'Add a card', message: `To ${$event.detail.column}`, tone: 'info' })">
+        {{#> patterns/kanban id="board" label="Sprint 46 board" opts="today: '2026-11-26'" style="--kanban-h: calc(100dvh - 21rem)"}}
+          {{> docs/board-json}}
+        {{/patterns/kanban}}
+      </div>
+    </main>
+  </div>
+  {{> components/toast-region}}
+</body>
+</html>

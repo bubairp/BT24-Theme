@@ -1,0 +1,16 @@
+{{!--
+  Select (native, styled)
+    {{#> components/select id="dept" label="Department"}}
+      <option value="">All departments</option>
+      <option>Engineering</option>
+    {{/components/select}}
+  id · label · name · hint · error · required · optional · disabled · size (sm) · attrs
+--}}
+<div class="field{{#if class}} {{class}}{{/if}}">
+  <label class="label" for="{{id}}">{{label}}{{#if required}}<span class="req" aria-hidden="true">*</span>{{/if}}{{#if optional}}<span class="opt">(optional)</span>{{/if}}</label>
+  <select class="select{{#if size}} input-{{size}}{{/if}}" id="{{id}}" name="{{#if name}}{{name}}{{else}}{{id}}{{/if}}"{{#if required}} required{{/if}}{{#if disabled}} disabled{{/if}}{{#if error}} aria-invalid="true"{{/if}}{{#if (or hint error)}} aria-describedby="{{#if hint}}{{id}}-hint{{/if}}{{#if (and hint error)}} {{/if}}{{#if error}}{{id}}-error{{/if}}"{{/if}}{{#if rules}} data-rules="{{rules}}"{{/if}} {{{attrs}}}>
+    {{> @partial-block}}
+  </select>
+  {{#if hint}}<p class="hint" id="{{id}}-hint">{{hint}}</p>{{/if}}
+  {{#if error}}<p class="field-error" id="{{id}}-error">{{icon "alert-circle"}}<span>{{error}}</span></p>{{/if}}
+</div>

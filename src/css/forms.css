@@ -1,0 +1,159 @@
+/* ==========================================================================
+   BT24 UI · Form validation states (driven by src/js/validation/validator.js)
+   .field[data-state="invalid" | "pending" | "valid"] · .field-error · .field-success
+   .form-summary · .pw-rules
+   ========================================================================== */
+@layer components {
+
+  /* The message appears under the field; a short fade, no layout jump of the field itself */
+  .field-error:not([hidden]) { animation: ds-msg-in var(--ds-dur-base) var(--ds-ease-out); }
+  @keyframes ds-msg-in { from { opacity: 0; translate: 0 -2px; } }
+  @media (prefers-reduced-motion: reduce) { .field-error:not([hidden]) { animation: none; } }
+
+  .field-success {
+    display: flex; align-items: flex-start; gap: 0.375rem;
+    font-size: var(--text-caption); line-height: var(--text-caption--line-height); color: var(--ds-success-ink);
+  }
+  .field-success > .ti { width: 0.875rem; height: 0.875rem; margin-top: 1px; }
+  .field-success[hidden] { display: none; }
+
+  /* Invalid: library-driven controls (Select2 in pickers.css; flatpickr alt input, Coloris) */
+  fieldset[data-state="invalid"] > legend { color: var(--ds-danger-ink); }
+  fieldset[data-state="invalid"] { padding-left: 0.75rem; box-shadow: inset 1px 0 0 var(--ds-danger); }
+
+  /* Valid (only after an async check passed, e.g. "email is free") */
+  .field[data-state="valid"] .input { border-color: var(--ds-success); }
+
+  /* Pending: an async check is running */
+  .field[data-state="pending"]::after { content: "Checking…"; font-size: var(--text-caption); color: var(--ds-ink-3); }
+
+  /* Error summary at the top of the form, after a failed submit */
+  .form-summary {
+    display: flex; gap: 0.75rem; align-items: flex-start;
+    padding: 0.875rem 1rem; border-radius: var(--ds-radius-md);
+    background: var(--ds-danger-soft); color: var(--ds-danger-ink);
+    border: 1px solid color-mix(in oklch, var(--ds-danger) 35%, transparent);
+  }
+  .form-summary[hidden] { display: none; }
+  .form-summary:focus-visible, .form-summary:focus { outline: 2px solid var(--ds-danger); outline-offset: 2px; }
+  .form-summary > .ti { width: 1.25rem; height: 1.25rem; flex: none; margin-top: 1px; }
+  .form-summary-title { font-weight: 600; margin-bottom: 0.25rem; }
+  .form-summary ul { display: grid; gap: 0.125rem; font-size: var(--text-small); }
+  .form-summary a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+  .form-summary a:hover { text-decoration-thickness: 2px; }
+
+  /* Password checklist (auto-created for data-rules="password:N") */
+  .pw-rules { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; font-size: var(--text-caption); color: var(--ds-ink-3); }
+  .pw-rules li { display: inline-flex; align-items: center; gap: 0.375rem; }
+  .pw-rules li::before {
+    content: ""; width: 0.75rem; height: 0.75rem; border-radius: 999px;
+    box-shadow: inset 0 0 0 1.5px currentColor; transition: background-color var(--ds-dur-fast);
+  }
+  .pw-rules li[data-met="true"] { color: var(--ds-success-ink); }
+  .pw-rules li[data-met="true"]::before {
+    background: var(--ds-success); box-shadow: none;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12'/%3E%3Cpath d='M7 12.5l3.2 3.2L17 9' stroke='white' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0a12 12 0 1 0 0 24a12 12 0 1 0 0-24zm5.7 9.7l-6.8 6.8l-4.1-4.1l1.4-1.4l2.7 2.7l5.4-5.4z'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+
+  /* Submit button while the form validates or sends */
+  form[data-validating] .btn[aria-busy="true"] { pointer-events: none; }
+}
+
+/* ==========================================================================
+   Form controls added for Bootstrap parity: range · joined input group ·
+   floating labels · form layouts
+   ========================================================================== */
+@layer components {
+
+  /* ── Range ───────────────────────────────────────────────────────────
+     <input type="range" class="range">. --fill is kept in sync by boot.js. */
+  .range {
+    --fill: 50%;
+    appearance: none; width: 100%; height: 1.5rem; background: transparent; cursor: pointer;
+  }
+  .range::-webkit-slider-runnable-track {
+    height: 0.375rem; border-radius: 999px;
+    background: linear-gradient(to right, var(--ds-accent) var(--fill), var(--ds-surface-3) var(--fill));
+  }
+  .range::-moz-range-track { height: 0.375rem; border-radius: 999px; background: var(--ds-surface-3); }
+  .range::-moz-range-progress { height: 0.375rem; border-radius: 999px; background: var(--ds-accent); }
+  .range::-webkit-slider-thumb {
+    appearance: none; width: 1.125rem; height: 1.125rem; margin-top: -0.375rem; border-radius: 999px;
+    background: var(--ds-surface); border: 2px solid var(--ds-accent); box-shadow: var(--ds-shadow-1);
+    transition: scale var(--ds-dur-fast);
+  }
+  .range::-moz-range-thumb {
+    width: 1rem; height: 1rem; border-radius: 999px;
+    background: var(--ds-surface); border: 2px solid var(--ds-accent); box-shadow: var(--ds-shadow-1);
+  }
+  .range:active::-webkit-slider-thumb { scale: 1.12; }
+  .range:focus-visible { outline: none; }
+  .range:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--ds-ring); outline-offset: 2px; }
+  .range:focus-visible::-moz-range-thumb { outline: 2px solid var(--ds-ring); outline-offset: 2px; }
+  .range:disabled { cursor: not-allowed; opacity: 0.5; }
+  .range-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+  .range-head output { font-size: var(--text-small); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ds-ink); }
+  .range-scale { display: flex; justify-content: space-between; font-size: var(--text-caption); color: var(--ds-ink-3); font-variant-numeric: tabular-nums; }
+
+  /* ── Joined input group: [https://][ input ][ .bt24.co ][ Copy ] ───── */
+  .input-join { display: flex; align-items: stretch; min-width: 0; }
+  .input-join > * { border-radius: 0; margin-left: -1px; }
+  .input-join > :first-child { margin-left: 0; border-start-start-radius: var(--ds-radius-sm); border-end-start-radius: var(--ds-radius-sm); }
+  .input-join > :last-child { border-start-end-radius: var(--ds-radius-sm); border-end-end-radius: var(--ds-radius-sm); }
+  .input-join > .input, .input-join > .select { flex: 1 1 auto; min-width: 0; position: relative; }
+  .input-join > :focus-visible, .input-join > .input:focus, .input-join > .select:focus { z-index: var(--ds-z-base); }
+  .input-join > .btn { box-shadow: none; height: auto; min-height: var(--ds-control-h); }
+  .input-addon {
+    display: inline-flex; align-items: center; gap: 0.375rem; flex: none;
+    padding-inline: 0.75rem; min-height: var(--ds-control-h);
+    background: var(--ds-surface-2); color: var(--ds-ink-2);
+    border: 1px solid var(--ds-line-input); font-size: var(--text-small); white-space: nowrap;
+  }
+  .input-addon > .ti { width: 1rem; height: 1rem; }
+  .input-addon > .checkbox, .input-addon > .radio { margin: 0; }
+  .input-addon > .select { border: 0; box-shadow: none; background-color: transparent; height: auto; padding-left: 0; }
+
+  /* ── Floating labels ─────────────────────────────────────────────────
+     <div class="field-float"><input class="input" placeholder=" " id="x"><label for="x">…</label></div>
+     The input needs placeholder=" " so :placeholder-shown can tell empty from filled. */
+  .field-float { position: relative; min-width: 0; }
+  .field-float > :is(.input, .select, .textarea) { height: 3.25rem; padding-top: 1.375rem; padding-bottom: 0.375rem; }
+  .field-float > .textarea { height: auto; min-height: 6rem; padding-top: 1.625rem; }
+  .field-float > label {
+    position: absolute; left: 0.75rem; top: 0; height: 3.25rem; display: flex; align-items: center;
+    color: var(--ds-ink-3); font-size: var(--text-body); pointer-events: none; transform-origin: 0 0;
+    transition: translate var(--ds-dur-base) var(--ds-ease-out), scale var(--ds-dur-base) var(--ds-ease-out), color var(--ds-dur-fast);
+  }
+  .field-float > .textarea ~ label { height: 3rem; }
+  .field-float > :is(.input, .textarea):is(:focus, :not(:placeholder-shown)) ~ label,
+  .field-float > .select ~ label {
+    translate: 0 -0.75rem; scale: 0.82; color: var(--ds-ink-2); font-weight: 500;
+  }
+  .field-float > :is(.input, .select, .textarea):focus ~ label { color: var(--ds-accent-ink); }
+  .field-float > :is(.input, .textarea)::placeholder { color: transparent; }
+  .field-float > :is(.input, .select, .textarea)[aria-invalid="true"] ~ label { color: var(--ds-danger-ink); }
+
+  /* ── Form layouts ────────────────────────────────────────────────────── */
+  /* Horizontal: label column + control column (settings, admin forms) */
+  .form-horizontal { display: grid; gap: 1.25rem; }
+  .form-horizontal > .field { display: grid; gap: 0.375rem; }
+  @media (min-width: 48rem) {
+    .form-horizontal > .field { grid-template-columns: 12rem minmax(0, 1fr); column-gap: 1.5rem; align-items: start; }
+    .form-horizontal > .field > .label { padding-top: 0.5rem; grid-row: 1; }
+    .form-horizontal > .field > :not(.label) { grid-column: 2; }
+  }
+  /* Inline: a filter bar, a quick add row */
+  .form-inline { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.75rem; }
+  .form-inline > .field { flex: 1 1 10rem; }
+  .form-inline > .btn { flex: none; }
+  /* Sections: title + description on the left, fields on the right */
+  .form-section { display: grid; gap: 1rem 2rem; padding-block: 1.5rem; border-top: 1px solid var(--ds-line); }
+  .form-section:first-child { border-top: 0; padding-top: 0; }
+  .form-section-head { display: grid; gap: 0.25rem; align-content: start; }
+  .form-section-head h3 { font-size: var(--text-subheading); font-weight: 600; }
+  .form-section-head p { color: var(--ds-ink-3); font-size: var(--text-small); max-width: 36ch; }
+  .form-section-body { display: grid; gap: 1.25rem; min-width: 0; }
+  @media (min-width: 64rem) { .form-section { grid-template-columns: 16rem minmax(0, 1fr); } }
+  .form-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; padding-top: 1rem; border-top: 1px solid var(--ds-line); }
+}

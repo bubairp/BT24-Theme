@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+  {{> layouts/head title="Data table · BT24 UI" script="/ui-kit/_docs/js/styleguide.js"}}
+  <script>
+    (function () {
+      var seed = 11
+      var rnd = function () { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646 }
+      var pick = function (a) { return a[Math.floor(rnd() * a.length)] }
+      var first = ['Farhana', 'Tanvir', 'Nusrat', 'Mehedi', 'Sadia', 'Kamrul', 'Laila', 'Rafiq', 'Tahmina', 'Imran', 'Shirin', 'Arif', 'Nadia', 'Sohel', 'Rumana', 'Jahid', 'Mitu', 'Rakib', 'Sumaiya', 'Habib', 'Anika', 'Fahim', 'Tania', 'Zahid']
+      var last = ['Akter', 'Ahmed', 'Jahan', 'Hasan', 'Rahman', 'Begum', 'Islam', 'Karim', 'Chowdhury', 'Uddin', 'Sarkar', 'Hossain', 'Haque', 'Barua', 'Das', 'Roy']
+      var depts = { Engineering: ['Backend engineer', 'Frontend engineer', 'QA engineer', 'DevOps engineer', 'Engineering manager'], Operations: ['Plant supervisor', 'Technician', 'Logistics officer'], Finance: ['Accountant', 'Payroll lead', 'Analyst'], People: ['HR partner', 'Recruiter'], Sales: ['Account manager', 'Sales executive'], Support: ['Support specialist', 'Team lead'] }
+      var sites = ['Dhaka', 'Chattogram', 'Khulna', 'Sylhet', 'Remote']
+      var statuses = ['active', 'active', 'active', 'active', 'active', 'leave', 'probation', 'notice']
+      var rows = []
+      for (var i = 0; i < 64; i++) {
+        var f = pick(first), l = pick(last), dept = pick(Object.keys(depts))
+        var joined = new Date(Date.UTC(2016 + Math.floor(rnd() * 10), Math.floor(rnd() * 12), 1 + Math.floor(rnd() * 27)))
+        rows.push({
+          id: 'EMP-' + String(120 + i * 7).padStart(4, '0'),
+          name: f + ' ' + l,
+          role: pick(depts[dept]),
+          department: dept,
+          site: pick(sites),
+          joined: joined.toISOString().slice(0, 10),
+          salary: Math.round((38 + rnd() * 120)) * 1000,
+          status: statuses[Math.floor(rnd() * statuses.length)],
+          email: (f + '.' + l).toLowerCase() + '@bt24.example',
+          phone: '+880 17' + String(Math.floor(10000000 + rnd() * 89999999)).slice(0, 8),
+          manager: pick(first) + ' ' + pick(last),
+          leaveBalance: Math.round(rnd() * 22)
+        })
+      }
+      window.demoEmployees = rows
+
+      // 312 devices, served page by page like a real API (sort, search and filter on the "server")
+      var kinds = ['Gateway', 'Sensor hub', 'Pump controller', 'Meter', 'Camera', 'Chiller']
+      var devStatus = ['online', 'online', 'online', 'online', 'degraded', 'offline']
+      var devices = []
+      for (var d = 0; d < 312; d++) {
+        var kind = kinds[d % kinds.length]
+        devices.push({
+          id: ['GW', 'HUB', 'PMP', 'MTR', 'CAM', 'HVAC'][d % 6] + '-' + String(1000 + d * 3).padStart(4, '0'),
+          kind: kind,
+          site: pick(['Plant 1', 'Plant 2', 'Dhaka HQ', 'Warehouse A', 'Warehouse B']),
+          status: pick(devStatus),
+          battery: Math.round(5 + rnd() * 95),
+          temp: +(28 + rnd() * 30).toFixed(1),
+          firmware: pick(['4.2.1', '4.2.0', '4.1.7', '3.9.4']),
+          lastSeen: new Date(Date.UTC(2026, 10, 26) - Math.floor(rnd() * 96) * 36e5).toISOString()
+        })
+      }
+      window.demoFailNext = false
+      window.demoFetchDevices = function (p) {
+        return new Promise(function (resolve, reject) {
+          setTimeout(function () {
+            if (window.demoFailNext) { window.demoFailNext = false; return reject(new Error('503 Service Unavailable')) }
+            var q = (p.q || '').toLowerCase()
+            var list = devices.filter(function (r) {
+              if (p.filters.status && r.status !== p.filters.status) return false
+              if (p.filters.kind && r.kind !== p.filters.kind) return false
+              return !q || (r.id + ' ' + r.kind + ' ' + r.site + ' ' + r.firmware).toLowerCase().indexOf(q) > -1
+            })
+            if (p.sort) list.sort(function (a, b) { var x = a[p.sort], y = b[p.sort]; return (x > y ? 1 : x < y ? -1 : 0) * (p.dir === 'desc' ? -1 : 1) })
+            resolve({ rows: list.slice((p.page - 1) * p.size, p.page * p.size), total: list.length })
+          }, 450)
+        })
+      }
+    })()
+  </script>
+</head>
+<body class="sg" x-data>
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:px-3 focus:py-2 focus:rounded-sm">Skip to content</a>
+  {{> docs/rail}}
+  <div class="sg-main">
+    {{> docs/topbar crumb="Data · Data table"}}
+    <main id="main" class="sg-content" tabindex="-1">
+      <div class="sg-grid-overlay" x-show="$store.sg.grid" x-cloak aria-hidden="true"><div class="sg-grid-cols"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div></div>
+
+      <section class="sg-titleblock" aria-labelledby="page-title">
+        <div class="sg-titleblock-main">
+          <h1 id="page-title" class="type-title">Data table</h1>
+          <p class="text-ink-2 mt-1 max-w-[65ch]">DataTables 2 with the Buttons, Responsive and Select extensions, themed for BT24. The partial adds filters, a bulk bar, row menus and states on top; code from the old projects that calls <code>$('#t').DataTable()</code> directly gets the same look with no changes.</p>
+        </div>
+        <dl class="sg-titleblock-cells">
+          <div><dt class="type-label">Ref</dt><dd class="type-id">DS-DAT-01</dd></div>
+          <div><dt class="type-label">Owner</dt><dd>Design system team</dd></div>
+          <div><dt class="type-label">Status</dt><dd class="flex items-center gap-2"><span class="sev sev-warning"></span>In review</dd></div>
+          <div><dt class="type-label">Last changed</dt><dd>26 Nov 2026</dd></div>
+        </dl>
+      </section>
+
+      <!-- ── Full example ───────────────────────────────────────────────── -->
+      <section id="datatable" class="sg-section" aria-labelledby="h-datatable">
+        <header>
+          <h2 id="h-datatable" class="type-heading">Full table</h2>
+          <p>64 employees in the browser. Try searching for "dhaka engineer", filtering by department, sorting by salary (shift-click a second column), selecting a page and then "Select all", expanding a row, hiding columns, exporting to Excel, or the row menu. On a phone, columns that don't fit move into the expanded row.</p>
+        </header>
+        <div @row-action="toast({ title: $event.detail.action === 'delete' ? 'Delete ' + $event.detail.row.name + '?' : $event.detail.action + ': ' + $event.detail.row.name, tone: $event.detail.action === 'delete' ? 'danger' : 'info' })"
+             @bulk-action="toast({ title: $event.detail.action + ' · ' + ($event.detail.all ? 'all matching' : $event.detail.keys.length) + ' employees', tone: 'info' })">
+          {{#> components/datatable id="employees" title="Employees" caption="Everyone on the payroll, all sites" noun="employee,employees" primary="Add employee" primaryIcon="plus"
+                opts="rows: demoEmployees, selectable: true, pageSize: 10, sort: 'name', exports: ['csv', 'excel', 'print'], bulk: [{ action: 'Send message', label: 'Send message' }, { action: 'Export', label: 'Export selected' }, { action: 'Deactivate', label: 'Deactivate', danger: true }], actions: [{ action: 'view', label: 'View profile' }, { action: 'edit', label: 'Edit details' }, { action: 'leave', label: 'Record leave' }, { action: 'delete', label: 'Delete employee', danger: true }]"}}
+            <script type="application/json">{
+              "columns": [
+                { "key": "name", "label": "Name", "type": "person", "sub": "role" },
+                { "key": "id", "label": "Employee ID", "type": "id" },
+                { "key": "department", "label": "Department", "filter": true },
+                { "key": "site", "label": "Site", "filter": true },
+                { "key": "joined", "label": "Joined", "type": "date" },
+                { "key": "salary", "label": "Salary", "type": "currency", "format": { "currency": "BDT" } },
+                { "key": "status", "label": "Status", "type": "status", "filter": true,
+                  "statuses": { "active": { "label": "Active", "tone": "success" }, "leave": { "label": "On leave", "tone": "info" }, "probation": { "label": "Probation", "tone": "warning" }, "notice": { "label": "Notice period", "tone": "danger" } } },
+                { "key": "email", "label": "Email", "detail": true },
+                { "key": "phone", "label": "Phone", "detail": true },
+                { "key": "manager", "label": "Manager", "detail": true },
+                { "key": "leaveBalance", "label": "Leave balance", "type": "number", "detail": true, "format": { "unit": "days" } }
+              ]
+            }</script>
+          {{/components/datatable}}
+        </div>
+        <code class="sg-code mt-4">\{{#> components/datatable id="employees" title="Employees" noun="employee,employees" primary="Add employee" primaryIcon="plus"
+      opts="rows: employees, selectable: true, pageSize: 10, sort: 'name', bulk: [...], actions: [...]"}}
+  &lt;script type="application/json"&gt;{ "columns": [
+    { "key": "name", "label": "Name", "type": "person", "sub": "role" },
+    { "key": "department", "label": "Department", "filter": true },
+    { "key": "status", "label": "Status", "type": "status", "filter": true, "statuses": { "active": { "label": "Active", "tone": "success" } } },
+    { "key": "email", "label": "Email", "detail": true }
+  ] }&lt;/script&gt;
+\{{/components/datatable}}
+
+&lt;div @row-action="open($event.detail)" @bulk-action="run($event.detail)"&gt; … &lt;/div&gt;</code>
+      </section>
+
+      <!-- ── Server-side ────────────────────────────────────────────────── -->
+      <section id="datatable-server" class="sg-section" aria-labelledby="h-datatable-server">
+        <header>
+          <h2 id="h-datatable-server" class="type-heading">Server-side data</h2>
+          <p>312 devices, fetched one page at a time with a 450ms delay (DataTables <code>serverSide</code>). Search, filters, sorting and paging go to the server; the current rows stay, dimmed, while the next page loads.</p>
+        </header>
+        <div class="grid gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" class="btn btn-secondary btn-sm" @click="demoFailNext = true; Alpine.$data(document.querySelector('#devices')).reload()">{{icon "alert-circle"}}<span>Fail the next request</span></button>
+            <span class="type-caption text-ink-3">Shows the error state with Try again.</span>
+          </div>
+          {{#> components/datatable id="devices" title="Devices" caption="Telemetry fleet, all sites" noun="device,devices"
+                opts="fetch: 'demoFetchDevices', pageSize: 25, sort: 'id', actions: [{ action: 'open', label: 'Open device' }, { action: 'restart', label: 'Restart' }, { action: 'retire', label: 'Retire device', danger: true }]"}}
+            <script type="application/json">{
+              "columns": [
+                { "key": "id", "label": "Device", "type": "link", "href": "#device-{id}" },
+                { "key": "kind", "label": "Type", "filter": true, "options": [ { "value": "Gateway", "label": "Gateway" }, { "value": "Sensor hub", "label": "Sensor hub" }, { "value": "Pump controller", "label": "Pump controller" }, { "value": "Meter", "label": "Meter" }, { "value": "Camera", "label": "Camera" }, { "value": "Chiller", "label": "Chiller" } ] },
+                { "key": "site", "label": "Site" },
+                { "key": "status", "label": "Status", "type": "status", "filter": true,
+                  "statuses": { "online": { "label": "Online", "tone": "success" }, "degraded": { "label": "Degraded", "tone": "warning" }, "offline": { "label": "Offline", "tone": "danger" } } },
+                { "key": "battery", "label": "Battery", "type": "progress" },
+                { "key": "temp", "label": "Temperature", "type": "number", "format": { "unit": "°C", "decimals": 1 } },
+                { "key": "firmware", "label": "Firmware", "type": "id" },
+                { "key": "lastSeen", "label": "Last seen", "type": "date" }
+              ]
+            }</script>
+          {{/components/datatable}}
+        </div>
+        <code class="sg-code mt-4">opts="fetch: 'loadDevices'"   window.loadDevices({ q, sort, dir, page, size, filters }) → Promise&lt;{ rows, total }&gt;
+opts="url: '/api/devices'"   the standard DataTables server-side protocol (works with Yajra DataTables for Laravel)
+                             GET /api/devices?draw=1&amp;start=0&amp;length=25&amp;search[value]=…&amp;order[0][column]=…
+                             → { "draw": 1, "recordsTotal": 312, "recordsFiltered": 57, "data": [...] }</code>
+      </section>
+
+      <!-- ── Compact ────────────────────────────────────────────────────── -->
+      <section id="datatable-compact" class="sg-section" aria-labelledby="h-datatable-compact">
+        <header>
+          <h2 id="h-datatable-compact" class="type-heading">Compact, no selection</h2>
+          <p>A read-mostly list: compact rows, tags and progress, no checkboxes, no export buttons.</p>
+        </header>
+        {{#> components/datatable id="tasks" title="Open tasks" caption="Platform team, sprint 47" noun="task,tasks" opts="compact: true, pageSize: 5, sizes: [5, 10, 25], sort: 'due', dir: 'asc', exports: false"}}
+          <script type="application/json">{
+            "columns": [
+              { "key": "id", "label": "Key", "type": "id" },
+              { "key": "title", "label": "Task" },
+              { "key": "owner", "label": "Owner", "type": "person" },
+              { "key": "labels", "label": "Labels", "type": "tags", "sortable": false },
+              { "key": "progress", "label": "Progress", "type": "progress" },
+              { "key": "due", "label": "Due", "type": "date" },
+              { "key": "points", "label": "Points", "type": "number" }
+            ],
+            "rows": [
+              { "id": "PLT-412", "title": "Rotate gateway certificates", "owner": "Mehedi Hasan", "labels": ["security"], "progress": 80, "due": "2026-11-28", "points": 3 },
+              { "id": "PLT-418", "title": "Leave balance API pagination", "owner": "Farhana Akter", "labels": ["api", "hr"], "progress": 45, "due": "2026-12-02", "points": 5 },
+              { "id": "PLT-421", "title": "Kanban drag between swimlanes", "owner": "Sadia Rahman", "labels": ["tasks", "ui"], "progress": 20, "due": "2026-12-04", "points": 8 },
+              { "id": "PLT-425", "title": "Telemetry archive retention job", "owner": "Kamrul Hasan", "labels": ["data"], "progress": 100, "due": "2026-11-27", "points": 3 },
+              { "id": "PLT-427", "title": "Payroll export to bank format", "owner": "Laila Begum", "labels": ["finance"], "progress": 60, "due": "2026-12-01", "points": 5 },
+              { "id": "PLT-430", "title": "Alert rules for chiller defrost", "owner": "Tanvir Ahmed", "labels": ["telemetry"], "progress": 10, "due": "2026-12-08", "points": 3 },
+              { "id": "PLT-433", "title": "Audit log for role changes", "owner": "Nusrat Jahan", "labels": ["security", "hr"], "progress": 0, "due": "2026-12-10", "points": 5 }
+            ]
+          }</script>
+        {{/components/datatable}}
+      </section>
+
+      <!-- ── Empty ──────────────────────────────────────────────────────── -->
+      <section id="datatable-states" class="sg-section" aria-labelledby="h-datatable-states">
+        <header>
+          <h2 id="h-datatable-states" class="type-heading">States</h2>
+          <p>Loading shows a quiet indicator over the table; later loads dim the current rows instead of blanking them. No data at all, no matches for a search, and a failed request each get their own message and next step.</p>
+        </header>
+        <div class="grid gap-4 lg:grid-cols-2">
+          {{#> components/datatable id="empty-demo" title="Expense claims" noun="claim,claims" opts="rows: [], exports: false, emptyTitle: 'No expense claims yet', emptyText: 'Claims you submit appear here with their approval status.'"}}
+            <script type="application/json">{ "columns": [ { "key": "id", "label": "Claim", "type": "id" }, { "key": "amount", "label": "Amount", "type": "currency" }, { "key": "status", "label": "Status" } ] }</script>
+          {{/components/datatable}}
+          {{#> components/datatable id="loading-demo" title="Payslips" noun="payslip,payslips" opts="fetch: 'demoNeverLoads', exports: false"}}
+            <script type="application/json">{ "columns": [ { "key": "month", "label": "Month" }, { "key": "net", "label": "Net pay", "type": "currency" } ] }</script>
+          {{/components/datatable}}
+        </div>
+        <script>window.demoNeverLoads = function () { return new Promise(function () {}) }</script>
+      </section>
+
+
+      <!-- ── Old code ───────────────────────────────────────────────────── -->
+      <section id="legacy" class="sg-section" aria-labelledby="h-legacy">
+        <header>
+          <h2 id="h-legacy" class="type-heading">Code from the old projects</h2>
+          <p>Plain markup and plain library calls, with no BT24 partials or options. The kit themes DataTables, Select2 and Chart.js globally, so pages moved from the old projects look right without rewriting their scripts. With the classic kit (<code>bt24-ui.iife.js</code>), <code>$</code>, <code>DataTable</code> and <code>Chart</code> are ready before your page scripts run.</p>
+        </header>
+        <div class="sg-panel p-5 grid grid-cols-1 gap-6">
+          <table id="legacy-table" class="display" style="width: 100%">
+            <thead><tr><th>Name</th><th>Position</th><th>Office</th><th class="num">Age</th><th>Start date</th><th class="num">Salary</th></tr></thead>
+            <tbody>
+              <tr><td>Farhana Akter</td><td>Payroll lead</td><td>Dhaka</td><td class="num">34</td><td>2019-03-19</td><td class="num">117,000</td></tr>
+              <tr><td>Tanvir Ahmed</td><td>Backend engineer</td><td>Dhaka</td><td class="num">29</td><td>2021-07-25</td><td class="num">98,000</td></tr>
+              <tr><td>Nusrat Jahan</td><td>HR partner</td><td>Chattogram</td><td class="num">31</td><td>2020-01-14</td><td class="num">84,000</td></tr>
+              <tr><td>Mehedi Hasan</td><td>DevOps engineer</td><td>Sylhet</td><td class="num">36</td><td>2017-10-02</td><td class="num">131,000</td></tr>
+              <tr><td>Sadia Rahman</td><td>QA engineer</td><td>Khulna</td><td class="num">27</td><td>2023-02-24</td><td class="num">72,000</td></tr>
+              <tr><td>Kamrul Hasan</td><td>Technician</td><td>Rajshahi</td><td class="num">41</td><td>2016-07-20</td><td class="num">61,000</td></tr>
+              <tr><td>Laila Begum</td><td>Accountant</td><td>Dhaka</td><td class="num">38</td><td>2018-11-11</td><td class="num">89,000</td></tr>
+              <tr><td>Rafiq Islam</td><td>Account manager</td><td>Chattogram</td><td class="num">33</td><td>2022-05-09</td><td class="num">93,000</td></tr>
+              <tr><td>Tahmina Karim</td><td>Recruiter</td><td>Dhaka</td><td class="num">30</td><td>2024-01-15</td><td class="num">66,000</td></tr>
+              <tr><td>Imran Chowdhury</td><td>Engineering manager</td><td>Remote</td><td class="num">39</td><td>2015-06-01</td><td class="num">172,000</td></tr>
+              <tr><td>Shirin Haque</td><td>Support specialist</td><td>Khulna</td><td class="num">26</td><td>2024-08-19</td><td class="num">48,000</td></tr>
+            </tbody>
+          </table>
+          <div class="grid gap-6 md:grid-cols-2 items-start">
+            <div class="field">
+              <label class="label" for="legacy-select">Office</label>
+              <select id="legacy-select" style="width: 100%">
+                <option></option><option>Dhaka</option><option>Chattogram</option><option>Khulna</option><option>Sylhet</option><option>Rajshahi</option><option>Remote</option>
+              </select>
+            </div>
+            <div style="height: 220px"><canvas id="legacy-chart" role="img" aria-label="Headcount by office: Dhaka 4, Chattogram 2, Khulna 2, Sylhet 1, Rajshahi 1, Remote 1"></canvas></div>
+          </div>
+          <code class="sg-code">$('#legacy-table').DataTable({ responsive: true, buttons: ['csv', 'excel'], layout: { topEnd: 'buttons' } })
+$('#legacy-select').select2({ placeholder: 'Choose an office', allowClear: true })
+new Chart(document.getElementById('legacy-chart'), { type: 'bar', data: { labels: [...], datasets: [{ label: 'People', data: [...] }] } })</code>
+        </div>
+        <script type="module">
+          // On the docs site the libraries load as modules; with the classic kit they are already global.
+          import '/src/js/vendor/legacy.js'
+          $('#legacy-table').DataTable({ responsive: true, buttons: ['csv', 'excel'], layout: { topEnd: 'buttons' } })
+          $('#legacy-select').select2({ placeholder: 'Choose an office', allowClear: true })
+          new Chart(document.getElementById('legacy-chart'), {
+            type: 'bar',
+            data: { labels: ['Dhaka', 'Chattogram', 'Khulna', 'Sylhet', 'Rajshahi', 'Remote'], datasets: [{ label: 'People', data: [4, 2, 2, 1, 1, 1] }] },
+            options: { maintainAspectRatio: false, plugins: { legend: { display: false } } },
+          })
+        </script>
+      </section>
+      <!-- ── Reference ──────────────────────────────────────────────────── -->
+      <section id="datatable-api" class="sg-section" aria-labelledby="h-datatable-api">
+        <header>
+          <h2 id="h-datatable-api" class="type-heading">Columns and events</h2>
+          <p>Columns are data, so the same definition can come from your backend. Each type maps to a BT24 renderer (<code>DataTable.render.bt24.*</code>) that escapes its text, so names from the database can't inject markup. Exports use the plain text, not the HTML.</p>
+        </header>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Column type</th><th>Shows</th><th>Sorts as</th></tr></thead>
+            <tbody>
+              <tr><td class="type-id">text</td><td>Plain text (default)</td><td>Text, natural order (EMP-9 before EMP-10)</td></tr>
+              <tr><td class="type-id">person</td><td>Initials, name and a second line from <code>sub</code></td><td>Name</td></tr>
+              <tr><td class="type-id">link</td><td>The record's name as a link; <code>href: "employee.html?id={id}"</code></td><td>Text</td></tr>
+              <tr><td class="type-id">id</td><td>Monospace identifier</td><td>Text, natural order</td></tr>
+              <tr><td class="type-id">number · currency · percent</td><td>Right-aligned, tabular figures; <code>format: { unit, currency, decimals }</code></td><td>Number</td></tr>
+              <tr><td class="type-id">date</td><td>"26 Nov 2026"</td><td>Date</td></tr>
+              <tr><td class="type-id">datetime</td><td>"26 Nov 2026, 14:15" in the viewer's time zone</td><td>Date and time</td></tr>
+              <tr><td class="type-id">status</td><td>Badge with a severity marker; <code>statuses: { value: { label, tone } }</code></td><td>Label</td></tr>
+              <tr><td class="type-id">progress</td><td>Bar and percentage (0–100)</td><td>Number</td></tr>
+              <tr><td class="type-id">tags</td><td>A badge per item of an array</td><td>Not sortable by default</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <code class="sg-code mt-4">Column options   sortable (true) · filter (true: a select above the table) · options · statuses · hidden · detail (only in the expanded row) · priority · align
+Options          selectable · pageSize · sizes · sort · dir · compact · exports (['csv', 'excel', 'print'] | false) · bulk · actions · emptyTitle · emptyText · dt ({ raw DataTables options })
+Events           row-action { action, row } · bulk-action { action, rows, all } · selection-change { count }
+Methods          Alpine.$data(el).api() → the DataTables API · .reload() · .clearFilters() · .clearSelection()</code>
+      </section>
+    </main>
+  </div>
+  {{> components/toast-region}}
+</body>
+</html>

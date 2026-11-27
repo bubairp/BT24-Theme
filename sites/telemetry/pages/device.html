@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en" data-module-fixed="telemetry">
+<head>
+  {{> layouts/head title="DEV-0419 Cold-room sensor 14 · BT24 Telemetry"}}
+  <script>
+    /* Sample page (Phase 5): illustrative readings for one cold-room sensor. A real page fetches these. */
+    (function () {
+      var seed = 419, rnd = function () { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646 }
+      var hour = 36e5, now = Date.now()
+      // Live temperature, last 60 readings (every 30 s on the device; every 2 s here so the demo moves)
+      var live = [], t = 3.4
+      for (var i = 59; i >= 0; i--) { t = Math.max(2.6, Math.min(4.4, t + (rnd() - 0.5) * 0.25)); live.push([now - i * 2000, +t.toFixed(2)]) }
+      window.devTemp = function (series) { var last = series[0].data.at(-1)[1]; return +Math.max(2.6, Math.min(4.4, last + (Math.random() - 0.5) * 0.2)).toFixed(2) }
+      // 48 hours: hourly min / mean / max; door openings push the max up during the day shift
+      var start = now - 47 * hour, mn = [], me = [], mx = []
+      for (var h = 0; h < 48; h++) {
+        var at = start + h * hour, hh = new Date(at).getHours(), shift = hh >= 7 && hh <= 19
+        var m = 3.3 + (shift ? 0.35 : 0) + (rnd() - 0.5) * 0.3
+        me.push([at, +m.toFixed(1)]); mn.push([at, +(m - 0.3 - rnd() * 0.2).toFixed(1)]); mx.push([at, +(m + 0.4 + (shift ? rnd() * 1.6 : rnd() * 0.4)).toFixed(1)])
+      }
+      // State today
+      var d0 = new Date(); d0.setHours(0, 0, 0, 0); var day = d0.getTime()
+      var at2 = function (h2, m2) { return day + h2 * hour + (m2 || 0) * 6e4 }
+      var end = Math.min(now, at2(23, 59))
+      // Readings table: every 15 minutes, last 24 hours
+      var rows = [], b = 18.2
+      for (var k = 0; k < 96; k++) {
+        var ts = now - k * 15 * 6e4, hr = new Date(ts).getHours(), sh = hr >= 7 && hr <= 19
+        var temp = 3.3 + (sh ? 0.3 : 0) + (rnd() - 0.5) * 0.5 + (sh && rnd() > 0.9 ? 1.4 : 0)
+        rows.push({ id: 'R' + k, time: new Date(ts).toISOString(), temp: +temp.toFixed(1), humidity: Math.round(78 + rnd() * 9), battery: +(b + k * 0.006).toFixed(1), signal: -Math.round(66 + rnd() * 10),
+                    status: temp > 5 ? 'high' : 'ok' })
+      }
+      window.dev = {
+        live: { x: 'time', series: [{ name: 'Temperature', data: live }] },
+        band: { x: 'time', min: mn, mean: me, max: mx, name: 'Mean temperature', xName: 'Hour' },
+        timeline: {
+          lanes: ['DEV-0419'], time: 'time',
+          states: { online: { label: 'Online', tone: 'success' }, degraded: { label: 'Degraded', tone: 'warning' }, offline: { label: 'Offline', tone: 'danger' } },
+          items: [
+            { lane: 'DEV-0419', state: 'online', start: at2(0), end: Math.min(end, at2(9, 40)) },
+            { lane: 'DEV-0419', state: 'offline', start: at2(9, 40), end: Math.min(end, at2(9, 52)), label: 'Gateway restart' },
+            { lane: 'DEV-0419', state: 'online', start: at2(9, 52), end: Math.min(end, at2(12, 5)) },
+            { lane: 'DEV-0419', state: 'degraded', start: at2(12, 5), end: Math.min(end, at2(12, 40)), label: 'Weak signal' },
+            { lane: 'DEV-0419', state: 'online', start: at2(12, 40), end: end }
+          ].filter(function (x) { return x.start < end })
+        },
+        readings: rows
+      }
+    })()
+  </script>
+</head>
+<body class="app" x-data="appShell" :data-rail="rail" :data-nav="navOpen && 'open'">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:px-3 focus:py-2 focus:rounded-sm">Skip to content</a>
+  {{> telemetry/rail current="devices"}}
+  <div class="app-main">
+    <div class="app-header">
+      {{#> patterns/topbar user="Rafiq Islam" initials="RI" role="On-call engineer" notifications="2" search="Search devices, sites and alerts"}}
+        <li><a href="index.html">Telemetry</a></li>
+        <li><a href="#">Devices</a></li>
+        <li><span aria-current="page">DEV-0419</span></li>
+      {{/patterns/topbar}}
+      {{> patterns/incident-bar room="#" me="Rafiq Islam"}}
+    </div>
+
+    <main id="main" class="app-content" tabindex="-1">
+      {{#> patterns/page-header title="Cold-room sensor 14" ref="DEV-0419" status="Online" statusTone="success" statusDot="ok"
+            desc="Temperature and humidity · Gazipur depot, cold room 2 · reports every 30 seconds"
+            updated="Last reading 30 s ago" changes="Battery dropped below 20% since your last visit"
+            primary="Edit thresholds" primaryIcon="adjustments" primaryAction="$dispatch('tabs:select', 'settings'); $nextTick(() => document.getElementById('s-min').focus())"
+            secondary="Restart" secondaryIcon="refresh" secondaryAction="$dispatch('dialog:open', 'restart')" cells="4"}}
+        {{> patterns/header-cell label="Temperature" value="3.4 °C" note="range 2–6 °C"}}
+        {{> patterns/header-cell label="Battery" value="18%" dot="warning" note="replace by 3 Dec"}}
+        {{> patterns/header-cell label="Signal" value="−71 dBm" note="fair"}}
+        {{> patterns/header-cell label="Firmware" value="4.1.2" note="4.2 available"}}
+      {{/patterns/page-header}}
+
+      {{#> components/tabs active="overview"}}
+        {{#> components/tablist label="Device"}}
+          {{> components/tab id="overview" label="Overview"}}
+          {{> components/tab id="readings" label="Readings"}}
+          {{> components/tab id="alerts" label="Alerts" count="2"}}
+          {{> components/tab id="settings" label="Settings"}}
+        {{/components/tablist}}
+
+        {{#> components/tabpanel id="overview" class="pt-6"}}
+          <div class="dash">
+            {{#> components/alert tone="warning" title="Battery at 18%"}}
+              At the current rate it reaches 10% around 3 December, when readings become unreliable. Replacement takes about 5 minutes and keeps the device's history.
+              <div class="alert-actions"><button type="button" class="btn btn-secondary btn-sm" onclick="toast({ title: 'Work order WO-1182 created', message: 'Assigned to the Gazipur site team', tone: 'success' })">Create work order</button></div>
+            {{/components/alert}}
+
+            <div class="dash-grid">
+              {{#> patterns/dash-section id="d-live" title="Temperature now" caption="Live · the safe range is 2–6 °C" span="8"}}
+                {{#> components/chart kind="live" title="Temperature" caption="Last 2 minutes" opts="data: dev.live, unit: '°C', decimals: 1, live: { interval: 2000, points: 60, source: 'devTemp' }"}}{{/components/chart}}
+              {{/patterns/dash-section}}
+              {{#> patterns/dash-section id="d-gauge" title="Against limits" caption="Alert above 6 °C or below 2 °C" span="4"}}
+                {{#> components/chart kind="gauge" title="Temperature" caption="Now" opts="unit: '°C', decimals: 1" height=220}}
+                  <script type="application/json">{ "name": "Temperature", "value": 3.4, "min": 0, "max": 10, "thresholds": [ { "upTo": 2, "tone": "warning", "label": "Too cold" }, { "upTo": 6, "tone": "success", "label": "In range" }, { "upTo": 8, "tone": "warning", "label": "Warm: check the door" }, { "upTo": 10, "tone": "danger", "label": "Too warm: stock at risk" } ] }</script>
+                {{/components/chart}}
+              {{/patterns/dash-section}}
+              {{#> patterns/dash-section id="d-band" title="Last 48 hours" caption="Hourly mean with the minimum and maximum" span="8"}}
+                {{#> components/chart kind="band" title="Temperature, last 48 hours" caption="Peaks during the day shift are door openings" opts="data: dev.band, unit: '°C', decimals: 1"}}{{/components/chart}}
+              {{/patterns/dash-section}}
+              {{#> patterns/dash-section id="d-about" title="About this device" span="4" panel=true}}
+                <dl class="detail-list p-4">
+                  <div><dt>Model</dt><dd>TH-200 cold-chain sensor</dd></div>
+                  <div><dt>Serial</dt><dd class="type-id">TH2-8841-0419</dd></div>
+                  <div><dt>Gateway</dt><dd><a class="link" href="#">GW-0102</a></dd></div>
+                  <div><dt>Installed</dt><dd>14 Mar 2025</dd></div>
+                  <div><dt>Last service</dt><dd>2 Sep 2026</dd></div>
+                  <div><dt>Owner</dt><dd>Gazipur site team</dd></div>
+                </dl>
+              {{/patterns/dash-section}}
+              {{#> patterns/dash-section id="d-state" title="Today" caption="Online, degraded and offline periods" span="12"}}
+                {{#> components/chart kind="timeline" title="Device state" caption="Since midnight" opts="data: dev.timeline" height=150}}{{/components/chart}}
+              {{/patterns/dash-section}}
+            </div>
+          </div>
+        {{/components/tabpanel}}
+
+        {{#> components/tabpanel id="readings" class="pt-6"}}
+          {{#> components/datatable id="readings" title="Readings" caption="Every 15 minutes, last 24 hours · times in Dhaka time" noun="reading,readings"
+                opts="pageSize: 12, sizes: [12, 24, 48, 96], sort: 'time', dir: 'desc', compact: true, rows: window.dev.readings, rowKey: 'id', filename: 'dev-0419-readings',
+                      columns: [
+                        { key: 'time', label: 'Time', type: 'datetime' },
+                        { key: 'temp', label: 'Temperature', type: 'number', format: { unit: '°C', decimals: 1 } },
+                        { key: 'humidity', label: 'Humidity', type: 'percent' },
+                        { key: 'battery', label: 'Battery', type: 'percent' },
+                        { key: 'signal', label: 'Signal', type: 'number', format: { unit: 'dBm', decimals: 0 } },
+                        { key: 'status', label: 'Status', type: 'status', filter: true, statuses: { ok: { label: 'In range', tone: 'success' }, high: { label: 'Above 5 °C', tone: 'warning' } } }
+                      ]"}}{{/components/datatable}}
+        {{/components/tabpanel}}
+
+        {{#> components/tabpanel id="alerts" class="pt-6"}}
+          <div class="list-group">
+            <div class="list-item"><span class="sev sev-warning" aria-hidden="true"></span><span class="list-item-text"><span>Battery below 20%</span><span class="meta">Opened today 06:12 · nobody assigned</span></span>{{> components/badge label="Warning" tone="warning"}}<button type="button" class="btn btn-secondary btn-sm" onclick="toast({ title: 'Alert acknowledged', message: 'Battery below 20% · DEV-0419', tone: 'success' })">Acknowledge</button></div>
+            <div class="list-item"><span class="sev sev-info" aria-hidden="true"></span><span class="list-item-text"><span>Firmware 4.2 available</span><span class="meta">Since 20 Nov · installs on the next restart</span></span>{{> components/badge label="Info"}}<button type="button" class="btn btn-secondary btn-sm" onclick="window.dispatchEvent(new CustomEvent('dialog:open', { detail: 'restart' }))">Restart now</button></div>
+            <div class="list-item"><span class="sev sev-ok" aria-hidden="true"></span><span class="list-item-text"><span>No data for 12 minutes</span><span class="meta">Today 09:40–09:52 · resolved when gateway GW-0102 restarted</span></span>{{> components/badge label="Resolved" tone="success"}}</div>
+          </div>
+        {{/components/tabpanel}}
+
+        {{#> components/tabpanel id="settings" class="pt-6"}}
+          <div x-data="formPage({ warn: false })">
+            <form class="form-page" novalidate x-data="formValidation({ onSubmit() { $dispatch('form:saving'); setTimeout(() => { $dispatch('form:saved'); toast({ title: 'Thresholds saved', message: 'DEV-0419 uses them from the next reading', tone: 'success' }) }, 600) } })">
+              {{#> patterns/form-section id="s-limits" title="Temperature limits" desc="An alert opens when a reading stays outside these limits for the delay below."}}
+                {{> components/field id="s-min" name="min" type="number" label="Lowest" value="2" suffix="°C" required=true rules="required|number|between:-30,20"}}
+                {{> components/field id="s-max" name="max" type="number" label="Highest" value="6" suffix="°C" required=true rules="required|number|between:-30,30"}}
+                {{> components/field id="s-delay" name="delay" type="number" label="Alert after" value="5" suffix="min" required=true rules="required|integer|between:1,60" hint="Short door openings don't raise an alert."}}
+                {{> components/field id="s-missed" name="missed" type="number" label="No data alert after" value="3" suffix="readings" required=true rules="required|integer|between:1,20" hint="3 readings = 90 seconds"}}
+              {{/patterns/form-section}}
+              {{#> patterns/form-section id="s-notify" title="Who is told" desc="Critical alerts also call the on-call engineer."}}
+                <div class="span-2 grid gap-3">
+                  {{> components/checkbox id="s-n1" name="notify_site" label="Gazipur site team" checked=true}}
+                  {{> components/checkbox id="s-n2" name="notify_oncall" label="On-call engineer" checked=true}}
+                  {{> components/checkbox id="s-n3" name="notify_qa" label="Quality assurance"}}
+                </div>
+              {{/patterns/form-section}}
+              {{> patterns/form-actions save="Save thresholds"}}
+            </form>
+          </div>
+        {{/components/tabpanel}}
+      {{/components/tabs}}
+
+      {{#> components/modal dialog="restart" title="Restart DEV-0419?" confirm="Restart device" onConfirm="toast({ title: 'Restart sent', message: 'DEV-0419 is back in about 40 seconds and installs firmware 4.2', tone: 'info' })"}}
+        <p class="text-ink-2">The sensor stops reporting for about 40 seconds and installs firmware 4.2 while it restarts. Readings taken meanwhile are kept on the device and sent afterwards.</p>
+      {{/components/modal}}
+    </main>
+  </div>
+  {{> components/toast-region}}
+</body>
+</html>

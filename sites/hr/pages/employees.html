@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en" data-module-fixed="hr">
+<head>
+  {{> layouts/head title="Employees · BT24 People"}}
+</head>
+<body class="app" x-data="appShell" :data-rail="rail" :data-nav="navOpen && 'open'">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:px-3 focus:py-2 focus:rounded-sm">Skip to content</a>
+  {{!-- Sample page (Phase 5). Illustrative data: sites/hr/partials/employees-data.hbs --}}
+  {{> hr/rail current="employees"}}
+  <div class="app-main">
+    <div class="app-header">
+      {{> hr/topbar}}
+    </div>
+
+    <main id="main" class="app-content" tabindex="-1"
+          x-data="{ who: {} }"
+          @row-action.window="
+            if ($event.detail.action === 'edit') toast({ title: `Editing ${$event.detail.row.name}`, message: 'The edit form opens here.', tone: 'info' })
+            if ($event.detail.action === 'documents') toast({ title: `Documents requested from ${$event.detail.row.name}`, message: 'They get an email with an upload link.', tone: 'success' })
+            if ($event.detail.action === 'offboard') { who = $event.detail.row; $dispatch('dialog:open', 'offboard') }"
+          @bulk-action.window="toast({ title: { export: 'Export started', message: 'Message drafted', team: 'Choose a team' }[$event.detail.action], message: `${$event.detail.all ? 'All matching' : $event.detail.rows.length} employees`, tone: 'info' })">
+      {{> hr/crumbs page="Employees"}}
+
+      {{#> patterns/page-header title="Employees" desc="Everyone on the payroll across Dhaka HQ, Gazipur depot and Chattogram."
+            updated="Synced with payroll at 14:05" changes="5 changed since your last visit on 24 Nov"
+            primary="Add employee" primaryIcon="user-plus" primaryAction="$dispatch('dialog:open', 'add-employee')"
+            secondary="Import" secondaryIcon="upload" secondaryAction="$dispatch('dialog:open', 'import')" cells="4"}}
+        {{> patterns/header-cell label="Headcount" value="40" note="2 joined in Oct"}}
+        {{> patterns/header-cell label="On leave today" value="5"}}
+        {{> patterns/header-cell label="On probation" value="3" note="ends by Feb"}}
+        {{> patterns/header-cell label="Notice period" value="3" dot="warning"}}
+      {{/patterns/page-header}}
+
+      <div class="detail-split" x-data="detailPanel({ list: 'employees' })" :data-open="open" :data-docked="docked">
+        {{#> components/datatable id="employees" title="All employees" caption="40 people · illustrative data" noun="employee,employees"
+              opts="selectable: true, pageSize: 10, sizes: [10, 25, 50], rowClick: 'view', changed: { since: '24 Nov' }, sort: 'name', searchLabel: 'Search name, ID or role',
+                    bulk: [{ action: 'export', label: 'Export' }, { action: 'message', label: 'Message' }, { action: 'team', label: 'Change team' }],
+                    actions: [{ action: 'view', label: 'View details' }, { action: 'edit', label: 'Edit employee' }, { action: 'documents', label: 'Request documents' }, { action: 'offboard', label: 'Start offboarding', danger: true }]"}}
+          {{> hr/employees-data}}
+        {{/components/datatable}}
+
+        {{#> patterns/detail-panel id="emp" title="record.name" sub="`${record.id} · ${record.role}`" avatar=true
+              href="`#${record.id}`" primary="Edit employee" primaryAction="$dispatch('row-action', { action: 'edit', row: record })"
+              secondary="Request documents" secondaryAction="$dispatch('row-action', { action: 'documents', row: record })"}}
+          {{#> patterns/detail-section title="Job"}}
+            {{> patterns/detail-field label="Role" key="role"}}
+            {{> patterns/detail-field label="Team" key="team"}}
+            {{> patterns/detail-field label="Manager" key="manager"}}
+            {{> patterns/detail-field label="Site" key="site"}}
+            {{> patterns/detail-field label="Contract" key="contract"}}
+            {{> patterns/detail-field label="Joined" key="joined" format="date"}}
+          {{/patterns/detail-section}}
+          {{#> patterns/detail-section title="Leave, 2026"}}
+            {{> patterns/detail-field label="Status" key="status" map="{ active: 'Active', leave: 'On leave', probation: 'Probation', notice: 'Notice period' }"}}
+            {{> patterns/detail-field label="Days left" key="leaveBalance" format="number"}}
+            {{> patterns/detail-field label="Days taken" key="leaveTaken" format="number"}}
+          {{/patterns/detail-section}}
+          {{#> patterns/detail-section title="Contact"}}
+            {{> patterns/detail-field label="Email" key="email"}}
+            {{> patterns/detail-field label="Mobile" key="phone"}}
+          {{/patterns/detail-section}}
+        {{/patterns/detail-panel}}
+      </div>
+
+      {{!-- Add employee: a drawer keeps the list in view --}}
+      {{#> components/drawer dialog="add-employee" title="Add employee" size="lg"}}
+        <form class="grid gap-4" novalidate
+              x-data="formValidation({ onSubmit(data) { $dispatch('dialog:close', 'add-employee'); toast({ title: `${data.full_name} added`, message: `${data.team} · starts ${data.start}`, tone: 'success' }) } })">
+          {{> components/field id="ae-name" name="full_name" label="Full name" required=true autocomplete="off"}}
+          {{> components/field id="ae-email" name="email" type="email" label="Work email" required=true}}
+          <div class="grid gap-4 sm:grid-cols-2">
+            {{#> components/select id="ae-team" name="team" label="Team" required=true}}<option value="">Choose a team</option><option>Engineering</option><option>Finance</option><option>Operations</option><option>People</option><option>Sales</option><option>Support</option>{{/components/select}}
+            {{> components/field id="ae-role" name="role" label="Role" required=true}}
+          </div>
+          <div class="grid gap-4 sm:grid-cols-2">
+            {{> components/datepicker id="ae-start" name="start" label="Start date" required=true}}
+            {{#> components/select id="ae-site" name="site" label="Site"}}<option>Dhaka HQ</option><option>Gazipur depot</option><option>Chattogram</option>{{/components/select}}
+          </div>
+          {{#> components/select id="ae-contract" name="contract" label="Contract"}}<option>Probation, 6 months</option><option>Permanent</option><option>Fixed term</option>{{/components/select}}
+          <p class="hint">They get a welcome email with a link to finish their profile and upload documents.</p>
+          <div class="flex flex-wrap justify-end gap-2 pt-2">
+            <button type="button" class="btn btn-secondary" @click="$dispatch('dialog:close', 'add-employee')">Cancel</button>
+            <button type="submit" class="btn btn-primary">Add employee</button>
+          </div>
+        </form>
+      {{/components/drawer}}
+
+      {{#> components/modal dialog="import" title="Import employees" desc="Upload a CSV with one person per row." confirm="Check file" onConfirm="toast({ title: 'File checked', message: '12 rows ready · 1 row needs a team', tone: 'warning' })"}}
+        <div class="grid gap-3">
+          <div class="field">
+            <label class="label" for="imp-file">CSV file</label>
+            <input class="input" id="imp-file" type="file" accept=".csv,text/csv" />
+            <p class="hint">Columns: name, email, team, role, site, start date. <a class="link" href="#">Download a template</a></p>
+          </div>
+        </div>
+      {{/components/modal}}
+
+      {{#> components/modal dialog="offboard" title="Start offboarding?" tone="danger" confirm="Start offboarding" confirmVariant="danger"
+            onConfirm="toast({ title: `Offboarding started for ${who.name}`, message: 'IT, payroll and their manager have been told.', tone: 'info' })"}}
+        <p class="text-ink-2">This starts the leaving checklist for <b class="text-ink" x-text="who.name"></b> (<span class="type-id" x-text="who.id"></span>): equipment return, final pay and access removal. Their record stays until the last working day.</p>
+      {{/components/modal}}
+    </main>
+  </div>
+  {{> components/toast-region}}
+</body>
+</html>

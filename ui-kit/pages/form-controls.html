@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+  {{> layouts/head title="Form controls · BT24 UI" script="/ui-kit/_docs/js/styleguide.js"}}
+</head>
+<body class="sg" x-data>
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:px-3 focus:py-2 focus:rounded-sm">Skip to content</a>
+  {{> docs/rail}}
+  <div class="sg-main">
+    {{> docs/topbar crumb="Forms · Form controls"}}
+    <main id="main" class="sg-content" tabindex="-1">
+      <div class="sg-grid-overlay" x-show="$store.sg.grid" x-cloak aria-hidden="true"><div class="sg-grid-cols"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div></div>
+
+      <section class="sg-titleblock" aria-labelledby="page-title">
+        <div class="sg-titleblock-main">
+          <h1 id="page-title" class="type-title">Form controls</h1>
+          <p class="text-ink-2 mt-1 max-w-[65ch]">Inputs, selects, textareas, checks, radios, switches, range sliders, input groups, floating labels and form layouts. For searchable selects and date, time and colour pickers see <a class="link" href="pickers.html">Pickers</a>; for messages and rules see <a class="link" href="forms.html">Validation</a>.</p>
+        </div>
+        <dl class="sg-titleblock-cells">
+          <div><dt class="type-label">Ref</dt><dd class="type-id">DS-FRM-00</dd></div>
+          <div><dt class="type-label">Owner</dt><dd>Design system team</dd></div>
+          <div><dt class="type-label">Status</dt><dd class="flex items-center gap-2"><span class="sev sev-warning"></span>In review</dd></div>
+          <div><dt class="type-label">Last changed</dt><dd>26 Nov 2026</dd></div>
+        </dl>
+      </section>
+
+      <!-- ── Input ──────────────────────────────────────────────────────── -->
+      <section id="input" class="sg-section" aria-labelledby="h-input">
+        <header>
+          <h2 id="h-input" class="type-heading">Input</h2>
+          <p>Every field has a visible label. Hints sit under the field; errors replace nothing, they add a line that says what is wrong and how to fix it. Units go inside the field as a suffix.</p>
+        </header>
+        <div class="sg-panel overflow-hidden">
+          <div class="sg-states sg-states-wide">
+            <div class="w-full">{{> components/field id="in-default" label="Full name" placeholder="As on national ID" class="w-full"}}</div>
+            <div class="w-full"><div class="field w-full"><label class="label" for="in-hover">Hover</label><input id="in-hover" class="input is-hover" value="Tanvir Ahmed" tabindex="-1" /></div></div>
+            <div class="w-full"><div class="field w-full"><label class="label" for="in-focus">Focus</label><input id="in-focus" class="input is-focus" value="Tanvir Ahm" tabindex="-1" /></div></div>
+            <div class="w-full">{{> components/field id="in-filled" label="Work email" type="email" value="tanvir.ahmed@bt24.co" hint="Used for payslips and leave approvals." required=true class="w-full"}}</div>
+            <div class="w-full">{{> components/field id="in-error" label="Leave days" type="number" value="4" suffix="days" error="Only 2 days are left this year. Enter 2 or fewer." class="w-full"}}</div>
+            <div class="w-full">{{> components/field id="in-disabled" label="Employee ID" value="EMP-0142" disabled=true hint="Set by HR when the record is created." class="w-full"}}</div>
+            <div class="w-full">{{> components/field id="in-readonly" label="Department" value="Engineering" readonly=true class="w-full"}}</div>
+            <div class="w-full">{{> components/field id="in-search" label="Search people" icon="search" placeholder="Name, ID or department" class="w-full"}}</div>
+            <div class="w-full">{{> components/field id="in-loading" label="Device ID" value="DEV-04" loading=true hint="Checking whether this ID is free…" class="w-full"}}</div>
+          </div>
+          <code class="sg-code">\{{> components/field id="email" label="Work email" type="email" required=true hint="Used for payslips."}}
+\{{> components/field id="days" label="Leave days" suffix="days" error="Only 2 days are left this year."}}
+\{{> components/field id="q" label="Search people" icon="search"}}</code>
+        </div>
+      </section>
+
+      <!-- ── Select ─────────────────────────────────────────────────────── -->
+      <section id="select" class="sg-section" aria-labelledby="h-select">
+        <header>
+          <h2 id="h-select" class="type-heading">Select</h2>
+          <p>A native select, styled. Use it for 5 to 15 known options. Fewer than 5: radios. More than 15 or searchable: a combobox (Phase 4).</p>
+        </header>
+        <div class="sg-panel overflow-hidden">
+          <div class="sg-states sg-states-wide">
+            <div class="w-full">{{#> components/select id="sel-default" label="Department" class="w-full"}}<option value="">All departments</option><option>Engineering</option><option>Finance</option><option>Operations</option><option>People</option><option>Sales</option>{{/components/select}}</div>
+            <div class="w-full"><div class="field w-full"><label class="label" for="sel-focus">Focus</label><select id="sel-focus" class="select is-focus" tabindex="-1"><option>Finance</option></select></div></div>
+            <div class="w-full">{{#> components/select id="sel-error" label="Reporting manager" required=true error="Choose who approves this person's leave." class="w-full"}}<option value="">Choose a manager</option><option>Nusrat Jahan</option>{{/components/select}}</div>
+            <div class="w-full">{{#> components/select id="sel-disabled" label="Location" disabled=true hint="Locked while payroll is running." class="w-full"}}<option>Dhaka</option>{{/components/select}}</div>
+          </div>
+          <code class="sg-code">\{{#> components/select id="dept" label="Department"}}
+  &lt;option value=""&gt;All departments&lt;/option&gt;
+  &lt;option&gt;Engineering&lt;/option&gt;
+\{{/components/select}}</code>
+        </div>
+      </section>
+
+      <!-- ── Textarea ───────────────────────────────────────────────────── -->
+      <section id="textarea" class="sg-section" aria-labelledby="h-textarea">
+        <header>
+          <h2 id="h-textarea" class="type-heading">Textarea</h2>
+          <p>For notes and reasons. Give a character limit when the receiving system has one, and show the count while typing.</p>
+        </header>
+        <div class="sg-panel overflow-hidden">
+          <div class="sg-states sg-states-wide">
+            <div class="w-full">{{> components/textarea id="ta-default" label="Reason for leave" rows="3" maxlength="300" hint="Visible to your manager." class="w-full"}}</div>
+            <div class="w-full">{{> components/textarea id="ta-error" label="Handover notes" rows="3" value="Ask Mehedi" error="Add at least 20 characters so the cover knows what to pick up." class="w-full"}}</div>
+            <div class="w-full">{{> components/textarea id="ta-disabled" label="Manager comment" rows="3" value="Approved. Enjoy the break." disabled=true class="w-full"}}</div>
+          </div>
+          <code class="sg-code">\{{> components/textarea id="reason" label="Reason for leave" rows="4" maxlength="300"}}</code>
+        </div>
+      </section>
+
+      <!-- ── Checkbox & radio ───────────────────────────────────────────── -->
+      <section id="checkbox" class="sg-section" aria-labelledby="h-checkbox">
+        <header>
+          <h2 id="h-checkbox" class="type-heading">Checkbox and radio</h2>
+          <p>Checkboxes for independent on/off choices saved with a form, and for selecting rows. Radios for one choice from 2 to 5 options, always inside a fieldset with a legend.</p>
+        </header>
+        <div class="sg-panel overflow-hidden">
+          <div class="sg-states">
+            <div><p class="type-label">Unchecked</p>{{> components/checkbox id="cb-1" label="Email me"}}</div>
+            <div><p class="type-label">Hover</p><label class="check"><input type="checkbox" class="checkbox is-hover" tabindex="-1" /><span>Email me</span></label></div>
+            <div><p class="type-label">Focus</p><label class="check"><input type="checkbox" class="checkbox is-focus" tabindex="-1" checked /><span>Email me</span></label></div>
+            <div><p class="type-label">Checked</p>{{> components/checkbox id="cb-2" label="Email me" checked=true}}</div>
+            <div><p class="type-label">Indeterminate</p>{{> components/checkbox id="cb-3" label="Select all" indeterminate=true}}</div>
+            <div><p class="type-label">Disabled</p>{{> components/checkbox id="cb-4" label="Email me" disabled=true checked=true}}</div>
+            <div><p class="type-label">Error</p>{{> components/checkbox id="cb-5" label="I confirm the handover" invalid=true}}</div>
+          </div>
+          <div class="sg-demo items-start gap-10">
+            <fieldset class="fieldset">
+              <legend class="label">Leave type</legend>
+              {{> components/radio id="lt-annual" name="leave-type" value="annual" label="Annual leave" desc="14.5 days left" checked=true}}
+              {{> components/radio id="lt-sick" name="leave-type" value="sick" label="Sick leave" desc="6 days left"}}
+              {{> components/radio id="lt-unpaid" name="leave-type" value="unpaid" label="Unpaid leave" desc="Needs director approval" disabled=true}}
+            </fieldset>
+            <fieldset class="fieldset">
+              <legend class="label">Notify me about</legend>
+              {{> components/checkbox id="n-approved" label="Approved requests" checked=true}}
+              {{> components/checkbox id="n-rejected" label="Rejected requests" checked=true}}
+              {{> components/checkbox id="n-team" label="Team members on leave" desc="A digest every Monday at 9:00"}}
+            </fieldset>
+          </div>
+          <code class="sg-code">\{{> components/checkbox id="notify" label="Approved requests" checked=true}}
+&lt;fieldset class="fieldset"&gt;&lt;legend class="label"&gt;Leave type&lt;/legend&gt;
+  \{{> components/radio id="lt-annual" name="leave-type" value="annual" label="Annual leave" checked=true}}
+&lt;/fieldset&gt;</code>
+        </div>
+      </section>
+
+      <!-- ── Toggle ─────────────────────────────────────────────────────── -->
+      <section id="toggle" class="sg-section" aria-labelledby="h-toggle">
+        <header>
+          <h2 id="h-toggle" class="type-heading">Toggle</h2>
+          <p>A toggle takes effect immediately, like turning alerts on. If the change waits for a Save button, use a checkbox instead.</p>
+        </header>
+        <div class="sg-panel overflow-hidden">
+          <div class="sg-states sg-states-wide">
+            <div>{{> components/toggle id="tg-off" label="Offline alerts" desc="Email on-call when a device goes offline."}}</div>
+            <div>{{> components/toggle id="tg-on" label="Daily digest" desc="Sent at 9:00 every weekday." on=true}}</div>
+            <div><p class="type-label">Hover</p><div class="switch-row"><button class="switch is-hover" role="switch" aria-checked="false" tabindex="-1" aria-label="Hover example"></button><span>Off</span></div></div>
+            <div><p class="type-label">Focus</p><div class="switch-row"><button class="switch is-focus" role="switch" aria-checked="true" tabindex="-1" aria-label="Focus example"></button><span>On</span></div></div>
+            <div>{{> components/toggle id="tg-dis" label="Payroll lock" desc="Controlled by Finance." on=true disabled=true}}</div>
+            <div>{{> components/toggle id="tg-busy" label="Auto-assign tasks" desc="Saving…" on=true loading=true}}</div>
+          </div>
+          <code class="sg-code">\{{> components/toggle id="alerts" label="Offline alerts" desc="Email on-call when a device goes offline." on=true}}
+&lt;div @toggle-change="save($event.detail.value)"&gt;…&lt;/div&gt;</code>
+        </div>
+      </section>
+
+
+      <!-- ── Range ──────────────────────────────────────────────────────── -->
+      <section id="range" class="sg-section" aria-labelledby="h-range">
+        <header>
+          <h2 id="h-range" class="type-heading">Range</h2>
+          <p>For a value inside known limits where the exact number matters less than the position: a notice period, an alert threshold. Always show the current value; add the scale when people need the limits.</p>
+        </header>
+        <div class="sg-panel grid gap-6 p-5 md:grid-cols-3">
+          {{> components/range id="r-notice" label="Notice period" min=0 max=90 step=5 value=30 unit=" days" scale=true}}
+          {{> components/range id="r-temp" label="Alert above" min=30 max=60 step=0.5 value=42 unit=" °C" scale=true hint="Gateways warn above this temperature."}}
+          {{> components/range id="r-disabled" label="Overtime cap" value=20 unit=" h" disabled=true hint="Set by policy."}}
+        </div>
+        <code class="sg-code mt-3">\{{> components/range id="notice" label="Notice period" min=0 max=90 step=5 value=30 unit=" days" scale=true}}</code>
+      </section>
+
+      <!-- ── Input group ────────────────────────────────────────────────── -->
+      <section id="input-group" class="sg-section" aria-labelledby="h-input-group">
+        <header>
+          <h2 id="h-input-group" class="type-heading">Input group</h2>
+          <p>Text, a select or a button joined to the input, for fixed parts of a value (a domain, a currency) or the one action that belongs to it.</p>
+        </header>
+        <div class="sg-panel grid gap-6 p-5 md:grid-cols-2">
+          <div class="field">
+            <label class="label" for="ig-handle">Email address</label>
+            <div class="input-join"><input class="input" id="ig-handle" value="ayesha.siddiqua" /><span class="input-addon">@bt24.co</span></div>
+          </div>
+          <div class="field">
+            <label class="label" for="ig-url">Webhook URL</label>
+            <div class="input-join"><span class="input-addon">https://</span><input class="input" id="ig-url" value="hooks.bt24.co/telemetry" /></div>
+          </div>
+          <div class="field">
+            <label class="label" for="ig-amount">Expense amount</label>
+            <div class="input-join"><span class="input-addon" aria-hidden="true">{{icon "currency-taka"}}</span><input class="input num" id="ig-amount" type="number" value="6450" /><span class="input-addon">BDT</span></div>
+          </div>
+          <div class="field" x-data="{ copied: false }">
+            <label class="label" for="ig-key">API key</label>
+            <div class="input-join"><input class="input type-id" id="ig-key" value="bt24_live_7f3c9a21e0" readonly /><button type="button" class="btn btn-secondary" @click="navigator.clipboard?.writeText($el.previousElementSibling.value).catch(() => {}); copied = true; setTimeout(() => copied = false, 1500)">{{icon "copy"}}<span x-text="copied ? 'Copied' : 'Copy'">Copy</span></button></div>
+          </div>
+          <div class="field">
+            <label class="label" for="ig-search">Search</label>
+            <div class="input-join"><span class="input-addon"><select class="select" aria-label="Search in"><option>People</option><option>Tasks</option><option>Devices</option></select></span><input class="input" id="ig-search" placeholder="Name or ID" /><button type="button" class="btn btn-primary">Search</button></div>
+          </div>
+          <div class="field">
+            <label class="label" for="ig-cap">Daily cap</label>
+            <div class="input-join"><span class="input-addon"><input type="checkbox" class="checkbox" aria-label="Enable a daily cap" checked /></span><input class="input num" id="ig-cap" value="8" /><span class="input-addon">hours</span></div>
+          </div>
+        </div>
+        <code class="sg-code mt-3">&lt;div class="input-join"&gt;&lt;span class="input-addon"&gt;https://&lt;/span&gt;&lt;input class="input" id="url"&gt;&lt;/div&gt;
+&lt;div class="input-join"&gt;&lt;input class="input" id="key" readonly&gt;&lt;button class="btn btn-secondary"&gt;Copy&lt;/button&gt;&lt;/div&gt;</code>
+      </section>
+
+      <!-- ── Floating labels ────────────────────────────────────────────── -->
+      <section id="floating-labels" class="sg-section" aria-labelledby="h-floating">
+        <header>
+          <h2 id="h-floating" class="type-heading">Floating labels</h2>
+          <p>The label sits in the field and moves up once there is a value. It saves space in short forms such as sign-in. For dense working forms, use standard labels: they stay readable while typing.</p>
+        </header>
+        <div class="sg-panel p-5">
+          <form class="grid gap-4" style="max-width: 24rem" data-validate @bt:submit.prevent="toast({ title: 'Signed in', tone: 'success' })">
+            {{> components/field-float id="ff-email" label="Work email" type="email" required=true autocomplete="email"}}
+            {{> components/field-float id="ff-password" label="Password" type="password" required=true autocomplete="current-password"}}
+            {{> components/field-float id="ff-note" label="Message to IT (optional)" textarea=true}}
+            <button type="submit" class="btn btn-primary">Sign in</button>
+          </form>
+        </div>
+        <code class="sg-code mt-3">\{{> components/field-float id="email" label="Work email" type="email" required=true}}</code>
+      </section>
+
+      <!-- ── Form layout ────────────────────────────────────────────────── -->
+      <section id="form-layout" class="sg-section" aria-labelledby="h-form-layout">
+        <header>
+          <h2 id="h-form-layout" class="type-heading">Form layout</h2>
+          <p>Three layouts cover most screens: sections with a description for settings, horizontal labels for admin records, and an inline row for filters. Use the 12-column grid (<code>grid md:grid-cols-2</code>) inside a section.</p>
+        </header>
+        <div class="grid gap-4">
+          <div class="sg-panel p-5">
+            <p class="type-label text-ink-3 mb-4">Sections · settings pages</p>
+            <div class="form-section">
+              <div class="form-section-head"><h3>Working week</h3><p>Used for leave, attendance and SLA calculations.</p></div>
+              <div class="form-section-body md:grid-cols-2" style="display: grid">
+                {{#> components/select id="fl-week" label="Week starts on"}}<option>Saturday</option><option selected>Sunday</option><option>Monday</option>{{/components/select}}
+                {{> components/timepicker id="fl-day-start" label="Day starts" value="09:00" step=30}}
+              </div>
+            </div>
+            <div class="form-section">
+              <div class="form-section-head"><h3>Notifications</h3><p>Who hears about leave requests.</p></div>
+              <div class="form-section-body">
+                {{> components/toggle id="fl-notify-mgr" label="Email the manager" on=true}}
+                {{> components/toggle id="fl-notify-hr" label="Email HR when a request is longer than 5 days"}}
+              </div>
+            </div>
+            <div class="form-actions"><button type="button" class="btn btn-secondary">Cancel</button><button type="button" class="btn btn-primary">Save settings</button></div>
+          </div>
+
+          <div class="sg-panel p-5">
+            <p class="type-label text-ink-3 mb-4">Horizontal · record editing</p>
+            <div class="form-horizontal" style="max-width: 44rem">
+              {{> components/field id="fh-name" label="Full name" value="Farhana Akter"}}
+              {{> components/field id="fh-email" label="Work email" type="email" value="farhana.akter@bt24.co" hint="Used for payslips and approvals."}}
+              {{#> components/select id="fh-dept" label="Department"}}<option selected>Finance</option><option>Engineering</option>{{/components/select}}
+            </div>
+          </div>
+
+          <div class="sg-panel p-5">
+            <p class="type-label text-ink-3 mb-4">Inline · filter bars</p>
+            <form class="form-inline" @submit.prevent>
+              {{> components/field id="fi-q" label="Search" icon="search" placeholder="Name or ID"}}
+              {{#> components/select id="fi-dept" label="Department"}}<option>All</option><option>Engineering</option><option>Finance</option>{{/components/select}}
+              {{#> components/select id="fi-status" label="Status"}}<option>Any</option><option>Active</option><option>On leave</option>{{/components/select}}
+              <button type="submit" class="btn btn-primary">Apply filters</button>
+            </form>
+          </div>
+        </div>
+        <code class="sg-code mt-3">&lt;div class="form-section"&gt;&lt;div class="form-section-head"&gt;…&lt;/div&gt;&lt;div class="form-section-body"&gt;…fields…&lt;/div&gt;&lt;/div&gt;
+&lt;div class="form-horizontal"&gt;…fields…&lt;/div&gt;        &lt;form class="form-inline"&gt;…fields… &lt;button&gt;&lt;/form&gt;</code>
+      </section>
+    </main>
+  </div>
+  {{> components/toast-region}}
+</body>
+</html>

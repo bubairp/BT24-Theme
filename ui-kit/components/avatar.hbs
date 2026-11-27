@@ -1,0 +1,10 @@
+{{!--
+  Avatar
+    {{> components/avatar name="Nusrat Jahan" initials="NJ"}}
+    {{> components/avatar name="Tanvir Ahmed" initials="TA" size="lg" status="online"}}
+    {{> components/avatar name="Gateway DEV-0419" icon="router" neutral=true}}
+  name (accessible name, required) · initials · src (image) · icon (Tabler, for non-people)
+  size  xs | sm | lg | xl     status  online | away | busy | offline     neutral  grey instead of accent
+  Stack: <span class="avatar-stack"> … </span>
+--}}
+<span class="avatar{{#if size}} avatar-{{size}}{{/if}}{{#if neutral}} avatar-neutral{{/if}}{{#if class}} {{class}}{{/if}}"{{#if status}} data-status="{{status}}"{{/if}} role="img" aria-label="{{name}}{{#if status}}, {{status}}{{/if}}">{{#if src}}<img src="{{src}}" alt="" />{{else}}{{#if this.icon}}{{icon this.icon}}{{else}}<span aria-hidden="true">{{initials}}</span>{{/if}}{{/if}}</span>

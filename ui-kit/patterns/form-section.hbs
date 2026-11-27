@@ -1,0 +1,22 @@
+{{!--
+  Form page · one section: what it is on the left, its fields on the right (stacked on small screens).
+    <div x-data="formPage">
+      <form class="form-page" x-data="formValidation({ onSubmit: save })" novalidate>
+        {{#> patterns/form-section title="Personal details" desc="As it appears on the national ID."}}
+          {{> components/field id="name" label="Full name" required=true}}
+          <div class="span-2">…a full-width field…</div>
+        {{/patterns/form-section}}
+        {{> patterns/form-actions save="Save employee" cancelHref="/hr/employees"}}
+      </form>
+    </div>
+  title · desc. Fields sit two to a row from 768px; give a wrapper class="span-2" to use the full width.
+--}}
+<section class="form-section" aria-labelledby="{{id}}">
+  <div class="form-section-head">
+    <h2 id="{{id}}">{{title}}</h2>
+    {{#if desc}}<p>{{desc}}</p>{{/if}}
+  </div>
+  <div class="form-section-fields">
+    {{> @partial-block}}
+  </div>
+</section>

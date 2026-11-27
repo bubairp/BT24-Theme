@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en" data-module-fixed="tasks">
+<head>
+  {{> layouts/head title="All tasks · BT24 Works"}}
+</head>
+<body class="app" x-data="appShell" :data-rail="rail" :data-nav="navOpen && 'open'">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:px-3 focus:py-2 focus:rounded-sm">Skip to content</a>
+  {{!-- Works · All tasks. Structure from the live Works app; people, projects and numbers are illustrative. --}}
+  {{> works/rail}}
+  <div class="app-main">
+    <div class="app-header">{{> works/topbar}}</div>
+    <main id="main" class="app-content" tabindex="-1" @task-action="toast({ title: { log: `Log work on ${$event.detail.task.key}`, move: `${$event.detail.task.key} moved` }[$event.detail.action], message: $event.detail.task.title, tone: 'info' })"
+          @bulk-action="toast({ title: `${$event.detail.tasks.length} tasks moved`, message: { sprint: 'Into November W4', backlog: 'Back to the backlog', assign: 'Choose an assignee' }[$event.detail.action], tone: 'success' })">
+      {{> works/crumbs page="All tasks" parent="Web team" parentHref="index.html"}}
+      {{> patterns/page-header title="All tasks" plain=true desc="Every task in the team's projects. Each row shows its project and status; group, sort and filter to suit."
+            primary="Create task" primaryIcon="plus" primaryAction="$dispatch('dialog:open', 'new-task')"}}
+
+      {{#> patterns/task-list id="all" label="All tasks" opts="groupBy: ['status'], scope: 'all'"}}
+        {{> works/tasks-data}}
+      {{/patterns/task-list}}
+    </main>
+  </div>
+  {{> works/create-task}}
+  {{> components/toast-region}}
+</body>
+</html>

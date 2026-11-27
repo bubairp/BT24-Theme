@@ -1,0 +1,61 @@
+{{!--
+  Data table, powered by DataTables 2 (+ Buttons, Responsive, Select). Columns and rows come from JSON,
+  a fetch function or a DataTables server-side URL. Old $('#t').DataTable({...}) code gets the same look without this partial.
+    {{#> components/datatable id="people" title="Employees" caption="Everyone on the payroll" noun="employee,employees"
+          opts="selectable: true, pageSize: 10, bulk: [{ action: 'export', label: 'Export' }], actions: [{ action: 'view', label: 'View profile' }]"}}
+      <script type="application/json">{ "columns": [ … ], "rows": [ … ] }</script>
+    {{/components/datatable}}
+
+  id · title · caption · noun ("employee,employees": used in counts and messages)
+  opts       raw config: selectable · pageSize · sizes · sort · dir · compact · rowKey · fetch · url · bulk · actions ·
+             exports (['csv', 'excel', 'print'] or false) · emptyTitle · emptyText · searchLabel · dt ({ raw DataTables options })
+  primary    label of a header action button   primaryIcon · primaryAction (raw JS)
+  Columns, data sources and events: src/js/components/datatable.js
+--}}
+<section class="dt-panel{{#if class}} {{class}}{{/if}}" id="{{id}}"
+         x-data="datatable({ {{{opts}}}{{#if noun}}, noun: '{{noun}}'.split(','){{/if}} })"
+         :class="compact && 'is-compact'" aria-labelledby="{{id}}-title">
+  {{> @partial-block}}
+  <header class="dt-head">
+    <div class="min-w-0">
+      <h3 id="{{id}}-title" class="dt-title">{{title}}</h3>
+      {{#if caption}}<p class="dt-caption">{{caption}}</p>{{/if}}
+    </div>
+    {{#if primary}}<button type="button" class="btn btn-primary"{{#if primaryAction}} @click="{{{primaryAction}}}"{{/if}}>{{#if primaryIcon}}{{icon primaryIcon}}{{/if}}<span>{{primary}}</span></button>{{/if}}
+  </header>
+
+  <div class="dt-bulkbar" x-show="selectedCount" x-cloak role="region" aria-label="Selected rows">
+    <p class="num"><b x-text="selectedCount"></b> selected</p>
+    <template x-if="!allMatching && pageAllSelected && matchCount > selectedCount">
+      <button type="button" class="btn-link" @click="selectAllMatching()" x-text="`Select all ${plural(matchCount)}`"></button>
+    </template>
+    <template x-if="allMatching"><span class="dt-bulk-note" x-text="`All ${plural(matchCount)} that match are selected`"></span></template>
+    <div class="dt-bulk-actions">
+      <template x-for="b in bulkActions" :key="b.action">
+        <button type="button" class="btn btn-sm" :class="b.danger ? 'btn-danger' : 'btn-secondary'" @click="bulk(b.action)" x-text="b.label"></button>
+      </template>
+      <button type="button" class="btn btn-ghost btn-sm" @click="clearSelection()">{{icon "x"}}<span>Clear selection</span></button>
+    </div>
+  </div>
+
+  <div class="dt-error" x-show="error" x-cloak role="alert">
+    {{icon "alert-circle"}}
+    <p x-text="error"></p>
+    <button type="button" class="btn btn-secondary btn-sm" @click="retry()">{{icon "refresh"}}<span>Try again</span></button>
+  </div>
+
+  <table x-ref="table" id="{{id}}-table" class="dt-table" aria-label="{{title}}" style="width: 100%"></table>
+
+  {{!-- Shared row menu: fixed, so the horizontal scroller can't clip it --}}
+  <div class="menu dt-rowmenu" role="menu" x-ref="rowMenu" x-show="menu.open" x-cloak
+       :style="`right:${menu.x}px;${menu.up ? 'bottom' : 'top'}:${menu.y}px`"
+       :aria-label="menu.row ? `Actions for ${rowLabel(menu.row)}` : 'Row actions'"
+       @keydown="menuKey($event)" @click.outside="closeMenu(false)" @scroll.window="closeMenu(false)" @resize.window="closeMenu(false)">
+    <template x-for="a in rowActions" :key="a.action">
+      <span style="display: contents">
+        <div class="menu-sep" role="separator" x-show="a.danger"></div>
+        <button type="button" class="menu-item" role="menuitem" :class="a.danger && 'is-danger'" tabindex="-1" @click="act(a.action)" x-text="a.label"></button>
+      </span>
+    </template>
+  </div>
+</section>

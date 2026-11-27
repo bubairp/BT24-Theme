@@ -1,0 +1,33 @@
+{{!--
+  Dropdown menu (menu button pattern: Enter/Space/Down opens, Up/Down/Home/End move, Esc closes and returns focus)
+    {{#> components/dropdown label="Actions" align="end"}}
+      <button class="menu-item" role="menuitem" type="button">{{icon "pencil"}} Edit record</button>
+      <div class="menu-sep" role="separator"></div>
+      <button class="menu-item is-danger" role="menuitem" type="button">{{icon "trash"}} Delete employee</button>
+    {{/components/dropdown}}
+
+  label · variant (secondary) · size · icon · iconOnly (label becomes aria-label)
+  align      end → menu lines up with the trigger's right edge
+  direction  up | right | left   (default down)
+  split      "Save changes" → a split button: the main action plus a menu toggle ({{label}} names the toggle)
+  splitAction raw JS for the main action
+  Item types (put inside the block):
+    <button class="menu-item" role="menuitem">…</button>                        action
+    <a class="menu-item" role="menuitem" aria-current="page" href="…">…</a>    current / active
+    <button class="menu-item" role="menuitemcheckbox" aria-checked="true">      checkable (add <span class="menu-check">)
+    <button class="menu-item" role="menuitemradio" aria-checked="false">        one-of-many
+    <p class="menu-label type-label" aria-hidden="true">Group</p> · <div class="menu-sep" role="separator"></div> · <p class="menu-text">Help text</p>
+--}}
+<div class="{{#if split}}btn-group{{else}}dropdown{{/if}}{{#if class}} {{class}}{{/if}}"{{#unless split}} x-data="dropdown"{{/unless}}>
+  {{#if split}}
+  <button type="button" class="btn btn-{{#if variant}}{{variant}}{{else}}secondary{{/if}}{{#if size}} btn-{{size}}{{/if}}"{{#if splitAction}} @click="{{{splitAction}}}"{{/if}}>{{#if this.icon}}{{icon this.icon}}{{/if}}<span>{{split}}</span></button>
+  <div class="dropdown" x-data="dropdown">
+    <button class="btn btn-{{#if variant}}{{variant}}{{else}}secondary{{/if}}{{#if size}} btn-{{size}}{{/if}} btn-icon" x-bind="trigger" aria-label="{{label}}">{{icon "chevron-down" class="ti-sm"}}</button>
+  {{else}}
+  <button class="btn btn-{{#if variant}}{{variant}}{{else}}secondary{{/if}}{{#if size}} btn-{{size}}{{/if}}{{#if iconOnly}} btn-icon{{/if}}" x-bind="trigger"{{#if iconOnly}} aria-label="{{label}}"{{/if}}>{{#if this.icon}}{{icon this.icon}}{{/if}}{{#unless iconOnly}}<span>{{label}}</span>{{icon "chevron-down" class="ti-sm"}}{{/unless}}</button>
+  {{/if}}
+  <div class="menu{{#if align}} menu-{{align}}{{/if}}{{#if (eq direction 'up')}} menu-up{{/if}}{{#if (eq direction 'right')}} menu-right{{/if}}{{#if (eq direction 'left')}} menu-left{{/if}}" x-bind="menu" x-cloak>
+    {{> @partial-block}}
+  </div>
+  {{#if split}}</div>{{/if}}
+</div>

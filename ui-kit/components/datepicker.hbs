@@ -1,0 +1,31 @@
+{{!--
+  Date picker / date range picker, powered by flatpickr.
+    {{> components/datepicker id="joining" label="Joining date" value="2026-12-01"}}
+    {{> components/datepicker id="leave" label="Leave dates" range=true months=2 presets=true start="2026-12-14" end="2026-12-17" disabledWeekdays="5,6" weekStart=6}}
+
+  id · label · name (id; submits ISO "2026-11-28"; a range also submits name_start + name_end) · hint · error · required
+  rules      validation, e.g. rules="afterOrEqual:today" or "range|maxdays:14" · attrs (raw, e.g. data-msg-required="…")
+  value              ISO date (single)            range=true  start · end (ISO)
+  min · max          ISO limits                    months      calendars side by side (1 on phones)
+  presets=true       range shortcuts               weekStart   0 Sunday (default) … 6 Saturday
+  disabledWeekdays   "5,6" (Fri, Sat)              holidays    "2026-12-16,2026-12-25"
+  Single date: those days are disabled. Range: the range may span them (not start or end on them),
+  and the field shows the number of working days.
+  Shows "28 Nov 2026"; accepts typed dates. Listen: @date-change="…$event.detail…"
+--}}
+<div class="field{{#if class}} {{class}}{{/if}}"
+     x-data="datepicker({ mode: '{{#if range}}range{{else}}single{{/if}}', value: '{{value}}', start: '{{start}}', end: '{{end}}', min: '{{min}}', max: '{{max}}', months: {{#if months}}{{months}}{{else}}1{{/if}}, presets: {{#if presets}}true{{else}}false{{/if}}, weekStart: {{#if weekStart}}{{weekStart}}{{else}}0{{/if}}, disabledWeekdays: [{{disabledWeekdays}}], disabledDates: '{{holidays}}'.split(',').filter(Boolean) })">
+  <label class="label" for="{{id}}">{{label}}{{#if required}}<span class="req" aria-hidden="true">*</span>{{/if}}</label>
+  <div class="input-group">
+    <span class="lead">{{icon "calendar-event"}}</span>
+    <input x-ref="input" id="{{id}}" name="{{#if name}}{{name}}{{else}}{{id}}{{/if}}" class="input" type="text" autocomplete="off"{{#if rules}} data-rules="{{rules}}"{{/if}} {{{attrs}}}
+           placeholder="{{#if range}}28 Nov 2026 – 2 Dec 2026{{else}}28 Nov 2026{{/if}}"{{#if required}} required{{/if}}{{#if error}} aria-invalid="true"{{/if}}{{#if (or hint error)}} aria-describedby="{{#if hint}}{{id}}-hint{{/if}}{{#if (and hint error)}} {{/if}}{{#if error}}{{id}}-error{{/if}}"{{/if}} />
+  </div>
+  {{#if range}}
+  <input type="hidden" name="{{#if name}}{{name}}{{else}}{{id}}{{/if}}_start" :value="start" />
+  <input type="hidden" name="{{#if name}}{{name}}{{else}}{{id}}{{/if}}_end" :value="end" />
+  {{/if}}
+  {{#if hint}}<p class="hint" id="{{id}}-hint">{{hint}}</p>{{/if}}
+  {{#if (and range disabledWeekdays)}}<p class="hint num" aria-live="polite" x-show="workingDays" x-text="workingDays + (workingDays === 1 ? ' working day' : ' working days')"></p>{{/if}}
+  {{#if error}}<p class="field-error" id="{{id}}-error">{{icon "alert-circle"}}<span>{{error}}</span></p>{{/if}}
+</div>

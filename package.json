@@ -1,0 +1,46 @@
+{
+  "name": "bt24-ui",
+  "private": true,
+  "version": "0.4.0",
+  "type": "module",
+  "description": "BT24 UI: design system, UI kit and site templates for the BT24 suite (HR, Tasks, Telemetry). src/ is the code, ui-kit/ the templates and examples, sites/ one folder per site.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && npm run build:kit",
+    "build:kit": "vite build --config vite.kit.config.js && vite build --config vite.kit.config.js --mode iife",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@alpinejs/collapse": "^3.17.5",
+    "@alpinejs/focus": "^3.17.5",
+    "@fullcalendar/core": "^6.1.22",
+    "@fullcalendar/daygrid": "^6.1.22",
+    "@fullcalendar/interaction": "^6.1.22",
+    "@fullcalendar/list": "^6.1.22",
+    "@fullcalendar/timegrid": "^6.1.22",
+    "@melloware/coloris": "^0.25.2",
+    "alpinejs": "^3.17.5",
+    "chart.js": "^4.6.2",
+    "datatables.net": "^2.3.8",
+    "datatables.net-buttons": "^3.2.6",
+    "datatables.net-responsive": "^3.0.8",
+    "datatables.net-select": "^3.1.3",
+    "flatpickr": "^4.6.13",
+    "jquery": "^3.8.0",
+    "jszip": "^3.10.2",
+    "select2": "^4.1.0-rc.0",
+    "swiper": "^14.4.0"
+  },
+  "devDependencies": {
+    "@tabler/icons": "^3.53.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "handlebars": "^4.7.10",
+    "highlight.js": "^11.12.0",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.3.8",
+    "vite-plugin-handlebars": "^2.0.3"
+  }
+}

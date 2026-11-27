@@ -1,0 +1,10 @@
+{{!--
+  Revision mark: a discrete change since the user's last visit.
+    {{> components/revision-mark label="Changed: status"}}
+    {{> components/revision-mark n="2" label="Changed: status, leave balance" size="lg" new=true}}
+  label is required (screen readers). n is optional. new=true plays the draw-in once.
+--}}
+<span class="rev-mark{{#if size}} rev-mark-{{size}}{{/if}}{{#if new}} is-new{{/if}}" role="img" aria-label="{{label}}">
+  <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 1.75 14.75 14H1.25Z" pathLength="60" /></svg>
+  {{#if n}}<span aria-hidden="true">{{n}}</span>{{/if}}
+</span>

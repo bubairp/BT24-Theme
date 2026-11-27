@@ -1,0 +1,4 @@
+{{!-- Tab panel. id must match a components/tab id. Use inside components/tabs. --}}
+<div class="tab-panel{{#if class}} {{class}}{{/if}}" x-bind="panel('{{id}}')">
+  {{> @partial-block}}
+</div>

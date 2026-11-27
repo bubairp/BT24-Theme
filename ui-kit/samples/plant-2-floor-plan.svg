@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-label="Floor plan of Plant 2 pump room with four devices marked">
+  <!-- Sample asset for docs: an illustrative floor plan, not a real site. -->
+  <rect width="640" height="400" fill="#F4F6F8"/>
+  <g stroke="#D9DEE4" stroke-width="1">
+    <path d="M0 40H640M0 80H640M0 120H640M0 160H640M0 200H640M0 240H640M0 280H640M0 320H640M0 360H640"/>
+    <path d="M40 0V400M80 0V400M120 0V400M160 0V400M200 0V400M240 0V400M280 0V400M320 0V400M360 0V400M400 0V400M440 0V400M480 0V400M520 0V400M560 0V400M600 0V400"/>
+  </g>
+  <g fill="none" stroke="#1E2329" stroke-width="4" stroke-linejoin="miter">
+    <path d="M60 60H580V340H60Z"/>
+    <path d="M300 60V200M300 250V340"/>
+    <path d="M300 200H420M470 200H580"/>
+  </g>
+  <g fill="none" stroke="#4F5864" stroke-width="1.5">
+    <path d="M300 200a50 50 0 0 1 50 50" stroke-dasharray="4 3"/>
+    <path d="M420 200a50 50 0 0 0 50 -50" stroke-dasharray="4 3"/>
+    <rect x="90" y="90" width="120" height="70"/>
+    <rect x="90" y="230" width="160" height="80"/>
+    <circle cx="380" cy="120" r="34"/>
+    <circle cx="500" cy="280" r="26"/>
+  </g>
+  <g font-family="Archivo, Arial, sans-serif" font-size="13" fill="#4F5864">
+    <text x="96" y="84">PUMP A</text>
+    <text x="96" y="224">CONTROL CABINET</text>
+    <text x="346" y="72">TANK 1</text>
+    <text x="474" y="244">TANK 2</text>
+    <text x="320" y="330">PUMP ROOM B · PLANT 2</text>
+  </g>
+  <g font-family="Archivo, Arial, sans-serif" font-size="12" font-weight="700">
+    <g transform="translate(150 125)"><circle r="11" fill="#0467A8"/><text x="0" y="4" text-anchor="middle" fill="#fff">1</text></g>
+    <g transform="translate(190 270)"><circle r="11" fill="#0467A8"/><text x="0" y="4" text-anchor="middle" fill="#fff">2</text></g>
+    <g transform="translate(380 120)"><circle r="11" fill="#C44039"/><text x="0" y="4" text-anchor="middle" fill="#fff">3</text></g>
+    <g transform="translate(500 280)"><circle r="11" fill="#0467A8"/><text x="0" y="4" text-anchor="middle" fill="#fff">4</text></g>
+  </g>
+  <g stroke="#1E2329" stroke-width="1.5"><path d="M440 370H600M440 364V376M480 366V374M520 366V374M560 366V374M600 364V376"/></g>
+  <text x="440" y="390" font-family="Archivo, Arial, sans-serif" font-size="11" fill="#4F5864">0        2        4        6        8 m</text>
+</svg>

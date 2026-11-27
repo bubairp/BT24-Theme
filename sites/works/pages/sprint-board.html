@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en" data-module-fixed="tasks">
+<head>
+  {{> layouts/head title="Sprint board · BT24 Works"}}
+</head>
+<body class="app" x-data="appShell" :data-rail="rail" :data-nav="navOpen && 'open'">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:px-3 focus:py-2 focus:rounded-sm">Skip to content</a>
+  {{!-- Works · Sprint board. Structure from the live Works app; people, projects and numbers are illustrative. --}}
+  {{> works/rail}}
+  <div class="app-main">
+    <div class="app-header">{{> works/topbar}}</div>
+    <main id="main" class="app-content" tabindex="-1" @task-action="toast({ title: { log: `Log work on ${$event.detail.task.key}`, move: `${$event.detail.task.key} moved` }[$event.detail.action], message: $event.detail.task.title, tone: 'info' })"
+          @bulk-action="toast({ title: `${$event.detail.tasks.length} tasks moved`, message: { sprint: 'Into November W4', backlog: 'Back to the backlog', assign: 'Choose an assignee' }[$event.detail.action], tone: 'success' })">
+      {{> works/crumbs page="Sprint board" parent="Web team" parentHref="index.html"}}
+      {{#> patterns/page-header title="November W4" ref="SPR-W4" status="Active" statusTone="success" statusDot="ok"
+            desc="Web team · the sprint everyone is working in now" updated="Updated 4 min ago"
+            primary="Complete sprint" primaryIcon="flag" primaryAction="location.href = 'sprints.html'"
+            secondary="Board view" secondaryIcon="layout-kanban" secondaryAction="location.href = 'board.html'" cells="4"}}
+        {{> patterns/header-cell label="Dates" value="24 – 30 Nov" note="day 4 of 7"}}
+        {{> patterns/header-cell label="Done" value="3 of 22" note="14%"}}
+        {{> patterns/header-cell label="Remaining" value="211.53 h" note="of 343 h"}}
+        {{> patterns/header-cell label="Over estimate" value="4 tasks" tone="warning" note="spent more than planned"}}
+      {{/patterns/page-header}}
+
+      {{#> patterns/task-list id="sprint" label="Sprint tasks" opts="groupBy: ['project'], scope: 'sprint'"}}
+        {{> works/tasks-data}}
+      {{/patterns/task-list}}
+    </main>
+  </div>
+  {{> works/create-task}}
+  {{> components/toast-region}}
+</body>
+</html>

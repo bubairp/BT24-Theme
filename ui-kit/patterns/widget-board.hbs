@@ -1,0 +1,77 @@
+{{!--
+  Widget board: a personal dashboard the viewer arranges (after OpenProject's "My page"). Holds patterns/widget blocks.
+    {{#> patterns/widget-board id="my" store="works.my-page" layout="assigned:12;projects:4;time:4;activity:4"}}
+      {{#> patterns/widget id="assigned" …}}…{{/patterns/widget}}
+      …every widget the page offers, on the page or not…
+    {{/patterns/widget-board}}
+  id · store (localStorage key, prefixed "bt24.") · layout (the default: "id:span;…", spans of 12 columns)
+  Bar: widget count · "Add widget" · "Reset". Between widgets: an "Add widget" slot at the end, and each widget's
+  menu → "Add widget after". Dialogs: {id}-add (catalogue with search), {id}-configure (task-table view), {id}-reset.
+  The layout is saved in this browser only (says so in the bar).
+--}}
+<div class="widget-board{{#if class}} {{class}}{{/if}}" id="{{id}}" x-data="widgetBoard({ store: '{{store}}', layout: '{{layout}}' })">
+  <div class="widget-board-bar">
+    <p class="widget-board-note">{{icon "layout-grid"}}<span><b class="num" x-text="layout.length"></b> <span x-text="layout.length === 1 ? 'widget' : 'widgets'"></span><span class="widget-board-hint"> · drag the grips to move and resize</span> · saved in this browser</span></p>
+    <button type="button" class="btn btn-ghost btn-sm" @click="$dispatch('dialog:open', '{{id}}-reset')">{{icon "restore"}}<span>Reset</span></button>
+    <button type="button" class="btn btn-soft btn-sm" @click="openAdd()">{{icon "layout-grid-add"}}<span>Add widget</span></button>
+  </div>
+
+  <div class="widgets" @drop.prevent="dropOn()" @dragover.prevent>
+    {{> @partial-block}}
+    <button type="button" class="widget-slot" x-show="layout.length" :style="{ order: layout.length }" @click="openAdd()">{{icon "plus"}}<span>Add widget</span></button>
+  </div>
+
+  <div class="state widget-empty" x-show="!layout.length" x-cloak>
+    <span class="state-mark" aria-hidden="true">{{icon "layout-grid-add"}}</span>
+    <p class="state-title">Your page is empty</p>
+    <p class="state-text">Add the widgets you want to see first thing, or go back to the default set.</p>
+    <div class="state-actions">
+      <button type="button" class="btn btn-primary btn-sm" @click="openAdd()">{{icon "plus"}}<span>Add widget</span></button>
+      <button type="button" class="btn btn-secondary btn-sm" @click="reset()">{{icon "restore"}}<span>Restore defaults</span></button>
+    </div>
+  </div>
+
+  {{!-- Add widget: the catalogue --}}
+  {{#> components/modal dialog=(replace "{id}-add" "{id}" id) title="Add widget" desc="Choose what to show on your page. Each widget can be on the page once." size="lg" noFooter=true}}
+    <div class="grid gap-4">
+      <div class="tasks-search widget-search">{{icon "search"}}<input class="input" type="search" x-model="query" placeholder="Search widgets" aria-label="Search widgets" /></div>
+      <ul class="widget-catalogue" role="list">
+        <template x-for="w in choices" :key="w.id">
+          <li class="widget-choice" :class="has(w.id) && 'is-added'">
+            <span class="widget-choice-icon" aria-hidden="true" x-html="w.icon"></span>
+            <span class="widget-choice-text"><b x-text="w.title"></b><span x-text="w.desc"></span></span>
+            <template x-if="!has(w.id)"><button type="button" class="btn btn-secondary btn-sm" @click="add(w.id)" :aria-label="`Add ${w.title}`">{{icon "plus"}}<span>Add</span></button></template>
+            <template x-if="has(w.id)"><span class="widget-choice-on">{{icon "check"}}<span>On your page</span></span></template>
+          </li>
+        </template>
+        <li class="state state-sm" x-show="!choices.length"><p class="state-title">No widget matches</p><p class="state-text">Try another word.</p></li>
+      </ul>
+      <p class="type-caption text-ink-3" x-show="addAt !== null && addAt < layout.length">The widget goes in after <b x-text="titleOf(layout[addAt - 1]?.id)"></b>.</p>
+    </div>
+  {{/components/modal}}
+
+  {{!-- Configure view…: task-table widgets --}}
+  {{#> components/modal dialog=(replace "{id}-configure" "{id}" id) title="Configure view" size="sm" noFooter=true}}
+    <form class="grid gap-4" @submit.prevent="applyView()">
+      <p class="type-small text-ink-2">For <b x-text="configuring && titleOf(configuring)"></b></p>
+      <div class="field"><label class="label" :for="`${boardId}-cv-group`">Group by</label>
+        <select :id="`${boardId}-cv-group`" class="select" x-model="view.group"><option value="">No grouping</option><option value="project">Project</option><option value="status">Status</option><option value="assignee">Assignee</option><option value="priority">Priority</option><option value="epic">Epic</option></select></div>
+      <div class="field"><label class="label" :for="`${boardId}-cv-sort`">Sort by</label>
+        <select :id="`${boardId}-cv-sort`" class="select" x-model="view.sort"><option value="">As planned</option><option value="status">Status</option><option value="priority">Priority</option><option value="project">Project</option><option value="left">Hours left</option><option value="key">ID</option></select></div>
+      <fieldset class="fieldset"><legend class="label">Columns</legend>
+        <p class="type-caption text-ink-3 -mt-1">ID, subject and status always show.</p>
+        <template x-for="c in columns" :key="c.value">
+          <label class="check"><input type="checkbox" class="checkbox" :value="c.value" x-model="view.cols" /><span class="check-text" x-text="c.label"></span></label>
+        </template>
+      </fieldset>
+      <label class="check"><input type="checkbox" class="checkbox" x-model="view.showDone" /><span class="check-text">Show finished tasks</span></label>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" class="btn btn-secondary" @click="hide()">Cancel</button>
+        <button type="submit" class="btn btn-primary">Apply</button>
+      </div>
+    </form>
+  {{/components/modal}}
+
+  {{!-- Reset --}}
+  {{#> components/modal dialog=(replace "{id}-reset" "{id}" id) title="Reset this page?" desc="Your widgets, their order, sizes, titles and views go back to the default set." confirm="Reset page" onConfirm="reset()"}}{{/components/modal}}
+</div>

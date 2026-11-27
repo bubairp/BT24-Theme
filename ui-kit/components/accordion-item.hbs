@@ -1,0 +1,11 @@
+{{!-- One accordion item. id · title · meta (right-aligned note) · level (heading level, default 3) --}}
+<div class="accordion-item">
+  <h{{#if level}}{{level}}{{else}}3{{/if}} style="margin: 0">
+    <button class="accordion-trigger" x-bind="trigger('{{id}}')">
+      <span>{{title}}</span>
+      {{#if meta}}<span class="meta">{{meta}}</span>{{/if}}
+      {{icon "chevron-down" class="accordion-chevron"}}
+    </button>
+  </h{{#if level}}{{level}}{{else}}3{{/if}}>
+  <div x-bind="panel('{{id}}')" x-cloak><div class="accordion-panel">{{> @partial-block}}</div></div>
+</div>

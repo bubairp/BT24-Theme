@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+  {{> layouts/head title="Overlays · BT24 UI" script="/ui-kit/_docs/js/styleguide.js"}}
+</head>
+<body class="sg" x-data>
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:px-3 focus:py-2 focus:rounded-sm">Skip to content</a>
+  {{> docs/rail}}
+  <div class="sg-main">
+    {{> docs/topbar crumb="Components · Overlays"}}
+    <main id="main" class="sg-content" tabindex="-1">
+      <div class="sg-grid-overlay" x-show="$store.sg.grid" x-cloak aria-hidden="true"><div class="sg-grid-cols"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div></div>
+
+      <section class="sg-titleblock" aria-labelledby="page-title">
+        <div class="sg-titleblock-main">
+          <h1 id="page-title" class="type-title">Overlays</h1>
+          <p class="text-ink-2 mt-1 max-w-[65ch]">Modals, drawers, popovers, tooltips and toasts: everything that appears above the page. Pick the lightest one that does the job. A tooltip explains, a popover offers a little more, a drawer keeps the page in view, a modal interrupts.</p>
+        </div>
+        <dl class="sg-titleblock-cells">
+          <div><dt class="type-label">Ref</dt><dd class="type-id">DS-CMP-03d</dd></div>
+          <div><dt class="type-label">Owner</dt><dd>Design system team</dd></div>
+          <div><dt class="type-label">Status</dt><dd class="flex items-center gap-2"><span class="sev sev-warning"></span>In review</dd></div>
+          <div><dt class="type-label">Last changed</dt><dd>26 Nov 2026</dd></div>
+        </dl>
+      </section>
+
+      <!-- ── Modal ──────────────────────────────────────────────────────── -->
+      <section id="modal" class="sg-section" aria-labelledby="h-modal">
+        <header>
+          <h2 id="h-modal" class="type-heading">Modal</h2>
+          <p>Only for tasks that must interrupt: confirming something destructive, or a short required input. Focus stays inside until it closes, then returns to the button that opened it. Esc and the backdrop close it, unless it is static.</p>
+        </header>
+        <div class="sg-panel">
+          <div class="sg-demo block">
+            <p class="type-label text-ink-3 mb-3">Sizes</p>
+            <div class="flex flex-wrap gap-2">
+              {{#> components/modal trigger="Small · 24rem" size="sm" title="Archive TSK-2207?" confirm="Archive task"}}<p class="text-ink-2">It moves to Archived and stops appearing on the board.</p>{{/components/modal}}
+              {{#> components/modal trigger="Default · 30rem" title="Rename board" confirm="Save name"}}{{> components/field id="m-board" label="Board name" value="Sprint 46"}}{{/components/modal}}
+              {{#> components/modal trigger="Large · 42rem" size="lg" title="Import employees" confirm="Import 32 people"}}<p class="text-ink-2">32 rows found in <span class="type-id">new-joiners-dec.csv</span>. 2 rows have a missing department and will be skipped.</p>{{/components/modal}}
+              {{#> components/modal trigger="Extra large · 60rem" size="xl" title="Compare payroll runs" confirm="Approve November"}}<p class="text-ink-2">October and November side by side: 248 employees, 3 changes in gross pay, 1 new joiner.</p>{{/components/modal}}
+              {{#> components/modal trigger="Extra extra large · 80rem" size="xxl" title="Device map" noFooter=true}}<p class="text-ink-2">Wide layouts such as maps, schedules and side-by-side comparisons.</p>{{/components/modal}}
+              {{#> components/modal trigger="Fullscreen" size="fullscreen" title="Board: Sprint 46" confirm="Done"}}<p class="text-ink-2">Fullscreen for focused work that needs the whole screen: a Kanban board, a long form, a report preview.</p>{{/components/modal}}
+              {{#> components/modal trigger="Fullscreen below 768px" size="fullscreen-md-down" title="Edit shift pattern" confirm="Save pattern"}}<p class="text-ink-2">A normal modal on desktop, fullscreen on phones and small tablets, where a long form needs the room.</p>{{/components/modal}}
+            </div>
+          </div>
+          <div class="sg-demo block">
+            <p class="type-label text-ink-3 mb-3">Position and scrolling</p>
+            <div class="flex flex-wrap gap-2">
+              {{#> components/modal trigger="Vertically centred (default)" title="Approve leave" confirm="Approve"}}<p class="text-ink-2">Farhana Akter · 28–29 Nov · 2 days. 2 days remain after approval.</p>{{/components/modal}}
+              {{#> components/modal trigger="Top aligned" position="top" title="Quick search" noFooter=true}}{{> components/field id="m-search" label="Search people, tasks and devices" icon="search" placeholder="Type a name or ID"}}<p class="hint mt-2">Top-aligned modals suit search and command palettes, where the results grow downwards.</p>{{/components/modal}}
+              {{#> components/modal trigger="Long content · body scrolls" size="lg" title="Leave policy 2027" desc="Version 4 · effective 1 Jan 2027" confirm="I have read this"}}{{> docs/policy-text}}{{/components/modal}}
+              {{#> components/modal trigger="Long content · page scrolls" size="lg" scroll="page" title="Leave policy 2027" desc="Version 4 · effective 1 Jan 2027" confirm="I have read this"}}{{> docs/policy-text}}{{/components/modal}}
+            </div>
+          </div>
+          <div class="sg-demo block">
+            <p class="type-label text-ink-3 mb-3">Behaviour</p>
+            <div class="flex flex-wrap gap-2">
+              {{#> components/modal trigger="Static backdrop" static=true title="Unsaved timesheet" desc="Esc and clicking outside won't close this. Choose an option." cancel="Keep editing" confirm="Discard changes" confirmVariant="danger"}}<p class="text-ink-2">You have 6.5 hours logged this week that haven't been saved.</p>{{/components/modal}}
+              {{#> components/modal trigger="Toggle between modals" dialog="m-step-1" title="Step 1 of 2 · Choose people" swapTo="m-step-2" swapLabel="Next: set dates" noFooter=false cancel="Cancel"}}
+                {{#> components/combobox id="m-people" label="People" multiple=true placeholder="Add people"}}<option value="mh" selected>Mehedi Hasan</option><option value="sr">Sadia Rahman</option><option value="kh">Kamrul Hasan</option>{{/components/combobox}}
+              {{/components/modal}}
+              {{#> components/modal dialog="m-step-2" title="Step 2 of 2 · Set dates" swapTo="m-step-1" swapLabel="Back to people" confirm="Create rota" onConfirm="toast({ title: 'Rota created', message: 'On-call · 1–7 Dec', tone: 'success' })"}}
+                {{> components/datepicker id="m-dates" label="Dates" range=true start="2026-12-01" end="2026-12-07"}}
+              {{/components/modal}}
+              {{#> components/modal trigger="With tooltips and popovers" title="Approve expense claim" confirm="Approve claim"}}
+                <p class="text-ink-2 mb-3">Mehedi Hasan · Travel to Chattogram · BDT 6,450</p>
+                <div class="flex flex-wrap items-center gap-2">
+                  {{#> components/tooltip text="Download the receipt PDF"}}<button type="button" class="btn btn-secondary btn-sm btn-icon" aria-label="Download receipt">{{icon "download"}}</button>{{/components/tooltip}}
+                  {{#> components/popover trigger="Policy limit" icon="info-circle" size="sm" title="Travel limit" placement="bottom"}}<p>BDT 8,000 per trip for domestic travel. This claim is within the limit.</p>{{/components/popover}}
+                </div>
+              {{/components/modal}}
+              {{#> components/modal trigger="Delete employee" triggerVariant="danger" triggerIcon="trash" title="Delete Arif Chowdhury?" desc="This removes the employee record and 6 years of leave history. You can't undo this." confirm="Delete employee" confirmVariant="danger" tone="danger" onConfirm="toast({ title: 'Arif Chowdhury deleted', tone: 'info', action: { label: 'Undo', run: () => toast({ title: 'Record restored', tone: 'success' }) } })"}}<p class="text-ink-2">Payroll records stay in the archive for 7 years, as the law requires.</p>{{/components/modal}}
+            </div>
+          </div>
+          <code class="sg-code">\{{#> components/modal trigger="Import" size="lg" title="Import employees" confirm="Import"}} … \{{/components/modal}}
+size = sm | lg | xl | xxl | fullscreen | fullscreen-md-down     position = top     scroll = page     static = true
+\{{#> components/modal dialog="step-1" … swapTo="step-2" swapLabel="Next"}}   ← toggle between modals
+&lt;button @click="$dispatch('dialog:open', 'step-1')"&gt;Open from anywhere&lt;/button&gt;</code>
+        </div>
+      </section>
+
+      <!-- ── Drawer ─────────────────────────────────────────────────────── -->
+      <section id="drawer" class="sg-section" aria-labelledby="h-drawer">
+        <header>
+          <h2 id="h-drawer" class="type-heading">Drawer</h2>
+          <p>A panel from one edge, like Bootstrap's offcanvas. Use it for details and longer edits that keep the list in view. Without a backdrop it becomes a side panel you can work beside.</p>
+        </header>
+        <div class="sg-panel">
+          <div class="sg-demo block">
+            <p class="type-label text-ink-3 mb-3">Placement</p>
+            <div class="flex flex-wrap gap-2">
+              {{#> components/drawer trigger="End (right)" triggerIcon="layout-sidebar-right" title="Farhana Akter · EMP-0187" confirm="Save changes" onConfirm="toast({ title: 'Changes saved', tone: 'success' })"}}
+                <div class="grid gap-4">
+                  {{> components/field id="dr-name" label="Full name" value="Farhana Akter" required=true}}
+                  {{> components/field id="dr-role" label="Role" value="Payroll lead"}}
+                  {{> components/datepicker id="dr-start" label="Start date" value="2020-08-03"}}
+                  {{> components/toggle id="dr-remote" label="Works remotely" desc="Changes the default attendance location."}}
+                </div>
+              {{/components/drawer}}
+              {{#> components/drawer trigger="Start (left)" triggerIcon="layout-sidebar" placement="start" size="sm" title="Filters" confirm="Show 42 people"}}
+                <div class="grid gap-4">
+                  {{#> components/select id="df-dept" label="Department"}}<option>All departments</option><option>Engineering</option><option>Finance</option>{{/components/select}}
+                  <fieldset class="fieldset"><legend class="label">Status</legend>
+                    {{> components/checkbox id="df-active" label="Active" checked=true}}
+                    {{> components/checkbox id="df-leave" label="On leave"}}
+                    {{> components/checkbox id="df-prob" label="Probation"}}
+                  </fieldset>
+                </div>
+              {{/components/drawer}}
+              {{#> components/drawer trigger="Top" triggerIcon="layout-navbar" placement="top" title="Announcement"}}<p class="text-ink-2">Payroll for November closes on Thursday 26 Nov at 17:00. Submit expense claims before then.</p>{{/components/drawer}}
+              {{#> components/drawer trigger="Bottom" triggerIcon="layout-bottombar" placement="bottom" title="Live log · DEV-0419"}}
+                <pre class="type-id text-ink-2" style="white-space: pre-wrap">10:42:07  temp=41.8°C  rssi=-61 dBm
+10:42:12  temp=41.9°C  rssi=-60 dBm
+10:42:17  temp=42.1°C  rssi=-61 dBm  threshold warning (42.0°C)</pre>
+              {{/components/drawer}}
+            </div>
+          </div>
+          <div class="sg-demo block">
+            <p class="type-label text-ink-3 mb-3">Size and backdrop</p>
+            <div class="flex flex-wrap gap-2">
+              {{#> components/drawer trigger="Large · 40rem" size="lg" title="Task TSK-2207 · Migrate payroll export"}}<p class="text-ink-2">Large drawers hold a full record: description, subtasks, comments and history.</p>{{/components/drawer}}
+              {{#> components/drawer trigger="No backdrop · page stays usable" backdrop=false title="Device DEV-0419"}}<p class="text-ink-2">The page behind stays scrollable and clickable. Use this for a detail panel people keep open while they work through a list. Esc or the close button hides it.</p>{{/components/drawer}}
+              {{#> components/drawer trigger="Static backdrop" static=true title="Finish onboarding" confirm="Mark step done"}}<p class="text-ink-2">Esc and the backdrop won't close this drawer. Use it for a step that must be completed or cancelled on purpose.</p>{{/components/drawer}}
+            </div>
+          </div>
+          <code class="sg-code">\{{#> components/drawer trigger="Filters" placement="start" size="sm" title="Filters" confirm="Show results"}} … \{{/components/drawer}}
+placement = end | start | top | bottom     size = sm | lg | xl     backdrop = false     static = true     dialog = "…"</code>
+        </div>
+      </section>
+
+      <!-- ── Popover ────────────────────────────────────────────────────── -->
+      <section id="popover" class="sg-section" aria-labelledby="h-popover">
+        <header>
+          <h2 id="h-popover" class="type-heading">Popover</h2>
+          <p>Opens on click and can hold links, buttons or a small form. Esc or a click outside closes it. Use a tooltip for a short label, a popover for anything people need to act on.</p>
+        </header>
+        <div class="sg-panel">
+          <div class="sg-demo" style="min-height: 15rem; align-items: flex-start; padding-top: 8rem">
+            {{#> components/popover trigger="Top" placement="top" title="Annual leave"}}<p>16 days a year, earned monthly. Up to 5 days carry over to March.</p>{{/components/popover}}
+            {{#> components/popover trigger="Right" placement="right" title="Probation"}}<p>6 months. A review is booked automatically 2 weeks before it ends.</p>{{/components/popover}}
+            {{#> components/popover trigger="Bottom" placement="bottom" title="Threshold"}}<p>A warning is raised when the gateway runs above 42.0 °C for 5 minutes.</p>{{/components/popover}}
+            {{#> components/popover trigger="Left" placement="left" title="Story points"}}<p>Relative effort, from 1 to 13. Not hours.</p>{{/components/popover}}
+            {{#> components/popover trigger="With actions" icon="calendar-event" wide=true title="Reschedule review" placement="bottom" footer='<button type="button" class="btn btn-secondary btn-sm" @click="close(true)">Cancel</button><button type="button" class="btn btn-primary btn-sm" @click="toast({ title: &#39;Review moved&#39;, tone: &#39;success&#39; }); close(true)">Move review</button>'}}
+              {{> components/datepicker id="pop-date" label="New date" value="2026-12-03"}}
+            {{/components/popover}}
+            {{#> components/popover trigger="What is this?" icon="help-circle" iconOnly=true variant="ghost" title="Revision marks" placement="bottom-end"}}<p>A triangle marks anything that changed since your last visit. Open the record to clear it.</p>{{/components/popover}}
+          </div>
+          <code class="sg-code">\{{#> components/popover trigger="Leave policy" icon="info-circle" title="Annual leave" placement="bottom"}}
+  &lt;p&gt;16 days a year, earned monthly.&lt;/p&gt;
+\{{/components/popover}}
+placement = bottom | bottom-end | top | top-end | right | left     wide = true     footer = '…buttons…'</code>
+        </div>
+      </section>
+
+      <!-- ── Tooltip ────────────────────────────────────────────────────── -->
+      <section id="tooltip" class="sg-section" aria-labelledby="h-tooltip">
+        <header>
+          <h2 id="h-tooltip" class="type-heading">Tooltip</h2>
+          <p>Short supporting text: the name of an icon button, a keyboard shortcut, a full value that was truncated. It appears after a short delay on hover, at once on keyboard focus, stays while hovered, and Esc hides it.</p>
+        </header>
+        <div class="sg-panel">
+          <div class="sg-demo gap-8" style="padding-block: 3.5rem">
+            {{#> components/tooltip text="Tooltip on top"}}{{> components/button label="Top" size="sm"}}{{/components/tooltip}}
+            {{#> components/tooltip text="Tooltip on the right" placement="right"}}{{> components/button label="Right" size="sm"}}{{/components/tooltip}}
+            {{#> components/tooltip text="Tooltip below" placement="bottom"}}{{> components/button label="Bottom" size="sm"}}{{/components/tooltip}}
+            {{#> components/tooltip text="Tooltip on the left" placement="left"}}{{> components/button label="Left" size="sm"}}{{/components/tooltip}}
+          </div>
+          <div class="sg-demo gap-6 border-t border-line" style="padding-top: 3rem">
+            {{#> components/tooltip text="Refresh (R)"}}<button type="button" class="btn btn-ghost btn-icon" aria-label="Refresh device list" aria-keyshortcuts="R">{{icon "refresh"}}</button>{{/components/tooltip}}
+            {{#> components/tooltip text="Payroll is locked until 1 Dec"}}<span tabindex="0">{{> components/button label="Run payroll" variant="primary" disabled=true}}</span>{{/components/tooltip}}
+            {{#> components/tooltip text="Pump controller, Sylhet plant 2, pump room B, north wall"}}<span class="type-small" tabindex="0" style="display:inline-block; max-width: 12rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: middle">Pump controller, Sylhet plant 2, pump room B, north wall</span>{{/components/tooltip}}
+            <span class="type-caption text-ink-3">Icon button with shortcut · disabled button (wrapped so it can take focus) · truncated value</span>
+          </div>
+          <code class="sg-code">\{{#> components/tooltip text="Export as CSV" placement="right"}}\{{> components/button label="Export" icon="download" iconOnly=true}}\{{/components/tooltip}}
+\{{#> components/tooltip text="Payroll is locked"}}&lt;span tabindex="0"&gt;…disabled button…&lt;/span&gt;\{{/components/tooltip}}</code>
+        </div>
+      </section>
+
+      <!-- ── Toast ──────────────────────────────────────────────────────── -->
+      <section id="toast" class="sg-section" aria-labelledby="h-toast">
+        <header>
+          <h2 id="h-toast" class="type-heading">Toast</h2>
+          <p>Confirms something that happened. Toasts pause while hovered or focused; danger toasts stay until dismissed. Offer Undo instead of asking "Are you sure?" whenever the action can be reversed. Pick one position per product and keep it.</p>
+        </header>
+        <div class="sg-panel">
+          <div class="sg-demo block">
+            <p class="type-label text-ink-3 mb-3">Tones</p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" class="btn btn-secondary" @click="toast({ title: 'Leave approved', message: 'Farhana Akter · 28–29 Nov', tone: 'success' })">{{icon "circle-check"}} Success</button>
+              <button type="button" class="btn btn-secondary" @click="toast({ title: 'Probation ends in 6 days', message: 'Sadia Rahman · review not booked', tone: 'warning' })">{{icon "alert-circle"}} Warning</button>
+              <button type="button" class="btn btn-secondary" @click="toast({ title: 'DEV-0433 went offline', message: 'Pump controller, Sylhet · 14 min ago', tone: 'danger' })">{{icon "alert-octagon"}} Danger (stays)</button>
+              <button type="button" class="btn btn-secondary" @click="toast({ title: 'Synced from payroll', message: '248 records checked', tone: 'info' })">{{icon "info-circle"}} Info</button>
+            </div>
+          </div>
+          <div class="sg-demo block">
+            <p class="type-label text-ink-3 mb-3">Content</p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" class="btn btn-secondary" @click="toast({ title: 'Task archived', message: 'TSK-2207 · Migrate payroll export', action: { label: 'Undo', run: () => toast({ title: 'Task restored', tone: 'success' }) } })">With Undo</button>
+              <button type="button" class="btn btn-secondary" @click="toast({ title: 'Export ready', message: 'employees-nov.csv · 248 rows', tone: 'success', timer: true, timeout: 6000 })">With countdown</button>
+              <button type="button" class="btn btn-secondary" @click="toast({ title: 'Mehedi Hasan assigned you TSK-2207', message: 'Migrate payroll export · due 4 Dec', avatar: 'MH', actions: [{ label: 'View task', primary: true, run: () => {} }, { label: 'Later', run: () => {} }] })">Custom: avatar and two actions</button>
+              <button type="button" class="btn btn-secondary" @click="toast({ title: 'Connection lost', message: 'Changes are saved locally and will sync when you are back online.', tone: 'warning', timeout: 0 })">Persistent</button>
+              <button type="button" class="btn btn-secondary" @click="['Leave approved','Shift swapped','Payslip ready','Device back online'].forEach((t, i) => setTimeout(() => toast({ title: t, tone: 'success' }), i * 250))">Stacking (4)</button>
+            </div>
+          </div>
+          <div class="sg-demo block">
+            <p class="type-label text-ink-3 mb-3">Position</p>
+            <div class="grid grid-cols-3 gap-2" style="max-width: 32rem">
+              <template x-for="p in ['top-left','top-center','top-right','bottom-left','bottom-center','bottom-right']" :key="p">
+                <button type="button" class="btn btn-secondary btn-sm" @click="toast({ title: 'Saved', message: `Position: ${p.replace('-', ' ')}`, tone: 'success', position: p })" x-text="p.replace('-', ' ')"></button>
+              </template>
+            </div>
+          </div>
+          <code class="sg-code">toast({ title: 'Leave approved', message: 'Farhana Akter · 28–29 Nov', tone: 'success' })
+toast({ title: 'Task archived', action: { label: 'Undo', run: () => restore() } })
+toast({ title: 'Export ready', timer: true, timeout: 6000, position: 'top-center' })
+toast({ title: 'Mehedi Hasan assigned you TSK-2207', avatar: 'MH', actions: [{ label: 'View task', primary: true, run }, { label: 'Later' }] })</code>
+        </div>
+      </section>
+    </main>
+  </div>
+  {{> components/toast-region}}
+</body>
+</html>

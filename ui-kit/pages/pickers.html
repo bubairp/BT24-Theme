@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  {{> layouts/head title="Pickers · BT24 UI" script="/ui-kit/_docs/js/styleguide.js"}}
+  <script>
+    /* Demo "server" for the async combobox: 40 devices, 400ms latency. */
+    window.demoSearchDevices = async (q) => {
+      const sites = ['Dhaka', 'Chattogram', 'Khulna', 'Sylhet', 'Rajshahi']
+      const kinds = ['Gateway', 'Sensor hub', 'Pump controller', 'Meter', 'Camera']
+      const all = Array.from({ length: 40 }, (_, i) => {
+        const id = 'DEV-' + String(400 + i * 3).padStart(4, '0')
+        const kind = kinds[i % kinds.length]
+        const site = sites[(i * 7) % sites.length]
+        return { value: id, label: id + ' · ' + kind, desc: site + (i % 6 === 0 ? ' · offline' : ' · online') }
+      })
+      await new Promise((r) => setTimeout(r, 400))
+      const t = q.toLowerCase()
+      return all.filter((d) => (d.label + ' ' + d.desc).toLowerCase().includes(t)).slice(0, 12)
+    }
+  </script>
+</head>
+<body class="sg" x-data>
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:px-3 focus:py-2 focus:rounded-sm">Skip to content</a>
+  {{> docs/rail}}
+  <div class="sg-main">
+    {{> docs/topbar crumb="Components · Pickers"}}
+    <main id="main" class="sg-content" tabindex="-1">
+      <div class="sg-grid-overlay" x-show="$store.sg.grid" x-cloak aria-hidden="true"><div class="sg-grid-cols"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div></div>
+
+      <section class="sg-titleblock" aria-labelledby="page-title">
+        <div class="sg-titleblock-main">
+          <h1 id="page-title" class="type-title">Pickers</h1>
+          <p class="text-ink-2 mt-1 max-w-[65ch]">Controls for choosing from long lists, dates, times and colours. They are built on proven libraries (Select2, flatpickr and Coloris), wrapped as Alpine components and themed with BT24 tokens. Each library loads only on pages that use it, and every picker submits a plain form value.</p>
+        </div>
+        <dl class="sg-titleblock-cells">
+          <div><dt class="type-label">Ref</dt><dd class="type-id">DS-CMP-03b</dd></div>
+          <div><dt class="type-label">Owner</dt><dd>Design system team</dd></div>
+          <div><dt class="type-label">Status</dt><dd class="flex items-center gap-2"><span class="sev sev-warning"></span>In review</dd></div>
+          <div><dt class="type-label">Last changed</dt><dd>26 Nov 2026</dd></div>
+        </dl>
+      </section>
+
+      <!-- ── Combobox ───────────────────────────────────────────────────── -->
+      <section id="combobox" class="sg-section" aria-labelledby="h-combobox">
+        <header>
+          <h2 id="h-combobox" class="type-heading">Combobox</h2>
+          <p>A searchable select, like Select2. Use it instead of a plain select when there are more than 15 options, when people know what they are looking for by name, or when they can pick several. It wraps a native select, so the form value and server validation stay the same.</p>
+        </header>
+        <div class="sg-panel">
+          <div class="grid gap-6 p-5 md:grid-cols-2">
+            {{#> components/combobox id="cb-manager" label="Reporting manager" placeholder="Search people" clearable=true hint="Approves leave and expense claims."}}
+              <option value="">Choose a manager</option>
+              <optgroup label="Engineering">
+                <option value="EMP-0142" data-desc="Backend engineer · Dhaka">Tanvir Ahmed</option>
+                <option value="EMP-0231" data-desc="DevOps engineer · Dhaka">Mehedi Hasan</option>
+                <option value="EMP-0259" data-desc="QA engineer · Remote">Kamrul Hasan</option>
+              </optgroup>
+              <optgroup label="Finance">
+                <option value="EMP-0187" data-desc="Payroll lead · Dhaka" selected>Farhana Akter</option>
+                <option value="EMP-0251" data-desc="Accountant · Dhaka">Laila Begum</option>
+              </optgroup>
+              <optgroup label="Operations">
+                <option value="EMP-0203" data-desc="Field technician · Chattogram">Rafiq Islam</option>
+                <option value="EMP-0246" data-desc="Site supervisor · Khulna" disabled>Arif Chowdhury (offboarding)</option>
+              </optgroup>
+              <optgroup label="People">
+                <option value="EMP-0090" data-desc="HR manager · Dhaka">Nusrat Jahan</option>
+                <option value="EMP-0238" data-desc="Recruiter · Dhaka">Sumaiya Khan</option>
+              </optgroup>
+            {{/components/combobox}}
+
+            {{#> components/combobox id="cb-assignees" label="Assignees" multiple=true max=4 placeholder="Add people" hint="Up to 4 people. Backspace removes the last one."}}
+              <option value="mh" selected>Mehedi Hasan</option>
+              <option value="sr" selected>Sadia Rahman</option>
+              <option value="ta">Tanvir Ahmed</option>
+              <option value="kh">Kamrul Hasan</option>
+              <option value="fa">Farhana Akter</option>
+              <option value="ih">Imran Hossain</option>
+              <option value="sk">Sumaiya Khan</option>
+            {{/components/combobox}}
+
+            {{#> components/combobox id="cb-labels" label="Labels" multiple=true creatable=true placeholder="Find or create a label"}}
+              <option value="backend" selected>backend</option>
+              <option value="payroll">payroll</option>
+              <option value="urgent">urgent</option>
+              <option value="needs-review">needs-review</option>
+              <option value="customer">customer</option>
+            {{/components/combobox}}
+
+            {{#> components/combobox id="cb-device" label="Device" placeholder="Type an ID, type or site" source="(q) => window.demoSearchDevices(q)" clearable=true hint="Searches the server as you type."}}
+            {{/components/combobox}}
+
+            {{#> components/combobox id="cb-error" label="Cost centre" required=true error="Choose the cost centre this purchase is billed to." placeholder="Search cost centres"}}
+              <option value="cc-100">CC-100 · Engineering</option>
+              <option value="cc-200">CC-200 · Finance</option>
+              <option value="cc-300">CC-300 · Operations</option>
+            {{/components/combobox}}
+
+            {{#> components/combobox id="cb-disabled" label="Payroll group" disabled=true hint="Locked while payroll is running."}}
+              <option value="monthly" selected>Monthly · 25th</option>
+            {{/components/combobox}}
+          </div>
+          <code class="sg-code">\{{#> components/combobox id="manager" label="Reporting manager" clearable=true}}
+  &lt;optgroup label="Finance"&gt;
+    &lt;option value="EMP-0187" data-desc="Payroll lead · Dhaka" selected&gt;Farhana Akter&lt;/option&gt;
+  &lt;/optgroup&gt;
+\{{/components/combobox}}
+\{{#> components/combobox id="assignees" label="Assignees" multiple=true max=4}} … \{{/components/combobox}}
+\{{#> components/combobox id="labels" label="Labels" multiple=true creatable=true}} … \{{/components/combobox}}
+\{{#> components/combobox id="device" label="Device" source="(q) => api.searchDevices(q)"}}\{{/components/combobox}}</code>
+        </div>
+        <div class="grid gap-3 mt-4 md:grid-cols-3 type-small">
+          <p class="sg-do"><strong>Keyboard</strong> Down opens, Up/Down move, Enter picks, Esc closes, Backspace removes the last tag. Screen readers hear the number of matches.</p>
+          <p class="sg-do"><strong>Do</strong> add a description line (role, site) when names repeat or need context.</p>
+          <p class="sg-dont"><strong>Don't</strong> use it for fewer than 5 options. Radios or a plain select are faster.</p>
+        </div>
+      </section>
+
+      <!-- ── Date picker ────────────────────────────────────────────────── -->
+      <section id="datepicker" class="sg-section" aria-labelledby="h-datepicker">
+        <header>
+          <h2 id="h-datepicker" class="type-heading">Date picker</h2>
+          <p>Type a date or pick it from the calendar. Disable dates that can't be chosen (before a minimum, weekends, public holidays) rather than rejecting them after the fact, and say why in the hint.</p>
+        </header>
+        <div class="sg-panel">
+          <div class="grid gap-6 p-5 md:grid-cols-2 xl:grid-cols-3">
+            {{> components/datepicker id="dp-join" label="Joining date" value="2026-12-01" hint="Payroll starts from this date."}}
+            {{> components/datepicker id="dp-dob" label="Date of birth" value="1994-03-12" max="2008-12-31" hint="Employees must be 18 or older."}}
+            {{> components/datepicker id="dp-leave" label="Leave starts" value="2026-11-30" min="2026-11-26" disabledWeekdays="5,6" holidays="2026-12-16,2026-12-25" weekStart=6 hint="Weekends (Fri–Sat) and public holidays can't be chosen."}}
+          </div>
+          <code class="sg-code">\{{> components/datepicker id="joining" label="Joining date" value="2026-12-01"}}
+\{{> components/datepicker id="leave" label="Leave starts" min="2026-11-26" disabledWeekdays="5,6" holidays="2026-12-16" weekStart=6}}</code>
+        </div>
+      </section>
+
+      <!-- ── Date range ─────────────────────────────────────────────────── -->
+      <section id="daterange" class="sg-section" aria-labelledby="h-daterange">
+        <header>
+          <h2 id="h-daterange" class="type-heading">Date range</h2>
+          <p>Two clicks: first day, then last day. The range previews as you move. Presets cover the ranges people ask for most in reports. It submits <code>name_start</code> and <code>name_end</code>.</p>
+        </header>
+        <div class="sg-panel">
+          <div class="grid gap-6 p-5 md:grid-cols-2">
+            {{> components/datepicker id="dr-leave" label="Leave dates" range=true months=2 start="2026-12-14" end="2026-12-17" disabledWeekdays="5,6" weekStart=6 hint="The range can span weekends; Fri–Sat can't be the first or last day."}}
+            {{> components/datepicker id="dr-report" label="Report period" range=true months=2 presets=true start="2026-11-01" end="2026-11-30"}}
+          </div>
+          <code class="sg-code">\{{> components/datepicker id="leave" label="Leave dates" range=true months=2 start="2026-12-14" end="2026-12-17" disabledWeekdays="5,6" weekStart=6}}
+\{{> components/datepicker id="period" label="Report period" range=true months=2 presets=true}}</code>
+        </div>
+      </section>
+
+      <!-- ── Time picker ────────────────────────────────────────────────── -->
+      <section id="timepicker" class="sg-section" aria-labelledby="h-timepicker">
+        <header>
+          <h2 id="h-timepicker" class="type-heading">Time picker</h2>
+          <p>A list of times at a fixed step, filtered as you type: "930" finds 09:30. Any valid time inside the allowed window can be typed and confirmed with Enter. It always submits 24-hour <code>HH:MM</code>.</p>
+        </header>
+        <div class="sg-panel">
+          <div class="grid gap-6 p-5 md:grid-cols-3">
+            {{> components/timepicker id="tp-shift" label="Shift starts" value="09:00" step=15 min="06:00" max="22:00" hint="Between 06:00 and 22:00."}}
+            {{> components/timepicker id="tp-meeting" label="Meeting time" hour12=true step=30 min="08:00" max="18:00"}}
+            {{> components/timepicker id="tp-error" label="Check-out" value="08:15" error="Check-out must be after check-in (09:00)."}}
+          </div>
+          <code class="sg-code">\{{> components/timepicker id="shift" label="Shift starts" value="09:00" step=15 min="06:00" max="22:00"}}
+\{{> components/timepicker id="meeting" label="Meeting time" hour12=true step=30}}</code>
+        </div>
+      </section>
+
+      <!-- ── Colour picker ──────────────────────────────────────────────── -->
+      <section id="colorpicker" class="sg-section" aria-labelledby="h-colorpicker">
+        <header>
+          <h2 id="h-colorpicker" class="type-heading">Colour picker</h2>
+          <p>For user-defined colours: task labels, calendar categories, a white-label client's brand. It shows which text colour stays readable on the choice, so nobody ships an unreadable label.</p>
+        </header>
+        <div class="sg-panel">
+          <div class="grid gap-6 p-5 md:grid-cols-3 items-start">
+            {{> components/colorpicker id="cp-label" label="Label colour" value="#894095"}}
+            {{> components/colorpicker id="cp-brand" label="Client brand colour" value="#C2611F" hint="Used for buttons and selection in this client's workspace."}}
+          </div>
+          <code class="sg-code">\{{> components/colorpicker id="label-colour" label="Label colour" value="#894095"}}</code>
+        </div>
+      </section>
+
+      <!-- ── In a form ──────────────────────────────────────────────────── -->
+      <section id="picker-form" class="sg-section" aria-labelledby="h-picker-form">
+        <header>
+          <h2 id="h-picker-form" class="type-heading">Together in a form</h2>
+          <p>A leave request, built only from the pieces above.</p>
+        </header>
+        <form class="sg-panel grid gap-5 p-5 md:grid-cols-2" @submit.prevent="toast({ title: 'Leave request sent', message: 'Nusrat Jahan will review it', tone: 'success' })">
+          {{#> components/select id="lf-type" label="Leave type"}}<option>Annual leave</option><option>Sick leave</option><option>Unpaid leave</option>{{/components/select}}
+          {{#> components/combobox id="lf-cover" label="Who covers your work" placeholder="Search people" clearable=true}}
+            <option value="">Choose a person</option>
+            <option value="mh">Mehedi Hasan</option><option value="kh">Kamrul Hasan</option><option value="sr">Sadia Rahman</option>
+          {{/components/combobox}}
+          {{> components/datepicker id="lf-dates" label="Dates" range=true months=2 start="2026-12-21" end="2026-12-24" disabledWeekdays="5,6" weekStart=6 required=true}}
+          {{> components/timepicker id="lf-return" label="Back at" value="09:00" step=30 min="08:00" max="12:00" hint="On your first day back."}}
+          <div class="md:col-span-2 flex justify-end gap-2 pt-2 border-t border-line">
+            <button type="reset" class="btn btn-secondary">Clear form</button>
+            <button type="submit" class="btn btn-primary">Send request</button>
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+  {{> components/toast-region}}
+</body>
+</html>

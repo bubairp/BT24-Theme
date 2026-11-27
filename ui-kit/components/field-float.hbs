@@ -1,0 +1,13 @@
+{{!--
+  Floating-label field: the label sits inside the input and moves up once there is a value.
+  Good for short, sparse forms (sign-in, quick create). Use the standard field for dense forms.
+    {{> components/field-float id="signin-email" label="Work email" type="email" required=true}}
+  id · label · type · name (id) · value · required · autocomplete · rules · hint · textarea=true
+--}}
+<div class="field{{#if class}} {{class}}{{/if}}">
+  <div class="field-float">
+    {{#if textarea}}<textarea class="textarea" id="{{id}}" name="{{#if name}}{{name}}{{else}}{{id}}{{/if}}" placeholder=" "{{#if required}} required{{/if}}{{#if rules}} data-rules="{{rules}}"{{/if}}{{#if hint}} aria-describedby="{{id}}-hint"{{/if}}>{{value}}</textarea>{{else}}<input class="input" id="{{id}}" name="{{#if name}}{{name}}{{else}}{{id}}{{/if}}" type="{{#if type}}{{type}}{{else}}text{{/if}}" placeholder=" "{{#if value}} value="{{value}}"{{/if}}{{#if required}} required{{/if}}{{#if autocomplete}} autocomplete="{{autocomplete}}"{{/if}}{{#if rules}} data-rules="{{rules}}"{{/if}}{{#if hint}} aria-describedby="{{id}}-hint"{{/if}} />{{/if}}
+    <label for="{{id}}">{{label}}</label>
+  </div>
+  {{#if hint}}<p class="hint" id="{{id}}-hint">{{hint}}</p>{{/if}}
+</div>

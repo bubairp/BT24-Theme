@@ -1,0 +1,26 @@
+{{!--
+  Card: a bounded group of related content.
+    {{#> components/card title="Leave balance" subtitle="2026" footer='<a class="btn btn-secondary btn-sm" href="/hr/leave">View history</a>'}}
+      <p>14.5 days left</p>
+    {{/components/card}}
+  title · subtitle · actions (raw HTML at the header's end) · footer (raw HTML)
+  media (raw HTML: an <img> or <svg> on top) · horizontal=true (media on the left, stacks on phones)
+  href   the whole card becomes one link (the title is the link; the focus ring wraps the card)
+  selected=true  accent outline (chosen plan, selected item)
+--}}
+<article class="card{{#if horizontal}} card-horizontal{{/if}}{{#if href}} card-link{{/if}}{{#if selected}} card-selected{{/if}}{{#if class}} {{class}}{{/if}}">
+  {{#if media}}<div class="card-media">{{{media}}}</div>{{/if}}
+  {{#if horizontal}}<div style="display: flex; flex-direction: column; flex: 1; min-width: 0">{{/if}}
+  {{#if (or title actions)}}
+  <header class="card-header">
+    <div style="min-width: 0">
+      {{#if title}}<h3 class="card-title">{{#if href}}<a class="stretched" href="{{href}}">{{title}}</a>{{else}}{{title}}{{/if}}</h3>{{/if}}
+      {{#if subtitle}}<p class="card-subtitle">{{subtitle}}</p>{{/if}}
+    </div>
+    {{#if actions}}<div style="display: flex; gap: 0.25rem; position: relative">{{{actions}}}</div>{{/if}}
+  </header>
+  {{/if}}
+  <div class="card-body">{{> @partial-block}}</div>
+  {{#if footer}}<footer class="card-footer">{{{footer}}}</footer>{{/if}}
+  {{#if horizontal}}</div>{{/if}}
+</article>

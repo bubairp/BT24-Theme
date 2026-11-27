@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en">
+<head>
+  {{> layouts/head title="Page not found · BT24"}}
+</head>
+<body class="min-h-dvh grid place-items-center p-6">
+  {{!-- Template: full-page state. Swap kind / code / text for 500 (kind="error" code="500") or no access (kind="forbidden" code="403"). --}}
+  <main id="main" class="w-full max-w-xl">
+    {{> patterns/state size="page" kind="not-found" code="404" title="We can't find that page" text="The link may be old, or the page was moved. Check the address, or go back to where you were." action="Go to the start page" actionHref="../../../index.html" actionIcon="home" secondary="Go back" secondaryAction="history.back()" ref="REQ-404-9C21"}}
+  </main>
+</body>
+</html>

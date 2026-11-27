@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en" data-module-fixed="tasks">
+<head>
+  {{> layouts/head title="My page · BT24 Works"}}
+</head>
+<body class="app" x-data="appShell" :data-rail="rail" :data-nav="navOpen && 'open'">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:px-3 focus:py-2 focus:rounded-sm">Skip to content</a>
+  {{!-- Works · My page: a personal dashboard the viewer arranges (after OpenProject's "My page"): add, remove, drag,
+        resize, rename and configure widgets; the layout is kept in this browser.
+        People, projects and numbers are illustrative; "me" is Arjun Mitra (AM) in the sample data. --}}
+  {{> works/rail}}
+  <div class="app-main">
+    <div class="app-header">{{> works/topbar}}</div>
+    <main id="main" class="app-content" tabindex="-1" @task-action="toast({ title: { log: `Log work on ${$event.detail.task.key}`, move: `${$event.detail.task.key} moved` }[$event.detail.action], message: $event.detail.task.title, tone: 'info' })">
+      {{> works/crumbs page="My page"}}
+      {{> patterns/page-header title="My page" plain=true desc="Your own dashboard: pick the widgets you want, then drag, resize and rename them."
+            primary="Log work" primaryIcon="clock-plus" primaryAction="location.href = 'log-work.html'"
+            secondary="Create task" secondaryIcon="plus" secondaryAction="$dispatch('dialog:open', 'new-task')"}}
+
+      {{#> patterns/widget-board id="my" store="works.my-page" layout="assigned:12;projects:4;time:4;activity:4;qa:12"}}
+
+        {{#> patterns/widget id="assigned" title="Assigned to me" caption="Open tasks in every project" icon="user-check" span="12"
+              desc="Your open tasks across every project, with project and status on each row." link="All tasks" href="all-tasks.html"
+              configure="tasks" view='{"groupBy":[],"sort":"status","showDone":false,"hide":"assignee"}'}}
+          {{#> patterns/task-list id="w-assigned" label="Tasks assigned to me" filters=false hide="assignee" opts="mine: 'AM', open: true, groupBy: [], sort: 'status'"}}
+            {{> works/tasks-data}}
+          {{/patterns/task-list}}
+        {{/patterns/widget}}
+
+        {{#> patterns/widget id="projects" title="My work by project" caption="Open tasks and hours left" icon="folders" span="4" panel=true
+              desc="How your open work splits across projects, with a status bar for each."}}
+          <div x-data="taskList({ mine: 'AM', open: true })">
+            {{> works/tasks-data}}
+            <ul class="task-projects">
+              <template x-for="r in totalsBy('project').sort((a, b) => Object.keys(projects).indexOf(a.key) - Object.keys(projects).indexOf(b.key))" :key="r.key">
+                <li x-data="{ get m() { return mix(shown.filter((t) => t.project === r.key)) } }">
+                  <span class="task-swatch" :data-slot="projectSlot(r.key)" aria-hidden="true"></span>
+                  <span class="min-w-0">
+                    <span class="task-projects-name" x-text="projectName(r.key)"></span>
+                    <span class="task-projects-meta">
+                      <span class="task-mix" aria-hidden="true"><i data-cat="qa" :style="`flex-grow: ${m.qa}`"></i><i data-cat="inprogress" :style="`flex-grow: ${m.inprogress}`"></i><i data-cat="todo" :style="`flex-grow: ${m.todo}`"></i></span>
+                      <span class="num" x-text="[`${r.count} open`, m.inprogress && `${m.inprogress} in progress`, m.qa && `${m.qa} in QA`].filter(Boolean).join(' · ')"></span>
+                    </span>
+                  </span>
+                  <span class="task-projects-hours num" :class="r.left < 0 && 'text-danger-ink'"><span x-text="`${hours(r.left)} h`"></span><small>left</small></span>
+                </li>
+              </template>
+            </ul>
+          </div>
+        {{/patterns/widget}}
+
+        {{#> patterns/widget id="time" title="Spent time" caption="This week · 40.00 h logged" icon="chart-bar" span="4" link="My log" href="log-work.html"
+              desc="Hours you logged each day this week."}}
+          {{#> components/chart kind="bar" title="Hours logged per day" caption="Mon 23 – Fri 27 Nov" opts="unit: 'h'"}}
+            <script type="application/json">{ "categories": ["Mon 23","Tue 24","Wed 25","Thu 26","Fri 27"], "xName": "Day",
+              "series": [{ "name": "Logged", "data": [7.5, 8.25, 7.75, 8.0, 8.5] }] }</script>
+          {{/components/chart}}
+        {{/patterns/widget}}
+
+        {{#> patterns/widget id="activity" title="Latest activity" caption="Your projects · today and yesterday" icon="activity" span="4" panel=true
+              desc="Status changes, logged time, comments and new tasks in your projects."}}
+          <ol class="timeline p-4">
+            <li><span class="timeline-dot is-now" aria-hidden="true">{{icon "arrows-exchange"}}</span><div><p><b>Sourav Ghosh</b> moved <a class="link" href="task.html">PLG-22</a> to <span class="task-status" data-tone="info">QA</span></p><p class="meta">10:42 AM · Studio Plugin</p></div></li>
+            <li><span class="timeline-dot is-done" aria-hidden="true">{{icon "clock"}}</span><div><p><b>Ishita Roy</b> logged 1.50 h on <a class="link" href="task.html">WEB-28</a></p><p class="meta">10:15 AM · Company Website</p></div></li>
+            <li><span class="timeline-dot" aria-hidden="true">{{icon "message"}}</span><div><p><b>Priya Das</b> commented on <a class="link" href="task.html">CMS-405</a></p><p class="meta">9:58 AM · CMS Core</p></div></li>
+            <li><span class="timeline-dot is-done" aria-hidden="true">{{icon "arrows-exchange"}}</span><div><p><b>You</b> moved <a class="link" href="task.html">INT-25</a> to <span class="task-status" data-tone="info">QA</span></p><p class="meta">Yesterday · Project Intake</p></div></li>
+            <li><span class="timeline-dot" aria-hidden="true">{{icon "plus"}}</span><div><p><b>Sourav Ghosh</b> created <a class="link" href="task.html">LS-16</a></p><p class="meta">Yesterday · Laravel Support</p></div></li>
+          </ol>
+        {{/patterns/widget}}
+
+        {{#> patterns/widget id="qa" title="Waiting on QA" caption="Everyone's tasks ready for review" icon="eye-check" span="12" link="Sprint board" href="sprint-board.html"
+              desc="Tasks from the whole team that are waiting for review."
+              configure="tasks" view='{"groupBy":[],"sort":"","showDone":false,"hide":""}'}}
+          {{#> patterns/task-list id="w-qa" label="Tasks waiting on QA" filters=false opts="category: 'qa', groupBy: []"}}
+            {{> works/tasks-data}}
+          {{/patterns/task-list}}
+        {{/patterns/widget}}
+
+        {{#> patterns/widget id="over" title="Over estimate" caption="Spent more than planned" icon="hourglass-high" span="12"
+              desc="Tasks whose logged time has passed the estimate, most over first."
+              configure="tasks" view='{"groupBy":[],"sort":"left","showDone":true,"hide":"type"}'}}
+          {{#> patterns/task-list id="w-over" label="Tasks over their estimate" filters=false hide="type" opts="over: true, groupBy: [], sort: 'left'"}}
+            {{> works/tasks-data}}
+          {{/patterns/task-list}}
+        {{/patterns/widget}}
+
+        {{#> patterns/widget id="team" title="Team workload" caption="Open sprint tasks per person" icon="users" span="4" panel=true
+              desc="Open tasks and hours left for each person in the current sprint."}}
+          <div x-data="taskList({ scope: 'sprint', open: true })">
+            {{> works/tasks-data}}
+            <ul class="task-projects">
+              <template x-for="r in totalsBy('assignee')" :key="r.key">
+                <li>
+                  <span class="avatar avatar-sm" :class="!r.key && 'avatar-neutral'" aria-hidden="true"><span x-text="initials(r.key) || '–'"></span></span>
+                  <span class="min-w-0"><span class="task-projects-name" x-text="person(r.key)"></span><span class="task-projects-meta num" x-text="`${r.count} open ${r.count === 1 ? 'task' : 'tasks'}`"></span></span>
+                  <span class="task-projects-hours num" :class="r.left < 0 && 'text-danger-ink'"><span x-text="`${hours(r.left)} h`"></span><small>left</small></span>
+                </li>
+              </template>
+            </ul>
+          </div>
+        {{/patterns/widget}}
+
+        {{#> patterns/widget id="calendar" title="This week" caption="Mon 23 – Sun 29 Nov" icon="calendar-week" span="4"
+              desc="Meetings, due dates and the sprint end for the week."}}
+          <ul class="list-group">
+            <li><div class="list-item"><span class="list-item-text"><span><b>Fri 27</b> · Daily scrum</span><span class="meta">10:00 AM · Web team</span></span>{{> components/badge label="Today" tone="accent"}}</div></li>
+            <li><a class="list-item" href="task.html"><span class="list-item-text"><span><b>Fri 27</b> · <span class="type-id">INT-25</span> review due</span><span class="meta">Project Intake</span></span></a></li>
+            <li><a class="list-item" href="sprints.html"><span class="list-item-text"><span><b>Mon 30</b> · November W4 ends</span><span class="meta">Sprint review 4:00 PM</span></span></a></li>
+            <li><a class="list-item" href="milestones.html"><span class="list-item-text"><span><b>Tue 1 Dec</b> · December W1 starts</span><span class="meta">Planning 11:00 AM</span></span></a></li>
+          </ul>
+        {{/patterns/widget}}
+
+        {{#> patterns/widget id="notes" title="My notes" caption="Only you see these · saved in this browser" icon="note" span="4"
+              desc="A free-text note for reminders and links (custom text)."}}
+          <div x-data="{ text: '', saved: false, init() { try { this.text = localStorage.getItem('bt24.works.my-notes') ?? '' } catch {} }, save() { try { localStorage.setItem('bt24.works.my-notes', this.text); this.saved = true; setTimeout(() => (this.saved = false), 1500) } catch {} } }">
+            <label class="sr-only" for="w-notes">My notes</label>
+            <textarea id="w-notes" class="textarea" rows="7" x-model="text" @input.debounce.600ms="save()" placeholder="Write anything: reminders, links, today's plan…"></textarea>
+            <p class="type-caption text-ink-3 mt-1" aria-live="polite"><span x-show="saved" x-cloak>Saved</span>&nbsp;</p>
+          </div>
+        {{/patterns/widget}}
+
+        {{#> patterns/widget id="sprint" title="Sprint burndown" caption="November W4 · remaining hours" icon="chart-line" span="8" link="Sprint board" href="sprint-board.html"
+              desc="Remaining hours in the current sprint, planned against actual."}}
+          {{#> components/chart kind="line" title="Sprint burndown" caption="Remaining hours by day · 24 – 30 Nov" opts="unit: 'h'"}}
+            <script type="application/json">{ "categories": ["Tue 24","Wed 25","Thu 26","Fri 27","Sat 28","Sun 29","Mon 30"], "xName": "Day",
+              "series": [{ "name": "Planned", "data": [343, 286, 229, 172, 114, 57, 0], "slot": "other" },
+                         { "name": "Actual", "data": [343, 291, 248, 211.5, null, null, null], "slot": 1 }] }</script>
+          {{/components/chart}}
+        {{/patterns/widget}}
+
+        {{#> patterns/widget id="impediments" title="Impediments" caption="1 open" icon="alert-triangle" span="4" link="Impediments" href="impediments.html"
+              desc="Open blockers reported in daily scrum."}}
+          <ul class="list-group">
+            <li><a class="list-item" href="impediments.html"><span class="sev sev-critical" aria-hidden="true"></span><span class="list-item-text"><span>Data model task waiting for a developer</span><span class="meta">Project Intake · reported by Sourav Ghosh · 29 Jan</span></span>{{> components/badge label="Critical" tone="danger"}}</a></li>
+          </ul>
+        {{/patterns/widget}}
+
+      {{/patterns/widget-board}}
+    </main>
+  </div>
+  {{> works/create-task}}
+  {{> components/toast-region}}
+</body>
+</html>

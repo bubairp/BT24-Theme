@@ -1,0 +1,9 @@
+{{!--
+  App shell · one link in the rail.
+    {{> patterns/rail-link href="/hr/employees" icon="users" label="Employees" current=true}}
+    {{> patterns/rail-link href="/hr/leave" icon="calendar-event" label="Leave requests" count="4"}}
+    {{> patterns/rail-link href="/telemetry/alerts" icon="bell" label="Alerts" count="3" alert=true}}
+  current=true  the page you are on (aria-current)     count  a number at the right     alert=true  red count (needs attention)
+  When the rail is collapsed the label shows as a tooltip, and an alert count becomes a red dot.
+--}}
+<a class="app-nav-link" href="{{href}}" data-label="{{label}}"{{#if current}} aria-current="page"{{/if}}>{{icon this.icon}}<span class="app-nav-label">{{label}}</span>{{#if count}}<span class="app-nav-count{{#if alert}} is-alert{{/if}}"><span class="sr-only">, </span>{{count}}{{#if alert}}<span class="sr-only"> need attention</span>{{/if}}</span>{{/if}}</a>

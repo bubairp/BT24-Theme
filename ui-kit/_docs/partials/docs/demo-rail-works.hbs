@@ -1,0 +1,11 @@
+{{!-- Example rail for the Works (task management) app (pattern examples only). --}}
+{{#> patterns/rail product="Works" app="works" suiteHref="#{app}" note="Sprint 46 · 6 days left"}}
+  {{> patterns/rail-group label="Work"}}
+  {{> patterns/rail-link href="#" icon="inbox" label="My tasks" count="7"}}
+  {{> patterns/rail-link href="board.html" icon="layout-kanban" label="Board" current=true}}
+  {{> patterns/rail-link href="#" icon="list-check" label="Backlog"}}
+  {{> patterns/rail-link href="#" icon="timeline" label="Roadmap"}}
+  {{> patterns/rail-group label="Team"}}
+  {{> patterns/rail-link href="#" icon="users-group" label="Members"}}
+  {{> patterns/rail-link href="#" icon="chart-bar" label="Reports"}}
+{{/patterns/rail}}

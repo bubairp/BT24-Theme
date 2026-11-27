@@ -1,0 +1,13 @@
+{{!--
+  Account page header: used only by the Account site.
+    {{> account/page-header title="Overview" desc="…"}}
+  Site partials live in sites/account/partials/ and are named "account/<file>".
+  Build them from UI kit classes and components only: no new colours or fonts.
+--}}
+<header class="flex flex-wrap items-end justify-between gap-4 pb-6 mb-6 border-b border-line">
+  <div class="min-w-0">
+    <p class="type-caption text-ink-3 flex items-center gap-2">{{icon "user-circle"}} BT24 Account</p>
+    <h1 class="type-title mt-1">{{title}}</h1>
+    {{#if desc}}<p class="text-ink-2 mt-1">{{desc}}</p>{{/if}}
+  </div>
+</header>

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  {{> layouts/head title="Getting started · BT24 UI" script="/ui-kit/_docs/js/styleguide.js"}}
+</head>
+<body class="sg" x-data data-auto-code="off">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:px-3 focus:py-2 focus:rounded-sm">Skip to content</a>
+  {{> docs/rail}}
+  <div class="sg-main">
+    {{> docs/topbar crumb="Getting started"}}
+    <main id="main" class="sg-content" tabindex="-1">
+      <section class="sg-titleblock" aria-labelledby="page-title">
+        <div class="sg-titleblock-main">
+          <h1 id="page-title" class="type-title">Getting started</h1>
+          <p class="text-ink-2 mt-1 max-w-[65ch]">BT24 UI is the design system and UI kit for the BT24 suite: HR, Tasks, Telemetry and future modules. One stylesheet and one script give any backend the tokens, components, pickers, carousel and form validation.</p>
+        </div>
+        <dl class="sg-titleblock-cells">
+          <div><dt class="type-label">Version</dt><dd class="type-id">0.3.0</dd></div>
+          <div><dt class="type-label">Built with</dt><dd>Tailwind 4 · Alpine 3</dd></div>
+          <div><dt class="type-label">Kit size</dt><dd class="num">29 KB CSS · 45 KB JS</dd></div>
+          <div><dt class="type-label">Last changed</dt><dd>26 Nov 2026</dd></div>
+        </dl>
+      </section>
+
+      <div class="grid gap-8 mt-8 xl:grid-cols-[minmax(0,1fr)_14rem] items-start">
+        <div class="grid gap-0">
+          <section id="quick-start" class="sg-section" style="padding-top: 0" aria-labelledby="h-qs">
+            <header>
+              <h2 id="h-qs" class="type-heading">Quick start</h2>
+              <p>Copy <code>dist/kit/</code> into your app's public folder (for example <code>public/vendor/bt24-ui/</code>), then add the fonts, the stylesheet and the script to your layout.</p>
+            </header>
+            <ol class="grid gap-4">
+              <li class="sg-panel p-4"><p class="font-medium mb-2">1. Build the kit (once per release)</p><code class="sg-code">npm install
+npm run build:kit        # → dist/kit/bt24-ui.css, bt24-ui.js, bt24-ui.iife.js, partials/, example.html</code></li>
+              <li class="sg-panel p-4"><p class="font-medium mb-2">2. Add it to your layout's &lt;head&gt;</p><code class="sg-code">&lt;link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap"&gt;
+&lt;link rel="stylesheet" href="/vendor/bt24-ui/bt24-ui.css"&gt;
+&lt;script type="module" src="/vendor/bt24-ui/bt24-ui.js"&gt;&lt;/script&gt;      ← or &lt;script src="…/bt24-ui.iife.js"&gt;</code></li>
+              <li class="sg-panel p-4"><p class="font-medium mb-2">3. Pick the module on &lt;html&gt; and use the classes</p><code class="sg-code">&lt;html lang="en" data-module="hr"&gt;
+…
+&lt;button class="btn btn-primary"&gt;Approve request&lt;/button&gt;</code></li>
+            </ol>
+          </section>
+
+          <section id="starter" class="sg-section" aria-labelledby="h-starter">
+            <header>
+              <h2 id="h-starter" class="type-heading">Starter template</h2>
+              <p>A complete page. It follows the user's theme, applies it before first paint, and includes the toast container. <code>dist/kit/example.html</code> is a bigger working example.</p>
+            </header>
+            <code class="sg-code">&lt;!doctype html&gt;
+&lt;html lang="en" data-module="tasks" data-theme-default="system"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"&gt;
+  &lt;title&gt;Board · BT24 Tasks&lt;/title&gt;
+  &lt;link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap"&gt;
+  &lt;link rel="stylesheet" href="/vendor/bt24-ui/bt24-ui.css"&gt;
+  &lt;script&gt;/* no-flash theme: copy from ui-kit/layouts/head.hbs */&lt;/script&gt;
+  &lt;script type="module" src="/vendor/bt24-ui/bt24-ui.js"&gt;&lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;main class="container py-6"&gt;
+    &lt;h1 class="type-title"&gt;Sprint 46&lt;/h1&gt;
+    &lt;form data-validate class="grid gap-4 mt-4" style="max-width: 28rem"&gt;
+      &lt;div class="field"&gt;&lt;label class="label" for="t"&gt;Task title&lt;/label&gt;&lt;input class="input" id="t" name="title" required&gt;&lt;/div&gt;
+      &lt;button class="btn btn-primary"&gt;Create task&lt;/button&gt;
+    &lt;/form&gt;
+  &lt;/main&gt;
+  &lt;div x-data style="display:contents"&gt;…toast regions: copy from partials/components/toast-region.hbs…&lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code>
+          </section>
+
+          <section id="ways" class="sg-section" aria-labelledby="h-ways">
+            <header>
+              <h2 id="h-ways" class="type-heading">Three ways to use it</h2>
+            </header>
+            <div class="grid gap-4 md:grid-cols-3">
+              {{#> components/card title="Kit files" subtitle="Any backend"}}<p class="type-small text-ink-2">Link <code>bt24-ui.css</code> and <code>bt24-ui.js</code>. Write HTML with the classes, copying markup from these docs. No build step.</p>{{/components/card}}
+              {{#> components/card title="Handlebars partials" subtitle="Node, Express, Handlebars"}}<p class="type-small text-ink-2">Register <code>dist/kit/partials</code> and write <code>\{{> components/button label="Save" variant="primary"}}</code>.</p>{{/components/card}}
+              {{#> components/card title="This project" subtitle="Design system work"}}<p class="type-small text-ink-2"><code>npm run dev</code>. Pages in <code>pages/</code> use every Tailwind utility, partials and the <code>\{{icon}}</code> helper.</p>{{/components/card}}
+            </div>
+          </section>
+
+          <section id="contents" class="sg-section" aria-labelledby="h-contents">
+            <header>
+              <h2 id="h-contents" class="type-heading">What's included</h2>
+            </header>
+            <div class="sg-panel sg-table-wrap">
+              <table class="sg-table">
+                <thead><tr><th>File</th><th>What it is</th></tr></thead>
+                <tbody>
+                  <tr><td><code>bt24-ui.css</code></td><td>Tokens, Reboot, every component, the library themes and a curated utility set</td></tr>
+                  <tr><td><code>bt24-ui.js</code></td><td>ES module: Alpine and every BT24 component; Select2, DataTables, Chart.js, flatpickr, Coloris and Swiper load only when a page needs them</td></tr>
+                  <tr><td><code>bt24-ui.iife.js</code></td><td>Classic script for pages moved from the old projects: the same plus jQuery, Select2, DataTables and Chart.js loaded up front as globals (<code>$</code>, <code>DataTable</code>, <code>Chart</code>)</td></tr>
+                  <tr><td><code>partials/components/*.hbs</code></td><td>Handlebars partials with usage notes</td></tr>
+                  <tr><td><code>example.html</code> · <code>README.md</code></td><td>A working page, and the kit reference</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="browsers" class="sg-section" aria-labelledby="h-browsers">
+            <header>
+              <h2 id="h-browsers" class="type-heading">Browsers and accessibility</h2>
+              <p>Current Chrome, Edge, Firefox and Safari (the last two versions), on desktop and mobile. The theme uses OKLCH colour, <code>color-mix()</code>, <code>:has()</code> and cascade layers, so Internet Explorer and old Safari (before 16.4) are not supported.</p>
+            </header>
+            <ul class="grid gap-2 type-small text-ink-2" style="list-style: disc; padding-left: 1.25rem; max-width: 70ch">
+              <li>Every token pair meets WCAG AA contrast in both themes and all modules (measured live on the Foundations page).</li>
+              <li>Every interactive component works with the keyboard alone and has a visible focus ring.</li>
+              <li>Tap targets are at least 24px. Reduced motion removes movement and keeps short fades.</li>
+              <li>Components set the ARIA they need. Your part: write real labels, alt text and headings.</li>
+            </ul>
+          </section>
+        </div>
+
+        <nav class="toc sg-panel p-4 xl:sticky" style="top: calc(var(--ds-topbar-h) + 1rem)" x-data="scrollspy" aria-label="On this page">
+          <p class="toc-title type-label text-ink-3">On this page</p>
+          <a href="#quick-start" x-bind="link">Quick start</a>
+          <a href="#starter" x-bind="link">Starter template</a>
+          <a href="#ways" x-bind="link">Three ways to use it</a>
+          <a href="#contents" x-bind="link">What's included</a>
+          <a href="#browsers" x-bind="link">Browsers and accessibility</a>
+        </nav>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

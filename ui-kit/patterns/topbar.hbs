@@ -1,0 +1,68 @@
+{{!--
+  App shell · topbar: menu button (small screens), breadcrumb, search, notifications, theme and the user menu.
+    {{#> patterns/topbar user="Nusrat Jahan" initials="NJ" role="HR manager" notifications="3" search="Search people, requests…"}}
+      <li><a href="/hr">People</a></li>
+      <li><span aria-current="page">Employees</span></li>
+    {{/patterns/topbar}}
+  The block is the breadcrumb's items (last one is the current page). Or, without a block, pass the trail:
+    home · homeHref · parent · parentHref · page   (page is the current page; parent is optional)
+  links           quick links in place of the breadcrumb: "Account|/account|user-circle;Works|/works|clipboard-list"
+                  (label|href|icon; icons only below 768px). Put the breadcrumb in the page with patterns/crumbs.
+  search          placeholder; leave out for no search. Ctrl/⌘ K focuses it.
+  team · teams    a team switcher: team = current, teams = "Web team;Mobile team" (fires team-change { team })
+  actions         app actions before the icons: "Create task|#dialog:new-task|plus;Log work|log-work.html|clock-plus".
+                  The first is a soft button, the rest are ghost buttons. "#dialog:name" opens that dialog.
+  notifications   unread count (leave out for none)
+  user · initials · role   the signed-in person · showName=true  name and role next to the avatar (≥ 768px)
+  Put it inside <div class="app-header"> so it stays at the top with the incident bar.
+--}}
+<header class="app-topbar">
+  <button type="button" class="btn btn-ghost btn-icon app-menu-btn" @click="openNav()" :aria-expanded="navOpen.toString()" aria-label="Open navigation">{{icon "menu-2"}}</button>
+  {{#if links}}
+  <nav class="app-quick" aria-label="Other apps">
+    {{#each (list links)}}<a class="app-quick-link" href="{{href}}"{{#if icon}} aria-label="{{label}}"{{/if}}>{{#if icon}}{{icon this.icon}}{{/if}}<span>{{label}}</span></a>{{/each}}
+  </nav>
+  {{else if page}}
+  <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="{{homeHref}}">{{home}}</a></li>{{#if parent}}<li><a href="{{parentHref}}">{{parent}}</a></li>{{/if}}<li><span aria-current="page">{{page}}</span></li></ol></nav>
+  {{else if @partial-block}}
+  <nav class="breadcrumb" aria-label="Breadcrumb"><ol>{{> @partial-block}}</ol></nav>
+  {{/if}}
+  <div class="app-topbar-end">
+    {{#if teams}}
+    <label class="app-team">{{icon "users-group"}}<span class="sr-only">Team</span>
+      <select class="select input-sm" aria-label="Team" @change="$dispatch('team-change', { team: $event.target.value })">{{#each (list teams)}}<option{{#if (eq label ../team)}} selected{{/if}}>{{label}}</option>{{/each}}</select>
+    </label>
+    {{/if}}
+    {{#if actions}}
+    <div class="app-actions">
+      {{#each (list actions)}}<a class="btn btn-sm {{#if @first}}btn-soft{{else}}btn-ghost{{/if}}" href="{{href}}" aria-label="{{label}}"
+         @click="if ($el.getAttribute('href').startsWith('#dialog:')) { $event.preventDefault(); $dispatch('dialog:open', $el.getAttribute('href').slice(8)) }">{{#if icon}}{{icon this.icon}}{{/if}}<span>{{label}}</span></a>{{/each}}
+    </div>
+    {{/if}}
+    {{#if search}}
+    <form class="app-search" role="search" @submit.prevent>
+      {{icon "search"}}
+      <input class="input" type="search" x-ref="search" placeholder="{{search}}" aria-label="Search" aria-keyshortcuts="Control+K Meta+K" />
+      <span class="kbd" aria-hidden="true">Ctrl K</span>
+    </form>
+    {{/if}}
+    <button type="button" class="btn btn-ghost btn-icon app-icon-btn" aria-label="Notifications{{#if notifications}}, {{notifications}} unread{{/if}}">{{icon "bell"}}{{#if notifications}}<span class="app-dot" aria-hidden="true">{{notifications}}</span>{{/if}}</button>
+    <button type="button" class="btn btn-ghost btn-icon" @click="$store.ui.toggleTheme()" :aria-label="$store.ui.resolvedTheme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'">
+      <span x-show="$store.ui.resolvedTheme !== 'dark'">{{icon "moon"}}</span><span x-show="$store.ui.resolvedTheme === 'dark'" x-cloak>{{icon "sun"}}</span>
+    </button>
+    {{#if user}}
+    <div class="dropdown" x-data="dropdown">
+      <button type="button" class="app-user{{#if showName}} app-user-named{{/if}}" x-bind="trigger" aria-label="Account: {{user}}">{{> components/avatar name=user initials=initials size="sm"}}{{#if showName}}<span class="app-user-text" aria-hidden="true"><b>{{user}}</b>{{#if role}}<small>{{role}}</small>{{/if}}</span>{{icon "chevron-down" class="app-user-chev"}}{{/if}}</button>
+      <div class="menu menu-end" x-bind="menu" x-cloak>
+        <p class="menu-text"><b class="block text-ink">{{user}}</b>{{#if role}}<span class="type-caption text-ink-3">{{role}}</span>{{/if}}</p>
+        <div class="menu-sep" role="separator"></div>
+        <a class="menu-item" role="menuitem" href="#">{{icon "user"}} Profile</a>
+        <a class="menu-item" role="menuitem" href="#">{{icon "settings"}} Settings</a>
+        <button type="button" class="menu-item" role="menuitem" @click="$store.ui.setDensity($store.ui.density === 'compact' ? 'comfortable' : 'compact')">{{icon "baseline-density-medium"}} <span x-text="$store.ui.density === 'compact' ? 'Comfortable rows' : 'Compact rows'">Compact rows</span></button>
+        <div class="menu-sep" role="separator"></div>
+        <a class="menu-item" role="menuitem" href="#">{{icon "logout"}} Sign out</a>
+      </div>
+    </div>
+    {{/if}}
+  </div>
+</header>

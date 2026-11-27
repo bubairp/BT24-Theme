@@ -1,0 +1,45 @@
+{{!--
+  Drawer (Bootstrap's "offcanvas"): a panel over one edge, for details and longer edits.
+    {{#> components/drawer trigger="Edit details" title="Farhana Akter" confirm="Save changes"}}
+      …form fields…
+    {{/components/drawer}}
+
+  Opening    trigger · triggerVariant · triggerIcon   or   dialog="…" → $dispatch('dialog:open', '…')
+  Placement  placement = end (default, right) | start (left) | top | bottom
+  Size       size = sm | lg | xl   (width for start/end; top/bottom are 22rem tall)
+  Backdrop   backdrop = false → no scrim, the page stays scrollable and usable (non-modal panel)
+             static = true    → Esc and the scrim don't close it
+  Footer     confirm · confirmVariant · cancel · onConfirm
+  Full width below 448px. A modal drawer traps focus; a backdrop=false drawer does not.
+--}}
+<div x-data="dialog({ name: {{#if dialog}}'{{dialog}}'{{else}}null{{/if}}, static: {{#if static}}true{{else}}false{{/if}} })" x-id="['drawer-title']"{{#if class}} class="{{class}}"{{/if}}>
+  {{#if trigger}}<button type="button" class="btn btn-{{#if triggerVariant}}{{triggerVariant}}{{else}}secondary{{/if}}" @click="{{#if (eq backdrop false)}}open = !open{{else}}show(){{/if}}"{{#if (eq backdrop false)}} :aria-expanded="open"{{/if}}>{{#if triggerIcon}}{{icon triggerIcon}}{{/if}}<span>{{trigger}}</span></button>{{/if}}
+  <template x-teleport="body">
+    <div x-show="open" @keydown.escape.prevent.stop="dismiss()">
+      {{#unless (eq backdrop false)}}
+      <div class="scrim" x-show="open" @click="dismiss()"
+           x-transition:enter="ds-enter" x-transition:enter-start="ds-fade" x-transition:enter-end="ds-shown"
+           x-transition:leave="ds-leave" x-transition:leave-start="ds-shown" x-transition:leave-end="ds-fade"></div>
+      {{/unless}}
+      <aside class="drawer{{#if placement}} drawer-{{placement}}{{/if}}{{#if size}} drawer-{{size}}{{/if}}" :class="flinch && 'is-flinching'"
+             role="dialog" aria-modal="{{#if (eq backdrop false)}}false{{else}}true{{/if}}" :aria-labelledby="$id('drawer-title')"
+             x-show="open"{{#unless (eq backdrop false)}} x-trap.inert.noscroll="open"{{/unless}}
+             x-transition:enter="ds-enter" x-transition:enter-start="{{#if (eq placement 'start')}}ds-slide-left{{else if (eq placement 'top')}}ds-slide-down{{else if (eq placement 'bottom')}}ds-slide-up{{else}}ds-slide{{/if}}" x-transition:enter-end="ds-shown"
+             x-transition:leave="ds-leave" x-transition:leave-start="ds-shown" x-transition:leave-end="{{#if (eq placement 'start')}}ds-slide-left{{else if (eq placement 'top')}}ds-slide-down{{else if (eq placement 'bottom')}}ds-slide-up{{else}}ds-slide{{/if}}">
+        <div class="drawer-header">
+          <h2 class="drawer-title" :id="$id('drawer-title')">{{title}}</h2>
+          <button type="button" class="btn btn-ghost btn-sm btn-icon" @click="hide" aria-label="Close">{{icon "x"}}</button>
+        </div>
+        <div class="drawer-body">
+          {{> @partial-block}}
+        </div>
+        {{#if confirm}}
+        <div class="drawer-footer">
+          <button type="button" class="btn btn-secondary" @click="hide">{{#if cancel}}{{cancel}}{{else}}Cancel{{/if}}</button>
+          <button type="button" class="btn btn-{{#if confirmVariant}}{{confirmVariant}}{{else}}primary{{/if}}" @click="{{#if onConfirm}}{{{onConfirm}}}{{else}}$dispatch('confirm'){{/if}}; hide()">{{confirm}}</button>
+        </div>
+        {{/if}}
+      </aside>
+    </div>
+  </template>
+</div>

@@ -1,0 +1,9 @@
+{{!--
+  Page header · one key figure in the title block.
+    {{> patterns/header-cell label="Headcount" value="1,284"}}
+    {{> patterns/header-cell label="Status" value="In review" dot="warning"}}
+    {{> patterns/header-cell label="Open alerts" value="3" note="1 critical"}}
+  label · value · note (small text after the value) · dot ok | info | warning | critical (severity marker)
+  tone   success | warning | danger: colours the value (pair it with words in the note, never colour alone)
+--}}
+<div><dt class="type-label">{{label}}</dt><dd{{#if tone}} data-tone="{{tone}}"{{/if}}>{{#if dot}}<span class="sev sev-{{dot}}" aria-hidden="true"></span>{{/if}}<b>{{value}}</b>{{#if note}} <small>{{note}}</small>{{/if}}</dd></div>

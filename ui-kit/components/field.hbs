@@ -1,0 +1,22 @@
+{{!--
+  Text field (label + input + hint + error)
+    {{> components/field id="email" label="Work email" type="email" placeholder="name@bt24.co" required=true}}
+    {{> components/field id="q" label="Search" icon="search" placeholder="Name, ID or department"}}
+    {{> components/field id="days" label="Leave days" type="number" value="2" suffix="days" error="Only 1.5 days are left this year."}}
+  id (required) · label · type · name (defaults to id) · value · placeholder · hint · error
+  rules     validation rules, e.g. rules="required|email|async:emailFree" (see docs/design-system.md → Validation)
+  required · optional · disabled · readonly · loading (spinner at the end)
+  icon      leading Tabler icon     suffix   trailing unit text ("days", "°C")
+  size      sm      autocomplete · attrs (raw extra attributes on the input)
+--}}
+<div class="field{{#if class}} {{class}}{{/if}}">
+  <label class="label" for="{{id}}">{{label}}{{#if required}}<span class="req" aria-hidden="true">*</span>{{/if}}{{#if optional}}<span class="opt">(optional)</span>{{/if}}</label>
+  {{#if (or this.icon suffix loading)}}<div class="input-group">{{/if}}
+  {{#if this.icon}}<span class="lead">{{icon this.icon}}</span>{{/if}}
+  <input class="input{{#if size}} input-{{size}}{{/if}}" id="{{id}}" name="{{#if name}}{{name}}{{else}}{{id}}{{/if}}" type="{{#if type}}{{type}}{{else}}text{{/if}}"{{#if value}} value="{{value}}"{{/if}}{{#if placeholder}} placeholder="{{placeholder}}"{{/if}}{{#if required}} required{{/if}}{{#if disabled}} disabled{{/if}}{{#if readonly}} readonly{{/if}}{{#if error}} aria-invalid="true"{{/if}}{{#if (or hint error)}} aria-describedby="{{#if hint}}{{id}}-hint{{/if}}{{#if (and hint error)}} {{/if}}{{#if error}}{{id}}-error{{/if}}"{{/if}}{{#if loading}} aria-busy="true"{{/if}}{{#if autocomplete}} autocomplete="{{autocomplete}}"{{/if}}{{#if rules}} data-rules="{{rules}}"{{/if}} {{{attrs}}} />
+  {{#if suffix}}<span class="trail">{{suffix}}</span>{{/if}}
+  {{#if loading}}<span class="trail"><span class="spinner" aria-hidden="true"></span></span>{{/if}}
+  {{#if (or this.icon suffix loading)}}</div>{{/if}}
+  {{#if hint}}<p class="hint" id="{{id}}-hint">{{hint}}</p>{{/if}}
+  {{#if error}}<p class="field-error" id="{{id}}-error">{{icon "alert-circle"}}<span>{{error}}</span></p>{{/if}}
+</div>

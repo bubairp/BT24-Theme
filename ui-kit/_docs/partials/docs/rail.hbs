@@ -1,0 +1,162 @@
+{{!-- Styleguide navigation rail (docs pages only). Grouped like Bootstrap's docs.
+     Groups collapse (the current page's group opens), the active link scrolls into view, "/" focuses the finder.
+     Behaviour: scrollSpy in ui-kit/_docs/js/styleguide.js --}}
+<div class="sg-scrim" x-show="$store.ui.sidebarOpen" x-transition.opacity @click="$store.ui.sidebarOpen = false" x-cloak></div>
+<aside class="sg-rail" :data-open="$store.ui.sidebarOpen" aria-label="Design system" x-data="scrollSpy" @keydown.escape="$store.ui.sidebarOpen = false">
+  <div class="sg-brand">
+    <span class="sg-logo" aria-hidden="true">B24</span>
+    <div class="leading-tight">
+      <p class="font-semibold">BT24 UI</p>
+      <p class="type-caption text-rail-ink-2">Design system</p>
+    </div>
+  </div>
+  <div class="sg-find">
+    {{icon "search"}}
+    <input type="search" class="sg-find-input" placeholder="Find a component" aria-label="Find in the design system"
+           x-model="q" @input="filter()" @keydown.escape.stop="q = ''; filter()" @keydown.enter.prevent="go()" aria-keyshortcuts="/" x-ref="find" />
+    <span class="kbd" aria-hidden="true" x-show="!q">/</span>
+  </div>
+  <nav class="sg-nav" x-ref="nav" @click="$store.ui.sidebarOpen = false">
+    <a href="getting-started.html#quick-start" :aria-current="isActive($el)">{{icon "rocket"}} Getting started</a>
+    <div class="sg-nav-sect" data-group="foundations">
+      <button type="button" class="sg-nav-group" :aria-expanded="isOpen('foundations').toString()" aria-controls="sg-g-foundations" @click.stop="toggle('foundations')">
+        <span>Foundations</span>{{icon "chevron-down" class="sg-nav-chev"}}
+      </button>
+      <div class="sg-nav-items" id="sg-g-foundations" x-show="isOpen('foundations')">
+        <a href="styleguide.html#colour" :aria-current="isActive($el)">{{icon "palette"}} Colour</a>
+        <a href="styleguide.html#modules" :aria-current="isActive($el)">{{icon "layout-sidebar"}} Module colours</a>
+        <a href="styleguide.html#status" :aria-current="isActive($el)">{{icon "alert-circle"}} Status and severity</a>
+        <a href="styleguide.html#type" :aria-current="isActive($el)">{{icon "typography"}} Typography</a>
+        <a href="styleguide.html#spacing" :aria-current="isActive($el)">{{icon "ruler-2"}} Spacing</a>
+        <a href="styleguide.html#density" :aria-current="isActive($el)">{{icon "baseline-density-medium"}} Density</a>
+        <a href="styleguide.html#radius" :aria-current="isActive($el)">{{icon "border-corners"}} Radius</a>
+        <a href="styleguide.html#elevation" :aria-current="isActive($el)">{{icon "stack-2"}} Elevation</a>
+        <a href="styleguide.html#motion" :aria-current="isActive($el)">{{icon "player-play"}} Motion</a>
+        <a href="styleguide.html#icons" :aria-current="isActive($el)">{{icon "icons"}} Icons</a>
+        <a href="styleguide.html#focus" :aria-current="isActive($el)">{{icon "focus-2"}} Focus</a>
+        <a href="styleguide.html#revision" :aria-current="isActive($el)">{{icon "git-commit"}} Revision marks</a>
+      </div>
+    </div>
+    <div class="sg-nav-sect" data-group="layout">
+      <button type="button" class="sg-nav-group" :aria-expanded="isOpen('layout').toString()" aria-controls="sg-g-layout" @click.stop="toggle('layout')">
+        <span>Layout</span>{{icon "chevron-down" class="sg-nav-chev"}}
+      </button>
+      <div class="sg-nav-items" id="sg-g-layout" x-show="isOpen('layout')">
+        <a href="layout.html#breakpoints-layout" :aria-current="isActive($el)">{{icon "devices"}} Breakpoints</a>
+        <a href="layout.html#containers" :aria-current="isActive($el)">{{icon "container"}} Containers</a>
+        <a href="layout.html#grid" :aria-current="isActive($el)">{{icon "layout-grid"}} Grid and columns</a>
+        <a href="layout.html#gutters" :aria-current="isActive($el)">{{icon "space"}} Gutters</a>
+        <a href="layout.html#css-grid" :aria-current="isActive($el)">{{icon "layout-dashboard"}} CSS grid areas</a>
+        <a href="layout.html#z-index" :aria-current="isActive($el)">{{icon "stack-3"}} Z-index</a>
+        <a href="layout.html#utilities" :aria-current="isActive($el)">{{icon "tool"}} Utilities</a>
+      </div>
+    </div>
+    <div class="sg-nav-sect" data-group="content">
+      <button type="button" class="sg-nav-group" :aria-expanded="isOpen('content').toString()" aria-controls="sg-g-content" @click.stop="toggle('content')">
+        <span>Content</span>{{icon "chevron-down" class="sg-nav-chev"}}
+      </button>
+      <div class="sg-nav-items" id="sg-g-content" x-show="isOpen('content')">
+        <a href="content.html#reboot" :aria-current="isActive($el)">{{icon "refresh"}} Reboot</a>
+        <a href="content.html#typography-content" :aria-current="isActive($el)">{{icon "align-left"}} Long-form text</a>
+        <a href="content.html#images" :aria-current="isActive($el)">{{icon "photo"}} Images</a>
+        <a href="content.html#tables" :aria-current="isActive($el)">{{icon "table"}} Tables</a>
+        <a href="content.html#figures" :aria-current="isActive($el)">{{icon "photo-scan"}} Figures</a>
+      </div>
+    </div>
+    <div class="sg-nav-sect" data-group="forms">
+      <button type="button" class="sg-nav-group" :aria-expanded="isOpen('forms').toString()" aria-controls="sg-g-forms" @click.stop="toggle('forms')">
+        <span>Forms</span>{{icon "chevron-down" class="sg-nav-chev"}}
+      </button>
+      <div class="sg-nav-items" id="sg-g-forms" x-show="isOpen('forms')">
+        <a href="form-controls.html#input" :aria-current="isActive($el)">{{icon "forms"}} Form control</a>
+        <a href="form-controls.html#select" :aria-current="isActive($el)">{{icon "selector"}} Select</a>
+        <a href="form-controls.html#textarea" :aria-current="isActive($el)">{{icon "text-wrap"}} Textarea</a>
+        <a href="form-controls.html#checkbox" :aria-current="isActive($el)">{{icon "checkbox"}} Checks and radios</a>
+        <a href="form-controls.html#toggle" :aria-current="isActive($el)">{{icon "toggle-right"}} Switch</a>
+        <a href="form-controls.html#range" :aria-current="isActive($el)">{{icon "adjustments-horizontal"}} Range</a>
+        <a href="form-controls.html#input-group" :aria-current="isActive($el)">{{icon "input-spark"}} Input group</a>
+        <a href="form-controls.html#floating-labels" :aria-current="isActive($el)">{{icon "label"}} Floating labels</a>
+        <a href="form-controls.html#form-layout" :aria-current="isActive($el)">{{icon "layout-rows"}} Form layout</a>
+        <a href="pickers.html#combobox" :aria-current="isActive($el)">{{icon "list-search"}} Combobox</a>
+        <a href="pickers.html#datepicker" :aria-current="isActive($el)">{{icon "calendar-event"}} Date and range</a>
+        <a href="pickers.html#timepicker" :aria-current="isActive($el)">{{icon "clock-hour-4"}} Time picker</a>
+        <a href="pickers.html#colorpicker" :aria-current="isActive($el)">{{icon "color-swatch"}} Colour picker</a>
+        <a href="forms.html#validation" :aria-current="isActive($el)">{{icon "circle-check"}} Validation</a>
+      </div>
+    </div>
+    <div class="sg-nav-sect" data-group="components">
+      <button type="button" class="sg-nav-group" :aria-expanded="isOpen('components').toString()" aria-controls="sg-g-components" @click.stop="toggle('components')">
+        <span>Components</span>{{icon "chevron-down" class="sg-nav-chev"}}
+      </button>
+      <div class="sg-nav-items" id="sg-g-components" x-show="isOpen('components')">
+        <a href="components.html#accordion" :aria-current="isActive($el)">{{icon "layout-list"}} Accordion and collapse</a>
+        <a href="components.html#alerts" :aria-current="isActive($el)">{{icon "alert-circle"}} Alerts</a>
+        <a href="components.html#avatar" :aria-current="isActive($el)">{{icon "user-circle"}} Avatar</a>
+        <a href="components.html#badge" :aria-current="isActive($el)">{{icon "tag"}} Badge</a>
+        <a href="navigation.html#breadcrumb" :aria-current="isActive($el)">{{icon "chevrons-right"}} Breadcrumb</a>
+        <a href="components.html#button" :aria-current="isActive($el)">{{icon "click"}} Buttons and groups</a>
+        <a href="calendar.html#calendar-month" :aria-current="isActive($el)">{{icon "calendar-month"}} Calendar</a>
+        <a href="components.html#card" :aria-current="isActive($el)">{{icon "id"}} Card</a>
+        <a href="carousel.html#carousel" :aria-current="isActive($el)">{{icon "carousel-horizontal"}} Carousel</a>
+        <a href="components.html#close-button" :aria-current="isActive($el)">{{icon "x"}} Close button</a>
+        <a href="overlays.html#drawer" :aria-current="isActive($el)">{{icon "layout-sidebar-right"}} Drawer (offcanvas)</a>
+        <a href="navigation.html#dropdown" :aria-current="isActive($el)">{{icon "menu-2"}} Dropdowns</a>
+        <a href="components.html#list-group" :aria-current="isActive($el)">{{icon "list"}} List group</a>
+        <a href="overlays.html#modal" :aria-current="isActive($el)">{{icon "app-window"}} Modal</a>
+        <a href="components.html#navbar" :aria-current="isActive($el)">{{icon "layout-navbar"}} Navbar and nav</a>
+        <a href="navigation.html#pagination" :aria-current="isActive($el)">{{icon "dots"}} Pagination</a>
+        <a href="overlays.html#popover" :aria-current="isActive($el)">{{icon "message-2"}} Popovers</a>
+        <a href="components.html#progress" :aria-current="isActive($el)">{{icon "progress"}} Progress</a>
+        <a href="components.html#scrollspy" :aria-current="isActive($el)">{{icon "list-details"}} Scrollspy</a>
+        <a href="components.html#spinners" :aria-current="isActive($el)">{{icon "loader-2"}} Spinners and placeholders</a>
+        <a href="navigation.html#tabs" :aria-current="isActive($el)">{{icon "versions"}} Tabs</a>
+        <a href="overlays.html#toast" :aria-current="isActive($el)">{{icon "bell"}} Toasts</a>
+        <a href="overlays.html#tooltip" :aria-current="isActive($el)">{{icon "message-dots"}} Tooltips</a>
+      </div>
+    </div>
+    <div class="sg-nav-sect" data-group="data">
+      <button type="button" class="sg-nav-group" :aria-expanded="isOpen('data').toString()" aria-controls="sg-g-data" @click.stop="toggle('data')">
+        <span>Data</span>{{icon "chevron-down" class="sg-nav-chev"}}
+      </button>
+      <div class="sg-nav-items" id="sg-g-data" x-show="isOpen('data')">
+        <a href="data-table.html#datatable" :aria-current="isActive($el)">{{icon "table"}} Data table</a>
+        <a href="data-table.html#datatable-server" :aria-current="isActive($el)">{{icon "database"}} Server-side table</a>
+        <a href="data-table.html#legacy" :aria-current="isActive($el)">{{icon "history"}} Old project code</a>
+        <a href="charts.html#chart-colour" :aria-current="isActive($el)">{{icon "palette"}} Chart colour</a>
+        <a href="charts.html#stat-tiles" :aria-current="isActive($el)">{{icon "number"}} Stat tiles</a>
+        <a href="charts.html#line" :aria-current="isActive($el)">{{icon "chart-line"}} Line and area</a>
+        <a href="charts.html#bar" :aria-current="isActive($el)">{{icon "chart-bar"}} Bar and waterfall</a>
+        <a href="charts.html#part-to-whole" :aria-current="isActive($el)">{{icon "chart-donut"}} Donut, pie, funnel</a>
+        <a href="charts.html#distribution" :aria-current="isActive($el)">{{icon "chart-dots"}} Scatter and radar</a>
+        <a href="charts.html#telemetry-charts" :aria-current="isActive($el)">{{icon "activity"}} Gauge, live, timeline</a>
+        <a href="charts.html#chart-states" :aria-current="isActive($el)">{{icon "loader-2"}} Chart states</a>
+      </div>
+    </div>
+    <div class="sg-nav-sect" data-group="patterns">
+      <button type="button" class="sg-nav-group" :aria-expanded="isOpen('patterns').toString()" aria-controls="sg-g-patterns" @click.stop="toggle('patterns')">
+        <span>Patterns</span>{{icon "chevron-down" class="sg-nav-chev"}}
+      </button>
+      <div class="sg-nav-items" id="sg-g-patterns" x-show="isOpen('patterns')">
+        <a href="patterns.html#page-templates" :aria-current="isActive($el)">{{icon "files"}} Full-page templates</a>
+        <a href="patterns.html#app-shell" :aria-current="isActive($el)">{{icon "layout-sidebar"}} App shell</a>
+        <a href="patterns.html#page-header" :aria-current="isActive($el)">{{icon "id-badge-2"}} Page header</a>
+        <a href="patterns.html#list-detail" :aria-current="isActive($el)">{{icon "layout-sidebar-right"}} List and detail panel</a>
+        <a href="patterns.html#states" :aria-current="isActive($el)">{{icon "file-off"}} Empty and error states</a>
+        <a href="patterns.html#dashboard" :aria-current="isActive($el)">{{icon "layout-dashboard"}} Dashboard</a>
+        <a href="patterns.html#incident" :aria-current="isActive($el)">{{icon "flame"}} Incident mode</a>
+        <a href="patterns.html#kanban" :aria-current="isActive($el)">{{icon "layout-kanban"}} Kanban board</a>
+        <a href="patterns.html#form-page" :aria-current="isActive($el)">{{icon "forms"}} Form page</a>
+      </div>
+    </div>
+    <div class="sg-nav-sect" data-group="next-phase">
+      <button type="button" class="sg-nav-group" :aria-expanded="isOpen('next-phase').toString()" aria-controls="sg-g-next-phase" @click.stop="toggle('next-phase')">
+        <span>Next phase</span>{{icon "chevron-down" class="sg-nav-chev"}}
+      </button>
+      <div class="sg-nav-items" id="sg-g-next-phase" x-show="isOpen('next-phase')">
+        <span class="is-soon">{{icon "files"}} Sample pages <small>Phase 5</small></span>
+      </div>
+    </div>
+    <p class="sg-nav-empty" x-show="q && !matches" x-cloak>Nothing matches “<span x-text="q"></span>”.</p>
+  </nav>
+  <p class="sg-rail-foot">v0.4 · Phase 4 · Patterns</p>
+</aside>

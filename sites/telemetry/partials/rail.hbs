@@ -1,0 +1,16 @@
+{{!--
+  Telemetry navigation rail.   {{> telemetry/rail current="devices"}}
+  current = overview | devices | alerts | incidents | metrics | logs | sites | rules
+--}}
+{{#> patterns/rail product="Telemetry" app="telemetry" suiteHref="../../{app}/pages/index.html" note="Live · 4,812 devices" current=current}}
+  {{> patterns/rail-group label="Monitor"}}
+  {{> patterns/rail-link href="index.html" icon="layout-dashboard" label="Overview" current=(eq current "overview")}}
+  {{> patterns/rail-link href="device.html" icon="router" label="Devices" current=(eq current "devices")}}
+  {{> patterns/rail-link href="#" icon="bell" label="Alerts" count="2" alert=true current=(eq current "alerts")}}
+  {{> patterns/rail-link href="#" icon="flame" label="Incidents" current=(eq current "incidents")}}
+  {{> patterns/rail-link href="#" icon="chart-line" label="Metrics" current=(eq current "metrics")}}
+  {{> patterns/rail-link href="#" icon="file-text" label="Logs" current=(eq current "logs")}}
+  {{> patterns/rail-group label="Configure"}}
+  {{> patterns/rail-link href="#" icon="map-pin" label="Sites" current=(eq current "sites")}}
+  {{> patterns/rail-link href="#" icon="adjustments" label="Alert rules" current=(eq current "rules")}}
+{{/patterns/rail}}

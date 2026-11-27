@@ -1,0 +1,19 @@
+{{!--
+  Incident mode · the bar under the topbar while an incident is open (Telemetry).
+    {{> patterns/incident-bar room="/telemetry/incidents/INC-0412" me="Rafiq Islam"}}
+  Driven by $store.incident:
+    $store.incident.start({ ref: 'INC-0412', severity: 'critical', title: '…', startedAt: '2026-11-26T14:02' })
+  or render <html data-incident="critical" data-incident-ref="INC-0412" data-incident-title="…" data-incident-started="…">.
+  room  link to the incident room (timeline, chat, runbook)      me  the person who acknowledges from this bar
+  severity  critical → solid red bar · major → amber. Resolve ends incident mode.
+--}}
+<div class="incident-bar" role="region" aria-label="Open incident" x-show="$store.incident.active" x-cloak :data-severity="$store.incident.severity">
+  <p class="incident-bar-id"><span class="sev sev-critical" aria-hidden="true"></span><span x-text="`${$store.incident.ref} · ${$store.incident.severity}`"></span></p>
+  <p class="incident-bar-title" x-text="$store.incident.title"></p>
+  <p class="incident-bar-clock">Started <span x-text="$store.incident.startedLabel"></span> · <span x-text="$store.incident.elapsed"></span> · <span x-text="$store.incident.owner ? `Owner: ${$store.incident.owner}` : 'No owner yet'"></span></p>
+  <div class="incident-bar-actions">
+    <button type="button" class="btn btn-sm btn-solid" x-show="!$store.incident.owner" @click="$store.incident.acknowledge('{{#if me}}{{me}}{{else}}You{{/if}}')">{{icon "hand-stop"}}<span>Acknowledge</span></button>
+    {{#if room}}<a class="btn btn-sm" href="{{room}}">{{icon "door-enter"}}<span>Incident room</span></a>{{/if}}
+    <button type="button" class="btn btn-sm" @click="$store.incident.resolve(); toast({ title: `${$store.incident.ref} resolved`, message: `Open for ${$store.incident.elapsed}`, tone: 'success' })">{{icon "circle-check"}}<span>Resolve</span></button>
+  </div>
+</div>

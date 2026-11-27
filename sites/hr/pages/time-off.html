@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en" data-module-fixed="hr">
+<head>
+  {{> layouts/head title="Time-offs · BT24 HR"}}
+</head>
+<body class="app" x-data="appShell" :data-rail="rail" :data-nav="navOpen && 'open'">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:px-3 focus:py-2 focus:rounded-sm">Skip to content</a>
+  {{!-- HR · My time-offs. Structure from the live HR app; entries are illustrative. --}}
+  {{> hr/rail current="time-off"}}
+  <div class="app-main">
+    <div class="app-header">{{> hr/topbar}}</div>
+
+    <main id="main" class="app-content" tabindex="-1">
+      {{> hr/crumbs page="Time-offs" parent="My requests" parentHref="requests.html"}}
+      {{#> patterns/page-header title="Time-offs" desc="Part of a day away: arriving late, leaving early, or a break in the middle. An approved time-off isn't counted as late or short."
+            primary="Apply for time-off" primaryIcon="plus" primaryAction="$dispatch('dialog:open', 'apply-timeoff')" cells="3"}}
+        {{> patterns/header-cell label="Used this month" value="0 of 10"}}
+        {{> patterns/header-cell label="Waiting" value="0"}}
+        {{> patterns/header-cell label="Late minutes left" value="3:49" note="of 4:10"}}
+      {{/patterns/page-header}}
+
+      <div class="dash">
+        {{#> patterns/dash-section id="h-active" title="Upcoming and waiting" caption="Time-offs from today on" panel=true}}
+          {{> patterns/state kind="empty" size="sm" icon="hourglass" title="No time-offs coming up" text="Know you'll be late or need to leave early? Apply before the day, so it isn't counted against you." action="Apply for time-off" actionIcon="plus" actionVariant="secondary" actionAction="$dispatch('dialog:open', 'apply-timeoff')"}}
+        {{/patterns/dash-section}}
+
+        {{#> components/datatable id="timeoff-history" title="Earlier time-offs" caption="2026" noun="time-off,time-offs"
+              opts="pageSize: 10, sort: 'date', dir: 'desc', exports: ['csv'], emptyTitle: 'No earlier time-offs'"}}
+          <script type="application/json">{
+            "columns": [
+              { "key": "date", "label": "Date", "type": "date" },
+              { "key": "kind", "label": "Type", "filter": true },
+              { "key": "window", "label": "Away" },
+              { "key": "reason", "label": "Reason", "priority": 6 },
+              { "key": "applied", "label": "Applied", "type": "date", "priority": 7 },
+              { "key": "status", "label": "Status", "type": "status", "filter": true, "statuses": {
+                "approved": { "label": "Approved", "tone": "success" }, "rejected": { "label": "Not approved", "tone": "danger" }, "cancelled": { "label": "Cancelled", "tone": "neutral" } } }
+            ],
+            "rows": [
+              { "id": "TO-41", "date": "2026-10-09", "kind": "Late arrival", "window": "10:00 AM – 12:00 PM", "reason": "Passport office appointment", "applied": "2026-10-06", "status": "approved" },
+              { "id": "TO-37", "date": "2026-09-15", "kind": "Early departure", "window": "5:00 PM – 7:00 PM", "reason": "Child's school event", "applied": "2026-09-14", "status": "approved" },
+              { "id": "TO-30", "date": "2026-08-07", "kind": "Break during the day", "window": "1:30 PM – 3:00 PM", "reason": "Doctor's appointment", "applied": "2026-08-07", "status": "rejected" }
+            ]
+          }</script>
+        {{/components/datatable}}
+      </div>
+
+      {{#> components/modal dialog="apply-timeoff" title="Apply for time-off" desc="Your attendance approver decides; you'll get a notification." size="lg" noFooter=true}}
+        <form class="grid gap-4" novalidate x-data="formValidation({ onSubmit(data) { $dispatch('dialog:close', 'apply-timeoff'); toast({ title: 'Time-off applied', message: `${data.kind} · waiting for your approver`, tone: 'success' }) } })">
+          <div class="grid gap-4 sm:grid-cols-2">
+            {{> components/datepicker id="to-date" name="date" label="Date" required=true value="2026-11-27" disabledWeekdays="0"}}
+            {{#> components/select id="to-kind" name="kind" label="Type" required=true}}<option value="">Choose a type</option><option>Late arrival</option><option>Early departure</option><option>Break during the day</option>{{/components/select}}
+          </div>
+          <fieldset class="grid gap-3">
+            <legend class="label">Your shift that day</legend>
+            <p class="hint -mt-1">Day shift · 10:00 AM to 7:00 PM</p>
+            <div class="grid gap-4 sm:grid-cols-2">
+              {{> components/timepicker id="to-in" name="in" label="Expected in" value="10:00" hour12=true step=15 required=true}}
+              {{> components/timepicker id="to-out" name="out" label="Expected out" value="19:00" hour12=true step=15 required=true}}
+            </div>
+          </fieldset>
+          {{> components/textarea id="to-reason" name="reason" label="Reason" required=true rows="3" maxlength="200"}}
+          <div class="flex flex-wrap justify-end gap-2 pt-2">
+            <button type="button" class="btn btn-secondary" @click="$dispatch('dialog:close', 'apply-timeoff')">Cancel</button>
+            <button type="submit" class="btn btn-primary">Apply for time-off</button>
+          </div>
+        </form>
+      {{/components/modal}}
+    </main>
+  </div>
+  {{> components/toast-region}}
+</body>
+</html>

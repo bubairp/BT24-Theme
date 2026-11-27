@@ -1,0 +1,14 @@
+{{!--
+  Toggle (switch). Takes effect immediately; use a checkbox when the choice is saved with a form button.
+    {{> components/toggle id="alerts" label="Offline alerts" desc="Email the on-call engineer when a device goes offline." on=true name="alerts"}}
+  id · label · desc · on · disabled · loading (saving) · name (adds a hidden input for forms)
+  Listen for changes:  @toggle-change="save($event.detail.value)"
+--}}
+<div class="switch-row{{#if class}} {{class}}{{/if}}" x-data="toggle({{#if on}}true{{else}}false{{/if}})">
+  <button class="switch" x-bind="control" id="{{id}}"{{#if desc}} aria-describedby="{{id}}-desc"{{/if}}{{#if disabled}} disabled{{/if}}{{#if loading}} aria-busy="true"{{/if}} aria-checked="{{#if on}}true{{else}}false{{/if}}"></button>
+  <span class="check-text">
+    <label for="{{id}}"{{#if disabled}} style="color: var(--ds-ink-3)"{{/if}}>{{label}}</label>
+    {{#if desc}}<span class="check-desc" id="{{id}}-desc">{{desc}}</span>{{/if}}
+  </span>
+  {{#if name}}<input type="hidden" name="{{name}}" :value="on ? '1' : '0'" />{{/if}}
+</div>

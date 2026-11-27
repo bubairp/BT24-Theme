@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en" data-module-fixed="hr">
+<head>
+  {{> layouts/head title="Dashboard · BT24 HR"}}
+</head>
+<body class="app" x-data="appShell" :data-rail="rail" :data-nav="navOpen && 'open'">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:px-3 focus:py-2 focus:rounded-sm">Skip to content</a>
+  {{!-- HR · employee dashboard. Structure from the live HR app; people, dates and numbers are illustrative. --}}
+  {{> hr/rail current="dashboard"}}
+  <div class="app-main">
+    <div class="app-header">{{> hr/topbar}}</div>
+
+    <main id="main" class="app-content" tabindex="-1"
+          x-data="{
+            /* Today, in seconds since midnight. Illustrative: a backend sends these; the clock runs live.
+               Preview another moment with ?desk=8:12 (desk time so far) in the address. */
+            now: 52920, inAt: 36720, lateAfter: 37800, shiftEnd: 68400, logged: 16860, desk: 12660, target: 28800, standard: 30600,
+            outAt: null,
+            hms(t) { t = Math.max(0, Math.floor(t)); return [Math.floor(t / 3600), Math.floor(t / 60) % 60, t % 60].map((n) => String(n).padStart(2, '0')).join(':') },
+            hm(t) { t = Math.max(0, Math.floor(t / 60)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}` },
+            clock(t) { const m = Math.floor(t / 60), h = Math.floor(m / 60) % 24; return `${h % 12 || 12}:${String(m % 60).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}` },
+            get late() { return Math.max(0, Math.round((this.inAt - this.lateAfter) / 60)) },
+            get left() { return Math.max(0, this.target - this.desk) },
+            get extra() { return Math.max(0, this.desk - this.target) },
+            get done() { return this.desk >= this.target },
+            get deskShare() { return Math.round(this.desk / Math.max(1, this.logged) * 100) },
+            signOff() {
+              this.outAt = this.now
+              toast(this.done
+                ? { title: `Signed off at ${this.clock(this.outAt)}`, message: `Target met · desk ${this.hm(this.desk)} of 8:00`, tone: 'success' }
+                : { title: `Signed off at ${this.clock(this.outAt)}`, message: `${this.hm(this.left)} short of the 8:00 target · sign off again later to update`, tone: 'warning' })
+            },
+            init() {
+              const d = new URLSearchParams(location.search).get('desk')
+              if (d) { const [h, m] = d.split(':').map(Number); const add = (h * 60 + m) * 60 - this.desk; this.desk += add; this.logged += add; this.now += add }
+              setInterval(() => { this.now++; this.logged++; this.desk++ }, 1000)
+            }
+          }">
+      {{> hr/crumbs page="Dashboard"}}
+
+      {{> patterns/page-header title="Thursday, 26 November" plain=true desc="Day shift · 10:00 AM to 7:00 PM · standard desk time 8:30"}}
+
+      {{!-- Today: the clock and the one action --}}
+      <section aria-labelledby="h-today" class="mb-6">
+        <h2 id="h-today" class="sr-only">Today</h2>
+        <dl class="today">
+          <div :data-tone="done ? 'success' : late ? 'warning' : null">
+            {{icon "clock" class="today-icon"}}
+            <dt class="type-label">In / out</dt>
+            <dd><span x-text="clock(inAt)">10:12 AM</span> <small x-text="outAt ? `/ ${clock(outAt)}` : '/ still in'">/ still in</small></dd>
+            <p class="today-status" x-show="!late">{{icon "circle-check"}}<span>On time · shift starts 10:00 AM</span></p>
+            <p class="today-status" x-show="late" x-cloak>{{icon "clock-exclamation"}}<span x-text="`Late by ${late} min · counts after 10:30 AM`"></span></p>
+          </div>
+          <div :data-tone="done ? 'success' : deskShare < 70 ? 'warning' : null">
+            {{icon "history" class="today-icon"}}
+            <dt class="type-label">Logged / desk</dt>
+            <dd><span x-text="hm(logged)">4:41</span> <small x-text="`/ ${hm(desk)} at your desk`">/ 3:31 at your desk</small></dd>
+            <p class="today-status"><span x-text="`${deskShare}% of your logged time is desk time`">75% of your logged time is desk time</span></p>
+          </div>
+          <div :data-tone="done ? 'success' : now > shiftEnd ? 'warning' : 'accent'">
+            <span class="today-icon-slot" x-show="!done">{{icon "hourglass" class="today-icon"}}</span><span class="today-icon-slot" x-show="done" x-cloak>{{icon "plus" class="today-icon"}}</span>
+            <dt class="type-label" x-text="done ? 'Extra hours' : 'Time left'">Time left</dt>
+            <dd class="num" x-text="done ? `+${hms(extra)}` : hms(left)">04:29:00</dd>
+            <div class="today-bar" role="progressbar" aria-label="Desk time towards the 8:00 target" aria-valuemin="0" :aria-valuemax="target" :aria-valuenow="Math.min(desk, target)" :aria-valuetext="`${hm(desk)} of 8:00`" x-show="!done"><span :style="`--value: ${Math.min(100, desk / target * 100)}%`"></span></div>
+            <p class="today-status">
+              <span x-show="done" x-cloak>{{icon "circle-check"}}</span>
+              <span x-text="done ? `Target met · desk ${hm(desk)} of 8:00${desk >= standard ? ' · 8:30 standard reached' : ''}` : `Desk ${hm(desk)} of 8:00`">Desk 3:31 of 8:00</span>
+            </p>
+          </div>
+          <div class="today-action" :data-tone="done ? 'success' : 'warning'">
+            {{icon "logout" class="today-icon"}}
+            <dt class="type-label">Attendance</dt>
+            <dd class="mt-1"><button type="button" class="btn w-full" :class="done ? 'btn-success' : 'btn-warning'" @click="signOff()">{{icon "logout"}}<span>Sign off</span></button></dd>
+            <p class="today-status" x-show="outAt" x-cloak><span x-text="`Out at ${clock(outAt)} · sign off again to update`"></span></p>
+            <p class="today-status" x-show="!outAt && !done"><span>Leaving now counts as a short day</span></p>
+          </div>
+        </dl>
+      </section>
+
+      <div class="dash-grid">
+        {{#> patterns/dash-section id="d-cal" title="Holidays and leave" caption="Your team · Kolkata office" span="8"}}
+          {{#> components/calendar id="team-cal" title="Team calendar" caption="Engineering" bare=false
+                opts="view: 'month', views: ['month', 'list'], date: '2026-11-26', weekend: [0]"}}
+            <script type="application/json">{
+              "types": {
+                "leave": { "label": "Leave", "slot": 3 },
+                "timeoff": { "label": "Time-off", "slot": 2 },
+                "meeting": { "label": "Meeting day", "slot": 1 }
+              },
+              "statuses": { "pending": "Pending", "partial": "Partly approved", "approved": "Approved" },
+              "holidays": [{ "date": "2026-11-08", "title": "Kali Puja" }, { "date": "2026-12-25", "title": "Christmas Day" }],
+              "offDays": ["2026-11-14", "2026-11-28", "2026-12-12", "2026-12-26"],
+              "events": [
+                { "id": "M-1", "title": "Monthly meeting", "start": "2026-11-07", "allDay": true, "type": "meeting" },
+                { "id": "M-2", "title": "Monthly meeting", "start": "2026-12-05", "allDay": true, "type": "meeting" },
+                { "id": "E-1", "title": "Priya Das", "start": "2026-11-03", "allDay": true, "type": "leave", "status": "approved" },
+                { "id": "E-2", "title": "Sourav Ghosh", "start": "2026-11-04", "allDay": true, "type": "leave", "status": "approved" },
+                { "id": "E-3", "title": "Ishita Roy", "start": "2026-11-09", "allDay": true, "type": "leave", "status": "approved" },
+                { "id": "E-4", "title": "Ankit Saha", "start": "2026-11-09", "allDay": true, "type": "leave", "status": "approved" },
+                { "id": "E-5", "title": "Debjani Paul", "start": "2026-11-11", "allDay": true, "type": "leave", "status": "approved" },
+                { "id": "E-6", "title": "Arjun Mitra (you)", "start": "2026-11-11", "allDay": true, "type": "leave", "status": "approved" },
+                { "id": "E-7", "title": "Rohan Dutta", "start": "2026-11-11", "allDay": true, "type": "leave", "status": "approved" },
+                { "id": "E-8", "title": "Kunal Sen", "start": "2026-11-11", "allDay": true, "type": "timeoff", "status": "approved" },
+                { "id": "E-9", "title": "Ankit Saha", "start": "2026-11-25", "allDay": true, "type": "leave", "status": "approved" },
+                { "id": "E-10", "title": "Sourav Ghosh", "start": "2026-11-26", "allDay": true, "type": "timeoff", "status": "partial" },
+                { "id": "E-11", "title": "Nilanjana Bose", "start": "2026-11-26", "end": "2026-11-28", "allDay": true, "type": "leave", "status": "pending" },
+                { "id": "E-12", "title": "Rohan Dutta", "start": "2026-11-30", "end": "2026-12-03", "allDay": true, "type": "leave", "status": "approved" }
+              ]
+            }</script>
+          {{/components/calendar}}
+        {{/patterns/dash-section}}
+
+        <div class="dash-span-4 grid gap-6 content-start">
+          {{#> patterns/dash-section id="d-bal" title="My leave balance" caption="Reconciled 3 Nov 2026" link="Leaves" href="leaves.html" panel=true}}
+            <ul class="list-group">
+              <li class="list-item"><span class="list-item-text"><span>Casual leave</span><span class="meta">CL</span></span><b class="num">1</b></li>
+              <li class="list-item"><span class="list-item-text"><span>Sick leave</span><span class="meta">Sick, and 4.5 days carried over</span></span><b class="num">8.5</b></li>
+              <li class="list-item"><span class="list-item-text"><span>Special leave</span><span class="meta">SPL</span></span><b class="num">1</b></li>
+              <li class="list-item"><span class="list-item-text"><span class="font-semibold">Available</span><span class="meta">Nothing waiting for approval</span></span><b class="num">10.5 days</b></li>
+            </ul>
+          {{/patterns/dash-section}}
+          {{#> patterns/dash-section id="d-wait" title="Waiting on approvers" caption="7 requests · the latest 3" link="All requests" href="requests.html" panel=true}}
+            <ul class="list-group">
+              <li><a class="list-item" href="requests.html"><span class="list-item-text"><span>Idle to working time · 7 min</span><span class="meta">25 Nov · attendance approver</span></span>{{> components/badge label="Pending" tone="warning" dot="warning"}}</a></li>
+              <li><a class="list-item" href="requests.html"><span class="list-item-text"><span>Idle to working time · 20 min</span><span class="meta">24 Nov · attendance approver</span></span>{{> components/badge label="Pending" tone="warning" dot="warning"}}</a></li>
+              <li><a class="list-item" href="requests.html"><span class="list-item-text"><span>Idle to working time · 9 min</span><span class="meta">23 Nov · attendance approver</span></span>{{> components/badge label="Pending" tone="warning" dot="warning"}}</a></li>
+            </ul>
+          {{/patterns/dash-section}}
+        </div>
+      </div>
+    </main>
+  </div>
+  {{> components/toast-region}}
+</body>
+</html>

@@ -1,0 +1,14 @@
+{{!--
+  Colour picker, powered by Coloris: colour area, hue slider, 16 BT24 swatches, hex field.
+    {{> components/colorpicker id="label-colour" label="Label colour" value="#894095"}}
+  id · label · name (id) · value (hex) · hint · noSample (hide the readability preview)
+  Shows which text colour stays readable on the choice (AA check).
+  Listen: @color-change="…$event.detail.value…"
+--}}
+<div class="field{{#if class}} {{class}}{{/if}}" x-data="colorpicker({ value: '{{#if value}}{{value}}{{else}}#0467A8{{/if}}' })">
+  <label class="label" for="{{id}}">{{label}}</label>
+  <input x-ref="input" id="{{id}}" name="{{#if name}}{{name}}{{else}}{{id}}{{/if}}" class="input" type="text" data-coloris{{#if rules}} data-rules="{{rules}}"{{/if}} spellcheck="false" autocomplete="off" value="{{#if value}}{{value}}{{else}}#0467A8{{/if}}" aria-describedby="{{id}}-advice{{#if hint}} {{id}}-hint{{/if}}" />
+  {{#unless noSample}}<div class="color-sample" :style="`background: ${valid ? value : 'transparent'}; color: ${textColour}`" aria-hidden="true">Payroll · Finance</div>{{/unless}}
+  <p class="hint" id="{{id}}-advice" x-text="textAdvice" aria-live="polite"></p>
+  {{#if hint}}<p class="hint" id="{{id}}-hint">{{hint}}</p>{{/if}}
+</div>

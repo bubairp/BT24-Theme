@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en" data-module-fixed="tasks">
+<head>
+  {{> layouts/head title="Docs · BT24 Works"}}
+</head>
+<body class="app" x-data="appShell" :data-rail="rail" :data-nav="navOpen && 'open'">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:px-3 focus:py-2 focus:rounded-sm">Skip to content</a>
+  {{!-- Works · Docs. Structure from the live Works app; people, projects and numbers are illustrative. --}}
+  {{> works/rail}}
+  <div class="app-main">
+    <div class="app-header">{{> works/topbar}}</div>
+    <main id="main" class="app-content" tabindex="-1">
+      {{> works/crumbs page="Docs" parent="Web team" parentHref="index.html"}}
+      {{> patterns/page-header title="Docs" plain=true desc="Specs, data models, guides and runbooks, kept with the projects they belong to."
+            primary="Add document" primaryIcon="plus" primaryAction="toast({ title: 'Add document', message: 'Upload a file or write a page', tone: 'info' })"}}
+
+      <div class="docs" x-data="{ q: '', project: '', tag: '', view: 'list', docs: [{'tag': 'ERD', 'name': 'CMS data model', 'version': 'v1.0', 'by': 'Priya Das', 'updated': '2026-04-25', 'project': 'CMS Core'}, {'tag': 'Spec', 'name': 'AI assistant: product spec', 'version': 'v2.3', 'by': 'Arjun Mitra', 'updated': '2026-11-20', 'project': 'Project Intake'}, {'tag': 'Guide', 'name': 'Brand voice guide', 'version': 'v1.1', 'by': 'Ishita Roy', 'updated': '2026-10-02', 'project': 'Company Website'}, {'tag': 'Spec', 'name': 'Studio plugin: component API', 'version': 'v0.9', 'by': 'Sourav Ghosh', 'updated': '2026-11-12', 'project': 'Studio Plugin'}, {'tag': 'Runbook', 'name': 'Release checklist', 'version': 'v3.0', 'by': 'Sourav Ghosh', 'updated': '2026-09-18', 'project': 'Laravel Support'}],
+           get shown() { return this.docs.filter((d) => (!this.project || d.project === this.project) && (!this.tag || d.tag === this.tag) && (!this.q || d.name.toLowerCase().includes(this.q.toLowerCase()))) },
+           count(f, v) { return this.docs.filter((d) => d[f] === v).length },
+           date(s) { const d = new Date(s); return `${d.getDate()} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()]} ${d.getFullYear()}` } }">
+        <aside class="docs-side card" aria-label="Filter documents">
+          <div class="card-body grid gap-4">
+            {{> components/field id="d-q" label="Find" icon="search" placeholder="Document name" attrs='x-model="q"'}}
+            <p class="type-caption text-ink-3" x-text="`${shown.length} of ${docs.length} documents`"></p>
+            <nav aria-label="Projects"><h2 class="type-label text-ink-3 mb-2">Project</h2>
+              <div class="nav nav-vertical">
+                <a href="#" class="nav-link" :aria-current="!project && 'page'" @click.prevent="project = ''">All projects <span class="ml-auto num text-ink-3" x-text="docs.length"></span></a>
+                <template x-for="p in [...new Set(docs.map((d) => d.project))]" :key="p"><a href="#" class="nav-link" :aria-current="project === p && 'page'" @click.prevent="project = p">{{icon "folder"}}<span x-text="p"></span><span class="ml-auto num text-ink-3" x-text="count('project', p)"></span></a></template>
+              </div>
+            </nav>
+            <nav aria-label="Tags"><h2 class="type-label text-ink-3 mb-2">Tag</h2>
+              <div class="flex flex-wrap gap-1">
+                <template x-for="t in [...new Set(docs.map((d) => d.tag))]" :key="t"><button type="button" class="badge docs-tag" :aria-pressed="(tag === t).toString()" @click="tag = tag === t ? '' : t"><span x-text="t"></span> <span class="num" x-text="count('tag', t)"></span></button></template>
+              </div>
+            </nav>
+          </div>
+        </aside>
+        <section class="docs-main" aria-label="Documents">
+          <div class="flex items-center justify-end gap-2 mb-3">
+            <div class="segmented" role="group" aria-label="View"><button type="button" :aria-pressed="(view === 'list').toString()" @click="view = 'list'">{{icon "list"}} List</button><button type="button" :aria-pressed="(view === 'cards').toString()" @click="view = 'cards'">{{icon "layout-grid"}} Cards</button></div>
+          </div>
+          <div class="table-wrap" x-show="view === 'list'">
+            <table class="table">
+              <caption class="sr-only">Documents</caption>
+              <thead><tr><th scope="col">Tag</th><th scope="col">Name</th><th scope="col">Version</th><th scope="col">Updated by</th><th scope="col">Updated</th></tr></thead>
+              <tbody>
+                <template x-for="d in shown" :key="d.name"><tr><td><span class="badge" x-text="d.tag"></span></td><td><a class="task-title-link font-medium" href="#" x-text="d.name"></a><span class="block type-caption text-ink-3" x-text="d.project"></span></td><td class="type-id" x-text="d.version"></td><td x-text="d.by"></td><td class="num" x-text="date(d.updated)"></td></tr></template>
+              </tbody>
+            </table>
+            <template x-if="!shown.length"><div class="state state-sm"><span class="state-mark" aria-hidden="true">{{icon "file-search"}}</span><p class="state-title">No documents match</p><p class="state-text">Try another project or tag.</p></div></template>
+          </div>
+          <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" x-show="view === 'cards'" x-cloak>
+            <template x-for="d in shown" :key="d.name"><a class="card card-link docs-card" href="#"><div class="card-body"><span class="badge justify-self-start" x-text="d.tag"></span><p class="font-semibold" x-text="d.name"></p><p class="type-caption text-ink-3" x-text="`${d.project} · ${d.version} · ${d.by}, ${date(d.updated)}`"></p></div></a></template>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+  {{> works/create-task}}
+  {{> components/toast-region}}
+</body>
+</html>

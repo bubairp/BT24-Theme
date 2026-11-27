@@ -1,0 +1,100 @@
+/* ==========================================================================
+   BT24 UI · Base: document defaults and browser surfaces
+   ========================================================================== */
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    font-size: 100%;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-size-adjust: 100%;
+    scrollbar-color: var(--ds-line-strong) transparent;
+  }
+
+  body {
+    background: var(--ds-canvas);
+    color: var(--ds-ink);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    font-variant-numeric: tabular-nums;
+    caret-color: var(--ds-accent);
+  }
+
+  h1, h2, h3, h4 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+
+  a { text-underline-offset: 3px; text-decoration-thickness: 1px; }
+
+  ::selection { background: var(--ds-accent-soft); color: var(--ds-accent-ink); }
+
+  /* Focus: a 2px module-accent outline on every focusable element (≥ 3:1 both themes) */
+  :focus-visible {
+    outline: 2px solid var(--ds-ring);
+    outline-offset: 2px;
+  }
+
+  /* Scrollbars (WebKit / Blink) */
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background: var(--ds-line-strong);
+    border: 3px solid transparent;
+    border-radius: 999px;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover { background-color: var(--ds-line-input); }
+
+  code, kbd, samp, pre { font-family: var(--font-mono); font-size: 0.92em; font-variant-ligatures: none; }
+
+  [x-cloak] { display: none !important; }
+
+  /* Reduced motion: an intentional alternative, not a blanket kill.
+     Movement (translate, scale, slide) is removed; short opacity fades stay so
+     state changes are still perceivable. Looping animations get static
+     equivalents in components.css (spinner, indeterminate progress, draw-in). */
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --ds-dur-fast: 80ms;
+      --ds-dur-base: 100ms;
+      --ds-dur-slow: 120ms;
+    }
+    html { scroll-behavior: auto; }
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Type roles. Use these instead of ad-hoc size + weight combinations.
+   -------------------------------------------------------------------------- */
+@utility type-display {
+  font-size: var(--text-display); line-height: var(--text-display--line-height);
+  font-weight: 600; letter-spacing: -0.02em;
+}
+@utility type-title {
+  font-size: var(--text-title); line-height: var(--text-title--line-height);
+  font-weight: 600; letter-spacing: -0.015em;
+}
+@utility type-heading {
+  font-size: var(--text-heading); line-height: var(--text-heading--line-height);
+  font-weight: 600; letter-spacing: -0.01em;
+}
+@utility type-subheading {
+  font-size: var(--text-subheading); line-height: var(--text-subheading--line-height);
+  font-weight: 600;
+}
+@utility type-body { font-size: var(--text-body); line-height: var(--text-body--line-height); }
+@utility type-small { font-size: var(--text-small); line-height: var(--text-small--line-height); }
+@utility type-caption { font-size: var(--text-caption); line-height: var(--text-caption--line-height); }
+
+/* Technical lettering: condensed caps for labels only, never sentences */
+@utility type-label {
+  font-size: var(--text-caption); line-height: var(--text-caption--line-height);
+  font-weight: 600; font-stretch: 80%; letter-spacing: 0.05em; text-transform: uppercase;
+}
+
+/* Identifiers only: refs, device IDs, keys, code */
+@utility type-id {
+  font-family: var(--font-mono); font-size: 0.9em; letter-spacing: 0;
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+
+@utility num { font-variant-numeric: tabular-nums; }

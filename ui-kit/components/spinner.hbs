@@ -1,0 +1,8 @@
+{{!--
+  Spinner. Always says what is loading, for screen readers.
+    {{> components/spinner label="Loading devices"}}                           ring
+    {{> components/spinner label="Saving" type="dots"}}                        three dots
+    {{> components/spinner label="Loading report" size="xl" block=true}}       centred, with visible text
+  size  sm | lg | xl
+--}}
+{{#if block}}<div class="loading-block" role="status">{{/if}}{{#if (eq type 'dots')}}<span class="spinner-dots"{{#unless block}} role="status"{{/unless}} aria-label="{{label}}"><i></i><i></i><i></i></span>{{else}}<span class="spinner{{#if size}} spinner-{{size}}{{/if}}"{{#unless block}} role="status"{{/unless}} aria-label="{{label}}"></span>{{/if}}{{#if block}}<span>{{label}}…</span></div>{{/if}}

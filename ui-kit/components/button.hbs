@@ -1,0 +1,14 @@
+{{!--
+  Button
+    {{> components/button label="Save changes" variant="primary"}}
+    {{> components/button label="Export CSV" icon="download"}}
+    {{> components/button label="More actions" icon="dots" iconOnly=true variant="ghost"}}
+  variant   primary | secondary (default) | ghost | danger | link
+  size      sm | lg
+  icon      Tabler name before the label     iconEnd   Tabler name after the label
+  iconOnly  true → square button, label becomes aria-label (wrap in a tooltip)
+  href      renders <a>     type   button (default) | submit
+  disabled  true            loading  true (aria-busy, spinner, keeps width)
+  attrs     raw extra attributes, e.g. attrs='@click="save()"'
+--}}
+{{#if href}}<a href="{{href}}"{{else}}<button type="{{#if type}}{{type}}{{else}}button{{/if}}"{{/if}} class="btn btn-{{#if variant}}{{variant}}{{else}}secondary{{/if}}{{#if size}} btn-{{size}}{{/if}}{{#if iconOnly}} btn-icon{{/if}}{{#if class}} {{class}}{{/if}}"{{#if iconOnly}} aria-label="{{label}}"{{/if}}{{#if disabled}}{{#if href}} aria-disabled="true"{{else}} disabled{{/if}}{{/if}}{{#if loading}} aria-busy="true"{{/if}} {{{attrs}}}>{{#if this.icon}}{{icon this.icon}}{{/if}}{{#unless iconOnly}}<span>{{label}}</span>{{/unless}}{{#if iconEnd}}{{icon iconEnd}}{{/if}}{{#if href}}</a>{{else}}</button>{{/if}}

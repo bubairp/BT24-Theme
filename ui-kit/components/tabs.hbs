@@ -1,0 +1,16 @@
+{{!--
+  Tabs (WAI-ARIA: Left / Right / Home / End move between tabs; Tab moves into the panel)
+    {{#> components/tabs active="profile"}}
+      {{#> components/tablist label="Employee record"}}
+        {{> components/tab id="profile" label="Profile"}}
+        {{> components/tab id="leave" label="Leave" count="2"}}
+        {{> components/tab id="docs" label="Documents" disabled=true}}
+      {{/components/tablist}}
+      {{#> components/tabpanel id="profile"}} … {{/components/tabpanel}}
+      {{#> components/tabpanel id="leave"}} … {{/components/tabpanel}}
+    {{/components/tabs}}
+  active: id of the tab selected on load
+--}}
+<div x-data="tabs('{{active}}')"{{#if class}} class="{{class}}"{{/if}}>
+  {{> @partial-block}}
+</div>

@@ -1,0 +1,18 @@
+{{!--
+  Time picker, powered by flatpickr (time-only mode).
+    {{> components/timepicker id="shift-start" label="Shift starts" value="09:00" step=15 min="06:00" max="22:00"}}
+    {{> components/timepicker id="meeting" label="Meeting time" hour12=true step=30}}
+  rules (validation, e.g. rules="after:shift_start") · attrs · id · label · name (id) · value ("HH:MM", 24-hour) · step (minutes, 15) · min · max · hour12 · hint · error · required
+  Up/Down or the mouse wheel change the value; typing works too. Submits 24-hour "HH:MM".
+  Listen: @time-change="…$event.detail.value…"
+--}}
+<div class="field{{#if class}} {{class}}{{/if}}"
+     x-data="timepicker({ step: {{#if step}}{{step}}{{else}}15{{/if}}, min: '{{min}}', max: '{{max}}', hour12: {{#if hour12}}true{{else}}false{{/if}}, value: '{{value}}' })">
+  <label class="label" for="{{id}}">{{label}}{{#if required}}<span class="req" aria-hidden="true">*</span>{{/if}}</label>
+  <div class="input-group">
+    <span class="lead">{{icon "clock-hour-4"}}</span>
+    <input x-ref="input" id="{{id}}" name="{{#if name}}{{name}}{{else}}{{id}}{{/if}}" class="input num" type="text" autocomplete="off"{{#if rules}} data-rules="{{rules}}"{{/if}} {{{attrs}}} placeholder="{{#if hour12}}09:00 AM{{else}}09:00{{/if}}"{{#if required}} required{{/if}}{{#if error}} aria-invalid="true"{{/if}}{{#if (or hint error)}} aria-describedby="{{#if hint}}{{id}}-hint{{/if}}{{#if (and hint error)}} {{/if}}{{#if error}}{{id}}-error{{/if}}"{{/if}} />
+  </div>
+  {{#if hint}}<p class="hint" id="{{id}}-hint">{{hint}}</p>{{/if}}
+  {{#if error}}<p class="field-error" id="{{id}}-error">{{icon "alert-circle"}}<span>{{error}}</span></p>{{/if}}
+</div>

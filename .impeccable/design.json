@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-26T12:00:00Z",
+  "title": "Design System: BT24 UI",
+  "extensions": {
+    "colorMeta": {
+      "accent-suite": { "role": "primary", "displayName": "Prussian", "canonical": "oklch(0.5 0.13 247)" },
+      "accent-hr": { "role": "primary", "displayName": "Aubergine", "canonical": "oklch(0.5 0.15 322)" },
+      "accent-tasks": { "role": "primary", "displayName": "Indigo", "canonical": "oklch(0.5 0.15 282)" },
+      "accent-telemetry": { "role": "primary", "displayName": "Deep teal", "canonical": "oklch(0.5 0.1 205)" },
+      "canvas": { "role": "neutral", "displayName": "Drafting film" },
+      "surface": { "role": "neutral", "displayName": "Sheet white" },
+      "line": { "role": "neutral", "displayName": "Hairline" },
+      "ink": { "role": "neutral", "displayName": "Graphite ink" },
+      "info": { "role": "neutral", "displayName": "Graphite (info status)" }
+    },
+    "typographyMeta": {
+      "title": { "displayName": "Title", "purpose": "Page and record titles in the title block." },
+      "label": { "displayName": "Technical label", "purpose": "Uppercase, condensed (width 80%), tracked: title-block cells, nav groups, table headers." },
+      "id": { "displayName": "ID", "purpose": "Identifiers and codes only: EMP-0142, DEV-0419." }
+    },
+    "shadows": [
+      { "name": "rest", "value": "0 1px 2px rgb(30 35 41 / 0.06)", "purpose": "Kanban cards, selected switch segment." },
+      { "name": "raised", "value": "0 6px 16px -4px rgb(30 35 41 / 0.14), 0 2px 4px -2px rgb(30 35 41 / 0.06)", "purpose": "Menus, popovers, pickers." },
+      { "name": "overlay", "value": "0 20px 44px -12px rgb(30 35 41 / 0.26), 0 4px 10px -4px rgb(30 35 41 / 0.08)", "purpose": "Drawers, modals, mobile rail, a dragged card." }
+    ],
+    "motion": [
+      { "name": "dur-fast", "value": "100ms", "purpose": "Hover, press, colour." },
+      { "name": "dur-base", "value": "160ms", "purpose": "Menus, tooltips, switches, tabs." },
+      { "name": "dur-slow", "value": "240ms", "purpose": "Modals, drawers, toasts, revision draw-in." },
+      { "name": "ease-out", "value": "cubic-bezier(0.2, 0.8, 0.2, 1)", "purpose": "Everything that enters." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" },
+      { "name": "2xl", "value": "1536px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button", "kind": "button", "refersTo": "button-primary",
+      "description": "The one main action in a view region.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Add employee</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border: 1px solid transparent; border-radius: 4px; font: 500 14px/1 Archivo, system-ui, sans-serif; cursor: pointer; transition: background-color 100ms, border-color 100ms; } .ds-btn-primary { background: oklch(0.5 0.13 247); color: #fff; } .ds-btn-primary:hover { background: oklch(0.45 0.13 247); } .ds-btn:focus-visible { outline: 2px solid oklch(0.5 0.13 247); outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary Button", "kind": "button", "refersTo": "button-secondary",
+      "description": "Every other action next to a primary.",
+      "html": "<button class=\"ds-btn2\">Import</button>",
+      "css": ".ds-btn2 { height: 36px; padding: 0 14px; border: 1px solid #858E9A; border-radius: 4px; background: #fff; color: #1E2329; font: 500 14px/1 Archivo, system-ui, sans-serif; cursor: pointer; transition: background-color 100ms; } .ds-btn2:hover { background: #EEF1F4; } .ds-btn2:focus-visible { outline: 2px solid oklch(0.5 0.13 247); outline-offset: 2px; }"
+    },
+    {
+      "name": "Text Field", "kind": "input", "refersTo": "input",
+      "description": "Label above, hint below, 1px input stroke.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-label\">Work email</span><input class=\"ds-input\" placeholder=\"name@company.com\"></label>",
+      "css": ".ds-field { display: grid; gap: 6px; font: 400 14px/20px Archivo, system-ui, sans-serif; color: #1E2329; } .ds-label { font-weight: 500; } .ds-input { height: 36px; padding: 0 12px; border: 1px solid #858E9A; border-radius: 4px; background: #fff; font: inherit; color: inherit; } .ds-input:focus-visible { outline: 2px solid oklch(0.5 0.13 247); outline-offset: 1px; border-color: oklch(0.5 0.13 247); }"
+    },
+    {
+      "name": "Title Block", "kind": "custom", "refersTo": "page-header",
+      "description": "The record's title block: name, ID, status, freshness and key figures in ruled cells.",
+      "html": "<section class=\"ds-tb\"><div class=\"ds-tb-main\"><h1>Cold-room sensor 14 <code>DEV-0419</code></h1><p>Last reading 30 s ago</p></div><dl class=\"ds-tb-cells\"><div><dt>Battery</dt><dd>18%</dd></div><div><dt>Signal</dt><dd>−71 dBm</dd></div></dl></section>",
+      "css": ".ds-tb { display: grid; grid-template-columns: 1fr auto; background: #fff; border: 1px solid #C3CAD3; border-radius: 6px; font-family: Archivo, system-ui, sans-serif; color: #1E2329; } .ds-tb-main { padding: 16px 20px; } .ds-tb h1 { font-size: 24px; line-height: 32px; font-weight: 600; margin: 0; } .ds-tb code { font: 13px JetBrains Mono, monospace; color: #626C7A; margin-left: 8px; } .ds-tb p { margin: 4px 0 0; font-size: 12px; color: #626C7A; } .ds-tb-cells { display: grid; grid-template-columns: repeat(2, minmax(120px, auto)); margin: 0; border-left: 1px solid #C3CAD3; } .ds-tb-cells div { padding: 12px 16px; border-right: 1px solid #C3CAD3; display: flex; flex-direction: column; justify-content: center; } .ds-tb-cells div:last-child { border-right: 0; } .ds-tb-cells dt { font-size: 12px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; font-stretch: 80%; color: #626C7A; } .ds-tb-cells dd { margin: 4px 0 0; font-weight: 500; }"
+    },
+    {
+      "name": "Revision Mark", "kind": "custom",
+      "description": "Changed since you last looked. The triangle means nothing else.",
+      "html": "<span class=\"ds-rev\" role=\"img\" aria-label=\"Changed since your last visit\"><svg viewBox=\"0 0 16 16\"><path d=\"M8 1.75 14.75 14H1.25Z\"/></svg></span>",
+      "css": ".ds-rev { display: inline-block; width: 16px; height: 16px; color: oklch(0.5 0.13 247); } .ds-rev svg { width: 100%; height: 100%; overflow: visible; } .ds-rev path { fill: #fff; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; }"
+    },
+    {
+      "name": "Badge", "kind": "chip", "refersTo": "badge",
+      "description": "Status with a severity marker; colour never alone.",
+      "html": "<span class=\"ds-badge\"><i></i>On leave</span>",
+      "css": ".ds-badge { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px; border-radius: 2px; background: #FDEED9; color: #7A4900; font: 500 12px/1 Archivo, system-ui, sans-serif; } .ds-badge i { width: 8px; height: 8px; border-radius: 999px; background: #A06700; box-shadow: 0 0 0 2px #FDEED9; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Drawing Sheet",
+    "overview": "Every record is a drawn sheet: a title block names it and says how fresh it is, and revision marks show what changed since you last looked. Grey drafting-film ground, white sheets, graphite ink, hairline rules before shadows, near-square corners. One theme serves seven apps; each is identified only by its module colour, which fills the navigation rail.",
+    "keyCharacteristics": [
+      "Grey canvas, white sheets, 1px hairlines; shadows only for floating layers",
+      "One accent per app from one hue and chroma; fixed status colours",
+      "Archivo, condensed and tracked for technical labels; JetBrains Mono only for IDs",
+      "Dense by default with comfortable and compact densities",
+      "State is always drawn: loading, empty, error, changed, late, over limit"
+    ],
+    "rules": [
+      { "name": "The One Field Rule", "body": "The module colour fills exactly one large area, the rail. In content it marks only actionable, selected or changed things.", "section": "colors" },
+      { "name": "The Status Is Sacred Rule", "body": "Green, amber and red mean state, always with an icon or a word.", "section": "colors" },
+      { "name": "The Mono Is Data Rule", "body": "Monospace only for identifiers and codes.", "section": "typography" },
+      { "name": "The Rules Before Shadows Rule", "body": "If a hairline can separate it, it gets a hairline, not a shadow.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do put the module colour in the rail and keep content neutral",
+      "Do name the period or unit on every number",
+      "Do give every list an empty, no-results and error state with a way forward"
+    ],
+    "donts": [
+      "Don't add a coloured edge stripe thicker than 1px to rows, cards or alerts",
+      "Don't use status colours or the triangle for anything else",
+      "Don't use gradients, glass or decorative blur",
+      "Don't put two value axes on one chart"
+    ]
+  }
+}

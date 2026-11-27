@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en" data-module-fixed="tasks">
+<head>
+  {{> layouts/head title="Impediments · BT24 Works"}}
+</head>
+<body class="app" x-data="appShell" :data-rail="rail" :data-nav="navOpen && 'open'">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:px-3 focus:py-2 focus:rounded-sm">Skip to content</a>
+  {{!-- Works · Impediments. Structure from the live Works app; people, projects and numbers are illustrative. --}}
+  {{> works/rail}}
+  <div class="app-main">
+    <div class="app-header">{{> works/topbar}}</div>
+    <main id="main" class="app-content" tabindex="-1">
+      {{> works/crumbs page="Impediments" parent="Web team" parentHref="index.html"}}
+      {{> patterns/page-header title="Impediments" plain=true desc="Anything blocking the team. Raise it as soon as it slows you down; the scrum master clears it."
+            primary="Report impediment" primaryIcon="alert-triangle" primaryAction="$dispatch('dialog:open', 'new-impediment')"}}
+
+      <div class="dash" x-data="{ status: 'open', severity: '', show(s, v) { return (!this.status || s === this.status) && (!this.severity || v === this.severity) } }">
+        <div class="dash-filters">
+          {{#> components/select id="i-project" label="Project"}}<option>All projects</option><option>Company Website</option><option>CMS Core</option><option>Studio Plugin</option><option>Project Intake</option><option>Laravel Support</option>{{/components/select}}
+          <div class="field"><label class="label" for="i-status">Status</label><select id="i-status" class="select" x-model="status"><option value="open">Open</option><option value="resolved">Resolved</option><option value="">All</option></select></div>
+          <div class="field"><label class="label" for="i-sev">Severity</label><select id="i-sev" class="select" x-model="severity"><option value="">All severities</option><option value="critical">Critical</option><option value="major">Major</option><option value="minor">Minor</option></select></div>
+          <p class="dash-filters-end">{{icon "info-circle"}} 1 open · 3 resolved this year</p>
+        </div>
+        <div class="imps">
+          <article class="imp" x-show="show('open', 'critical')" x-data="{ open: false }">
+            <button type="button" class="imp-head" @click="open = !open" :aria-expanded="open.toString()">
+              {{icon "chevron-down" class="imp-chev"}}
+              {{> components/badge label="Critical" tone="danger" dot="critical"}}
+              <span class="imp-text">The data model task has waited months for a developer. It needs about 4–5 hours and must be scheduled to reach the milestone.</span>
+              {{> components/badge label="Open" tone="danger" dot="critical"}}
+            </button>
+            <p class="imp-meta"><span class="type-id">IMP-7</span><span>29 Jan 2026, 1:44 PM</span><span>Reported by <b>Sourav Ghosh</b></span></p>
+            <div class="imp-detail" x-show="open" x-collapse>
+              <dl class="detail-list">
+                <div><dt>Project</dt><dd>Project Intake</dd></div>
+                <div><dt>Affects</dt><dd>Arjun Mitra</dd></div>
+                <div><dt>Caused by</dt><dd>Team capacity</dd></div>
+                <div><dt>Blocks</dt><dd><a class="task-key type-id" href="task.html">INT-26</a></dd></div>
+              </dl>
+              <div class="flex flex-wrap gap-2 mt-3"><button type="button" class="btn btn-success btn-sm" @click="toast({ title: 'IMP-7 resolved', tone: 'success' })">{{icon "circle-check"}}<span>Mark resolved</span></button><button type="button" class="btn btn-secondary btn-sm" @click="toast({ title: 'Comment added', tone: 'info' })">{{icon "message-circle"}}<span>Comment</span></button></div>
+            </div>
+          </article>
+          <article class="imp" x-show="show('resolved', 'major')" x-data="{ open: false }">
+            <button type="button" class="imp-head" @click="open = !open" :aria-expanded="open.toString()">
+              {{icon "chevron-down" class="imp-chev"}}
+              {{> components/badge label="Major" tone="warning" dot="warning"}}
+              <span class="imp-text">Staging server keeps running out of disk during image builds.</span>
+              {{> components/badge label="Resolved" tone="success" dot="ok"}}
+            </button>
+            <p class="imp-meta"><span class="type-id">IMP-6</span><span>12 Nov 2026, 11:05 AM</span><span>Reported by <b>Priya Das</b></span></p>
+            <div class="imp-detail" x-show="open" x-collapse>
+              <dl class="detail-list">
+                <div><dt>Project</dt><dd>CMS Core</dd></div>
+                <div><dt>Affects</dt><dd>Priya Das</dd></div>
+                <div><dt>Caused by</dt><dd>Infrastructure</dd></div>
+                <div><dt>Blocks</dt><dd><a class="task-key type-id" href="task.html">CMS-405</a></dd></div>
+              </dl>
+              
+            </div>
+          </article>
+          <article class="imp" x-show="show('resolved', 'minor')" x-data="{ open: false }">
+            <button type="button" class="imp-head" @click="open = !open" :aria-expanded="open.toString()">
+              {{icon "chevron-down" class="imp-chev"}}
+              {{> components/badge label="Minor" tone="info" dot="info"}}
+              <span class="imp-text">Design files for the pricing page not shared with the developers.</span>
+              {{> components/badge label="Resolved" tone="success" dot="ok"}}
+            </button>
+            <p class="imp-meta"><span class="type-id">IMP-5</span><span>4 Nov 2026, 3:20 PM</span><span>Reported by <b>Ishita Roy</b></span></p>
+            <div class="imp-detail" x-show="open" x-collapse>
+              <dl class="detail-list">
+                <div><dt>Project</dt><dd>Company Website</dd></div>
+                <div><dt>Affects</dt><dd>Ishita Roy</dd></div>
+                <div><dt>Caused by</dt><dd>Design hand-off</dd></div>
+                <div><dt>Blocks</dt><dd><a class="task-key type-id" href="task.html">WEB-27</a></dd></div>
+              </dl>
+              
+            </div>
+          </article>
+          <article class="imp" x-show="show('resolved', 'major')" x-data="{ open: false }">
+            <button type="button" class="imp-head" @click="open = !open" :aria-expanded="open.toString()">
+              {{icon "chevron-down" class="imp-chev"}}
+              {{> components/badge label="Major" tone="warning" dot="warning"}}
+              <span class="imp-text">Client sign-off on the sitemap is two weeks late.</span>
+              {{> components/badge label="Resolved" tone="success" dot="ok"}}
+            </button>
+            <p class="imp-meta"><span class="type-id">IMP-4</span><span>21 Oct 2026, 10:00 AM</span><span>Reported by <b>Sourav Ghosh</b></span></p>
+            <div class="imp-detail" x-show="open" x-collapse>
+              <dl class="detail-list">
+                <div><dt>Project</dt><dd>Laravel Support</dd></div>
+                <div><dt>Affects</dt><dd>Sourav Ghosh</dd></div>
+                <div><dt>Caused by</dt><dd>Client</dd></div>
+                <div><dt>Blocks</dt><dd><a class="task-key type-id" href="task.html">LS-3</a></dd></div>
+              </dl>
+              
+            </div>
+          </article>
+        </div>
+      </div>
+
+      {{#> components/modal dialog="new-impediment" title="Report an impediment" desc="The scrum master is told at once." size="lg" noFooter=true}}
+        <form class="grid gap-4" novalidate x-data="formValidation({ onSubmit() { $dispatch('dialog:close', 'new-impediment'); toast({ title: 'Impediment reported', message: 'The scrum master has been told', tone: 'success' }) } })">
+          <div class="grid gap-4 sm:grid-cols-2">
+            {{#> components/select id="ni-project" name="project" label="Project" required=true}}<option value="">Choose a project</option><option>Company Website</option><option>CMS Core</option><option>Studio Plugin</option><option>Project Intake</option><option>Laravel Support</option>{{/components/select}}
+            {{#> components/select id="ni-sev" name="severity" label="Severity" required=true}}<option value="">How bad is it?</option><option>Critical · work has stopped</option><option>Major · work is slow</option><option>Minor · an annoyance</option>{{/components/select}}
+          </div>
+          {{> components/textarea id="ni-text" name="text" label="What is blocking you?" required=true rows="3" maxlength="500"}}
+          <div class="grid gap-4 sm:grid-cols-2">
+            {{#> components/select id="ni-affected" name="affected" label="Who is affected"}}<option>Arjun Mitra</option><option>Sourav Ghosh</option><option>Priya Das</option><option>Ishita Roy</option>{{/components/select}}
+            {{> components/field id="ni-task" name="task" label="Blocked task" placeholder="e.g. INT-26" optional=true}}
+          </div>
+          <div class="flex flex-wrap justify-end gap-2 pt-2"><button type="button" class="btn btn-secondary" @click="$dispatch('dialog:close', 'new-impediment')">Cancel</button><button type="submit" class="btn btn-primary">Report impediment</button></div>
+        </form>
+      {{/components/modal}}
+    </main>
+  </div>
+  {{> works/create-task}}
+  {{> components/toast-region}}
+</body>
+</html>

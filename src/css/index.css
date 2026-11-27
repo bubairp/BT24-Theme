@@ -1,0 +1,29 @@
+/* ==========================================================================
+   src/css · the BT24 stylesheet: tokens, base, components, library themes.
+   Framework-free: the same classes work in any template language.
+   ========================================================================== */
+/* Layer order: third-party CSS (vendor) sits below BT24 components, so the theme always wins. */
+@layer theme, base, vendor, components, utilities;
+
+/* Tailwind with no automatic scanning: each consumer (docs app, kit) declares its own @source. */
+@import "tailwindcss" source(none);
+/* Our class names that are also Tailwind utilities: never generate the utility (it would override the component). */
+@source not inline("list-item");
+@import "../tokens/tokens.css";
+@import "../tokens/tailwind.css";
+@import "./base.css";
+@import "./vendor.css";
+@import "./components.css";
+@import "./forms.css";
+@import "./content.css";
+@import "./blocks.css";
+@import "./pickers.css";
+@import "./carousel.css";
+@import "./data.css";
+@import "./variants.css";
+@import "./patterns.css";
+/* Unlayered on purpose: FullCalendar injects its CSS outside our layers (see the file). */
+@import "./calendar.css";
+
+/* dark: utilities follow data-theme, which $store.ui sets (light / dark / system) */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));

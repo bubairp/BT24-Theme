@@ -1,0 +1,26 @@
+{{!--
+  Combobox: searchable select, powered by Select2 (old $(el).select2() code is themed the same way).
+    {{#> components/combobox id="manager" label="Reporting manager" placeholder="Search people" clearable=true}}
+      <option value="">Choose a manager</option>
+      <optgroup label="Finance">
+        <option value="EMP-0187" data-desc="Payroll lead · Dhaka" selected>Farhana Akter</option>
+      </optgroup>
+    {{/components/combobox}}
+
+  id · label · name (id) · placeholder · hint · error · required · disabled
+  multiple   tags; several values (submits name[])      max        selection limit (multiple)
+  clearable  × clears the selection                      creatable  lets people add new values
+  source     raw JS: async (query) => [{ value, label, desc }]   server search
+  Option description line: data-desc="…". Listen: @combobox-change="…$event.detail.value…"
+--}}
+<div class="field{{#if class}} {{class}}{{/if}}">
+  <label class="label" for="{{id}}" id="{{id}}-label">{{label}}{{#if required}}<span class="req" aria-hidden="true">*</span>{{/if}}{{#if optional}}<span class="opt">(optional)</span>{{/if}}</label>
+  <div class="combo"{{#if error}} data-invalid{{/if}}
+       x-data="combobox({ {{#if clearable}}clearable: true, {{/if}}{{#if creatable}}creatable: true, {{/if}}{{#if max}}max: {{max}}, {{/if}}{{#if placeholder}}placeholder: '{{placeholder}}', {{/if}}{{#if source}}source: {{{source}}}, {{/if}} })">
+    <select x-ref="native" id="{{id}}"{{#if rules}} data-rules="{{rules}}"{{/if}} {{{attrs}}} name="{{#if name}}{{name}}{{else}}{{id}}{{/if}}{{#if multiple}}[]{{/if}}" class="select"{{#if multiple}} multiple{{/if}}{{#if required}} required{{/if}}{{#if disabled}} disabled{{/if}}{{#if error}} aria-invalid="true"{{/if}}{{#if (or hint error)}} aria-describedby="{{#if hint}}{{id}}-hint{{/if}}{{#if (and hint error)}} {{/if}}{{#if error}}{{id}}-error{{/if}}"{{/if}}>
+      {{> @partial-block}}
+    </select>
+  </div>
+  {{#if hint}}<p class="hint" id="{{id}}-hint">{{hint}}</p>{{/if}}
+  {{#if error}}<p class="field-error" id="{{id}}-error">{{icon "alert-circle"}}<span>{{error}}</span></p>{{/if}}
+</div>

@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+  {{> layouts/head title="Validation · BT24 UI" script="/ui-kit/_docs/js/styleguide.js"}}
+  <script>
+    /* Demo async rule: pretend to ask the server whether a work email is already used. */
+    document.addEventListener('alpine:init', () => {
+      const taken = { 'tanvir.ahmed@bt24.co': 'Tanvir Ahmed (EMP-0142)', 'farhana.akter@bt24.co': 'Farhana Akter (EMP-0187)' }
+      window.BT24.Validator.asyncRules.emailFree = async (value) => {
+        await new Promise((r) => setTimeout(r, 600))
+        const who = taken[value.trim().toLowerCase()]
+        return who ? `This email already belongs to ${who}` : true
+      }
+    })
+  </script>
+</head>
+<body class="sg" x-data>
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:px-3 focus:py-2 focus:rounded-sm">Skip to content</a>
+  {{> docs/rail}}
+  <div class="sg-main">
+    {{> docs/topbar crumb="Forms · Validation"}}
+    <main id="main" class="sg-content" tabindex="-1">
+      <div class="sg-grid-overlay" x-show="$store.sg.grid" x-cloak aria-hidden="true"><div class="sg-grid-cols"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div></div>
+
+      <section class="sg-titleblock" aria-labelledby="page-title">
+        <div class="sg-titleblock-main">
+          <h1 id="page-title" class="type-title">Validation</h1>
+          <p class="text-ink-2 mt-1 max-w-[65ch]">Clear, specific messages under each field instead of the browser's bubbles. Fields are checked when people leave them and re-checked as they fix them; on submit, a summary lists every problem. The engine has no dependencies and works with plain HTML, Alpine, React, Vue or any server framework.</p>
+        </div>
+        <dl class="sg-titleblock-cells">
+          <div><dt class="type-label">Ref</dt><dd class="type-id">DS-FRM-01</dd></div>
+          <div><dt class="type-label">Engine</dt><dd>validator.js · 0 deps</dd></div>
+          <div><dt class="type-label">Status</dt><dd class="flex items-center gap-2"><span class="sev sev-warning"></span>In review</dd></div>
+          <div><dt class="type-label">Last changed</dt><dd>26 Nov 2026</dd></div>
+        </dl>
+      </section>
+
+      <!-- ── Live demo ──────────────────────────────────────────────────── -->
+      <section id="validation" class="sg-section" aria-labelledby="h-validation">
+        <header>
+          <h2 id="h-validation" class="type-heading">Try it: add an employee</h2>
+          <p>Press "Save employee" straight away to see the summary, or fill fields in and leave them. <span class="type-id">tanvir.ahmed@bt24.co</span> is already taken, to show the server check.</p>
+        </header>
+
+        <form class="sg-panel grid gap-6 p-5 md:grid-cols-2" id="employee-form" action="/api/employees" method="post"
+              x-data="formValidation({ onSubmit(data) { toast({ title: 'Employee saved', message: `${data.full_name} · ${data.employee_id}`, tone: 'success' }) } })">
+          <div class="md:col-span-2" data-error-summary hidden></div>
+
+          {{> components/field id="full_name" label="Full name" required=true autocomplete="name" rules="minlength:2" attrs='data-msg-required="Enter the employee’s full name, as on their national ID"'}}
+          {{> components/field id="work_email" label="Work email" type="email" required=true placeholder="name@bt24.co" rules="async:emailFree" attrs='data-msg-valid="This email is free to use"'}}
+          {{> components/field id="employee_id" label="Employee ID" required=true placeholder="EMP-0262" hint="Format EMP-0000." rules="pattern:EMP-\d{4}" attrs='data-msg-pattern="Use the format EMP-0000, for example EMP-0262"'}}
+          {{> components/field id="phone" label="Mobile number" type="tel" optional=true placeholder="+880 1712 345678" rules="phone" autocomplete="tel"}}
+
+          {{#> components/combobox id="department" label="Department" required=true placeholder="Search departments"}}
+            <option value="">Choose a department</option>
+            <option>Engineering</option><option>Finance</option><option>Operations</option><option>Design</option><option>Sales</option><option>People</option>
+          {{/components/combobox}}
+          {{#> components/combobox id="skills" label="Skills" multiple=true rules="minselected:1|maxselected:3" placeholder="Add up to 3 skills" hint="Shown on the team page."}}
+            <option>Payroll</option><option>Laravel</option><option>Alpine.js</option><option>IoT</option><option>Recruiting</option><option>Accounting</option>
+          {{/components/combobox}}
+
+          {{> components/datepicker id="start_date" label="Start date" required=true rules="afterOrEqual:today"}}
+          {{> components/datepicker id="probation_end" label="Probation ends" rules="after:start_date" hint="Usually 6 months after the start date."}}
+
+          {{> components/timepicker id="shift_start" label="Shift starts" value="09:00" step=30 min="06:00" max="22:00"}}
+          {{> components/timepicker id="shift_end" label="Shift ends" value="08:00" step=30 min="06:00" max="22:00" rules="afterTime:shift_start"}}
+
+          {{> components/field id="salary" label="Monthly salary" type="number" required=true suffix="BDT" rules="integer|between:10000,500000"}}
+          <fieldset class="fieldset">
+            <legend class="label">Contract</legend>
+            {{> components/radio id="c-perm" name="contract" value="permanent" label="Permanent" attrs="required"}}
+            {{> components/radio id="c-fixed" name="contract" value="fixed" label="Fixed term" desc="Up to 2 years"}}
+            {{> components/radio id="c-intern" name="contract" value="intern" label="Internship"}}
+          </fieldset>
+
+          {{> components/field id="password" label="Temporary password" type="password" required=true autocomplete="new-password" rules="password:10" hint="They’ll change it when they first sign in."}}
+          {{> components/field id="password_confirm" label="Confirm password" type="password" required=true autocomplete="new-password" rules="same:password" attrs='data-msg-required="Enter the password again" data-msg-same="The two passwords don’t match"'}}
+
+          <div class="field">
+            <label class="label" for="photo">Profile photo <span class="opt">(optional)</span></label>
+            <input class="input" id="photo" name="photo" type="file" accept=".jpg,.jpeg,.png" data-rules="filetype:jpg,jpeg,png|filesize:2048" style="padding-block: 0.375rem; height: auto" />
+            <p class="hint" id="photo-hint">JPG or PNG, up to 2 MB.</p>
+          </div>
+          {{> components/textarea id="notes" label="Notes for the manager" rows="3" maxlength="300" optional=true rules="minlength:10" attrs='data-msg-minlength="Add a little more detail, at least 10 characters, or leave this empty"'}}
+
+          <div class="field md:col-span-2">
+            {{> components/checkbox id="consent" label="The employee has agreed to the data privacy notice" attrs="required"}}
+          </div>
+
+          <div class="md:col-span-2 flex flex-wrap items-center gap-2 pt-4 border-t border-line">
+            <button type="button" class="btn btn-ghost" @click="validator.setErrors(BT24.Validator.fromResponse({ message: 'The given data was invalid.', errors: { work_email: ['This email is already registered in Active Directory.'], employee_id: ['EMP-0142 is already assigned.'] } }))">{{icon "server"}} Simulate server errors (Laravel 422)</button>
+            <span class="ml-auto flex gap-2">
+              <button type="reset" class="btn btn-secondary">Clear form</button>
+              <button type="submit" class="btn btn-primary">Save employee</button>
+            </span>
+          </div>
+        </form>
+      </section>
+
+      <!-- ── Behaviour ──────────────────────────────────────────────────── -->
+      <section id="validation-behaviour" class="sg-section" aria-labelledby="h-vb">
+        <header>
+          <h2 id="h-vb" class="type-heading">How it behaves</h2>
+          <p>"Reward early, punish late": nobody sees an error for something they haven't finished typing, and an error goes away the moment it's fixed.</p>
+        </header>
+        <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-4 type-small">
+          <div class="sg-panel p-4"><p class="type-label text-ink-3 mb-1">While typing</p>No messages. The field is checked when the person leaves it, and only if they changed it.</div>
+          <div class="sg-panel p-4"><p class="type-label text-ink-3 mb-1">After an error</p>The field re-checks on every keystroke, so the message disappears as soon as the value is right.</div>
+          <div class="sg-panel p-4"><p class="type-label text-ink-3 mb-1">On submit</p>Every field is checked. A summary lists the problems as links; focus moves to it. Nothing is sent until the form is valid.</div>
+          <div class="sg-panel p-4"><p class="type-label text-ink-3 mb-1">Server checks</p>Async rules show "Checking…", then the error or a success line. Server errors (422) land on the same fields.</div>
+        </div>
+        <div class="grid gap-3 mt-3 md:grid-cols-3 type-small">
+          <p class="sg-do"><strong>Do</strong> say what to do: "Enter an email address like name@company.com", not "Invalid email".</p>
+          <p class="sg-do"><strong>Do</strong> keep the field's label in the message, so it makes sense in the summary too.</p>
+          <p class="sg-dont"><strong>Don't</strong> disable the submit button until the form is valid. People can't tell what's missing; let them submit and show the summary.</p>
+        </div>
+      </section>
+
+      <!-- ── Rules ──────────────────────────────────────────────────────── -->
+      <section id="validation-rules" class="sg-section" aria-labelledby="h-vr">
+        <header>
+          <h2 id="h-vr" class="type-heading">Rules</h2>
+          <p>Native attributes (<code>required</code>, <code>type="email"</code>, <code>min</code>, <code>max</code>, <code>minlength</code>, <code>pattern</code>) are read as rules, so markup stays semantic and still works without JavaScript. Add more with <code>data-rules</code>, separated by <code>|</code>.</p>
+        </header>
+        <div class="sg-panel sg-table-wrap">
+          <table class="sg-table">
+            <thead><tr><th>Rule</th><th>Example</th><th>Default message</th></tr></thead>
+            <tbody>
+              <tr><td><code>required</code></td><td><code>required</code></td><td>Enter work email · Choose department · Confirm “…” to continue</td></tr>
+              <tr><td><code>email</code> · <code>url</code> · <code>phone</code></td><td><code>type="email"</code></td><td>Enter an email address like name@company.com</td></tr>
+              <tr><td><code>number</code> · <code>integer</code></td><td><code>integer</code></td><td>Monthly salary must be a whole number</td></tr>
+              <tr><td><code>min</code> · <code>max</code> · <code>between</code></td><td><code>between:10000,500000</code></td><td>Monthly salary must be between 10000 and 500000</td></tr>
+              <tr><td><code>minlength</code> · <code>maxlength</code> · <code>digits</code></td><td><code>minlength:2</code></td><td>Full name must be at least 2 characters</td></tr>
+              <tr><td><code>pattern</code></td><td><code>pattern:EMP-\d{4}</code></td><td>Employee ID isn't in the right format (set <code>data-msg-pattern</code>)</td></tr>
+              <tr><td><code>same</code> · <code>different</code></td><td><code>same:password</code></td><td>Confirm password must match temporary password</td></tr>
+              <tr><td><code>date</code> · <code>after</code> · <code>afterOrEqual</code> · <code>before</code></td><td><code>after:start_date</code>, <code>afterOrEqual:today</code></td><td>Probation ends must be after start date (1 Dec 2026)</td></tr>
+              <tr><td><code>range</code> · <code>maxdays</code></td><td><code>range|maxdays:14</code></td><td>Choose both the first and the last day · Choose 14 days or fewer</td></tr>
+              <tr><td><code>afterTime</code></td><td><code>afterTime:shift_start</code></td><td>Shift ends must be later than shift starts (09:00)</td></tr>
+              <tr><td><code>minselected</code> · <code>maxselected</code></td><td><code>minselected:1|maxselected:3</code></td><td>Choose at least 1 · Choose 3 or fewer</td></tr>
+              <tr><td><code>password</code></td><td><code>password:10</code></td><td>Live checklist under the field</td></tr>
+              <tr><td><code>filetype</code> · <code>filesize</code> (KB)</td><td><code>filetype:jpg,png|filesize:2048</code></td><td>Choose a JPG, PNG file · Choose a file smaller than 2 MB</td></tr>
+              <tr><td><code>async</code></td><td><code>async:emailFree</code></td><td>Whatever your function returns; <code>data-msg-valid</code> for the success line</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ── Frameworks ─────────────────────────────────────────────────── -->
+      <section id="validation-frameworks" class="sg-section" aria-labelledby="h-vf">
+        <header>
+          <h2 id="h-vf" class="type-heading">Use it with any framework</h2>
+          <p>The engine is a plain JavaScript class. Alpine is one adapter, not a requirement.</p>
+        </header>
+        <div class="grid gap-4 xl:grid-cols-2">
+          <div class="sg-panel"><p class="type-label text-ink-3 px-4 pt-3">Plain HTML · Laravel Blade · Django templates</p>
+<code class="sg-code" style="border:0">&lt;form method="post" data-validate
+      data-server-errors='@json($errors-&gt;getMessages())'&gt;   ← Laravel: server errors render on load
+  &lt;input name="email" type="email" required data-rules="async:emailFree"&gt;
+&lt;/form&gt;
+&lt;script&gt;
+  document.addEventListener('bt:submit', (e) =&gt; { /* optional: send with fetch, e.preventDefault() */ })
+&lt;/script&gt;</code></div>
+          <div class="sg-panel"><p class="type-label text-ink-3 px-4 pt-3">Vanilla JavaScript</p>
+<code class="sg-code" style="border:0">import { validate, Validator } from 'bt24-ui'
+
+const v = validate(form, {
+  rules: { email: 'required|email', end: 'after:start' },
+  async onSubmit(data) {
+    const res = await fetch('/api/employees', { method: 'POST', body: JSON.stringify(data) })
+    if (res.status === 422) v.setErrors(Validator.fromResponse(await res.json()))
+  },
+})</code></div>
+          <div class="sg-panel"><p class="type-label text-ink-3 px-4 pt-3">React</p>
+<code class="sg-code" style="border:0">function EmployeeForm() {
+  const ref = useRef(null)
+  useEffect(() =&gt; {
+    const v = validate(ref.current, { rules: { email: 'required|email' }, onSubmit: save })
+    return () =&gt; v.destroy()
+  }, [])
+  return &lt;form ref={ref}&gt;&lt;div className="field"&gt;…&lt;/div&gt;&lt;/form&gt;
+}</code></div>
+          <div class="sg-panel"><p class="type-label text-ink-3 px-4 pt-3">Vue 3</p>
+<code class="sg-code" style="border:0">&lt;script setup&gt;
+const form = ref(null)
+let v
+onMounted(() =&gt; (v = validate(form.value, { onSubmit: save })))
+onBeforeUnmount(() =&gt; v.destroy())
+&lt;/script&gt;
+&lt;template&gt;&lt;form ref="form"&gt;…&lt;/form&gt;&lt;/template&gt;</code></div>
+          <div class="sg-panel xl:col-span-2"><p class="type-label text-ink-3 px-4 pt-3">Alpine (BT24 pages) · events for everything else</p>
+<code class="sg-code" style="border:0">&lt;form x-data="formValidation({ onSubmit: (data) =&gt; save(data) })"&gt; … &lt;span x-text="errors.email"&gt;&lt;/span&gt; &lt;/form&gt;
+
+form.addEventListener('bt:validated', (e) =&gt; e.detail.valid, e.detail.errors)
+field.addEventListener('bt:invalid', (e) =&gt; e.detail.message)
+BT24.Validator.messages.required = (label) =&gt; `${label} is required`     ← change any default message (or translate them all)
+BT24.Validator.rules.nid = (value) =&gt; /^\d{10}$|^\d{17}$/.test(value)   ← add your own rule</code></div>
+        </div>
+      </section>
+    </main>
+  </div>
+  {{> components/toast-region}}
+</body>
+</html>

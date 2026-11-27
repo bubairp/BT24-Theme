@@ -1,0 +1,26 @@
+{{!--
+  App shell · an accordion group of rail links.
+    {{#> patterns/rail-section id="my-requests" label="My requests" icon="list-check" count="7"}}
+      {{> patterns/rail-link href="requests.html" icon="list-details" label="All requests"}}
+      {{> patterns/rail-link href="leaves.html" icon="calendar-event" label="Leaves"}}
+    {{/patterns/rail-section}}
+
+  id (unique, remembers open/closed) · label · icon · count · alert=true (red count)
+  Expanded rail and mobile: the header opens and closes the group; the group holding the current page opens itself and
+  its header is marked. Collapsed rail (icons only): the group is one icon; hover, click or Enter opens a flyout menu.
+  Use patterns/rail-group instead for a plain, always-open label.
+--}}
+<div class="app-sect" x-data="railSection('{{id}}')" :class="{ 'is-open': shown, 'has-current': hasCurrent }"
+     @mouseenter="enter()" @mouseleave="leave()" @click.outside="closeFly()" @keydown.escape.stop="fly ? closeFly(true) : null"
+     @rail-fly.window="$event.detail !== id && closeFly()">
+  <button type="button" class="app-nav-link app-sect-btn" x-ref="btn" data-label="{{label}}"
+          :aria-expanded="shown.toString()" aria-controls="rail-{{id}}" @click="toggle()">
+    {{icon this.icon}}<span class="app-nav-label">{{label}}</span>{{#if count}}<span class="app-nav-count{{#if alert}} is-alert{{/if}}"><span class="sr-only">, </span>{{count}}{{#if alert}}<span class="sr-only"> need attention</span>{{/if}}</span>{{/if}}
+    {{icon "chevron-down" class="app-sect-chev"}}
+  </button>
+  <div class="app-sect-items" id="rail-{{id}}" x-ref="items" x-show="shown" x-collapse :style="iconsOnly && `top: ${flyTop}px`"
+       role="group" aria-label="{{label}}">
+    <p class="app-sect-title" aria-hidden="true">{{label}}</p>
+    {{> @partial-block}}
+  </div>
+</div>

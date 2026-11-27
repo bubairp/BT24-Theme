@@ -1,0 +1,29 @@
+{{!--
+  Document head. Usage:
+    {{> layouts/head title="Employees · BT24 People"}}
+    {{> layouts/head title="…" script="/ui-kit/_docs/js/styleguide.js"}}   page-specific module, loaded before main.js
+--}}
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>{{title}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..700&family=JetBrains+Mono:wght@400;500&display=swap" />
+<script>
+  /* Apply saved theme / density / module before first paint (mirrors src/js/stores/ui.js). */
+  (function () {
+    var d = document.documentElement, s = {};
+    try { s = JSON.parse(localStorage.getItem('bt24-ui')) || {}; } catch (e) {}
+    var t = s.theme || 'system';
+    if (t === 'system') t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    d.setAttribute('data-theme', t);
+    d.setAttribute('data-density', s.density || 'comfortable');
+    var m = d.getAttribute('data-module-fixed') || s.module;
+    if (m) d.setAttribute('data-module', m);
+  })();
+</script>
+{{!-- A page script must register its components before Alpine starts, but the build may emit the two module tags
+     in either order. So the page is flagged here, and main.js waits for the page script's "bt24:page-ready". --}}
+{{#if script}}<script>document.documentElement.setAttribute('data-page-script', '')</script>
+<script type="module" src="{{script}}"></script>{{/if}}
+<script type="module" src="/src/main.js"></script>

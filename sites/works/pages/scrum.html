@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en" data-module-fixed="tasks">
+<head>
+  {{> layouts/head title="Daily scrum · BT24 Works"}}
+</head>
+<body class="app" x-data="appShell" :data-rail="rail" :data-nav="navOpen && 'open'">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:px-3 focus:py-2 focus:rounded-sm">Skip to content</a>
+  {{!-- Works · Daily scrum. Structure from the live Works app; people, projects and numbers are illustrative. --}}
+  {{> works/rail}}
+  <div class="app-main">
+    <div class="app-header">{{> works/topbar}}</div>
+    <main id="main" class="app-content" tabindex="-1">
+      {{> works/crumbs page="Daily scrum" parent="Web team" parentHref="index.html"}}
+      {{> patterns/page-header title="Daily scrum" plain=true desc="What each person is working on today, with the time spent and left on each task."}}
+
+      <div class="dash">
+        <section class="card scrum" aria-labelledby="h-scrum-today">
+          <div class="card-header">
+            <h2 id="h-scrum-today" class="card-title flex items-center gap-2">{{icon "calendar-event" class="text-accent-ink"}} Scrum · today</h2>
+            <div class="flex flex-wrap items-center gap-2">
+              {{> components/badge label="Submitted 10:23 AM" tone="success" dot="ok"}}
+              <button type="button" class="btn btn-secondary btn-sm" @click="toast({ title: 'Scrum link copied', message: 'Share it in Talk or by email', tone: 'success' })">{{icon "share"}}<span>Share</span></button>
+            </div>
+          </div>
+          <div class="scrum-body">
+          <section class="scrum-person" aria-label="Arjun Mitra">
+            <header class="scrum-person-head">{{> components/avatar name="Arjun Mitra" initials="AM" size="sm"}}<b>Arjun Mitra</b><span class="badge num">8.50 h</span><span class="scrum-cols" aria-hidden="true"><span>Spent</span><span>Left</span></span></header>
+            <ul class="scrum-tasks">
+              <li class="scrum-task">
+                <div class="min-w-0"><p class="scrum-task-title"><a class="task-key type-id" href="task.html">WEB-24</a> <a class="task-title-link" href="task.html">November: scrum and discussion</a> </p><p class="scrum-note">Scrum and discussion</p></div>
+                {{> components/badge label="Ongoing" tone="accent"}}
+                <span class="num scrum-h">0.50</span>
+                <span class="num scrum-h task-hours is-over">-0.10</span>
+                <div class="dropdown" x-data="dropdown"><button type="button" class="btn btn-ghost btn-icon btn-sm" x-bind="trigger" aria-label="Actions for WEB-24">{{icon "dots"}}</button>
+                  <div class="menu menu-end" x-bind="menu" x-cloak><a class="menu-item" role="menuitem" href="task.html">{{icon "external-link"}} Open task</a><button type="button" class="menu-item" role="menuitem" @click="toast({ title: 'Edit the note', tone: 'info' })">{{icon "pencil"}} Edit note</button><button type="button" class="menu-item is-danger" role="menuitem" @click="toast({ title: 'WEB-24 removed from today', tone: 'info' })">{{icon "x"}} Remove from today</button></div></div>
+              </li>
+              <li class="scrum-task">
+                <div class="min-w-0"><p class="scrum-task-title"><a class="task-key type-id" href="task.html">INT-26</a> <a class="task-title-link" href="task.html">AI assistant: per-site context and data model</a> <span class="badge task-epic">AI assistant</span></p><p class="scrum-note">Context model done; starting the data layer</p></div>
+                {{> components/badge label="In progress" tone="accent"}}
+                <span class="num scrum-h">8.00</span>
+                <span class="num scrum-h task-hours">18.71</span>
+                <div class="dropdown" x-data="dropdown"><button type="button" class="btn btn-ghost btn-icon btn-sm" x-bind="trigger" aria-label="Actions for INT-26">{{icon "dots"}}</button>
+                  <div class="menu menu-end" x-bind="menu" x-cloak><a class="menu-item" role="menuitem" href="task.html">{{icon "external-link"}} Open task</a><button type="button" class="menu-item" role="menuitem" @click="toast({ title: 'Edit the note', tone: 'info' })">{{icon "pencil"}} Edit note</button><button type="button" class="menu-item is-danger" role="menuitem" @click="toast({ title: 'INT-26 removed from today', tone: 'info' })">{{icon "x"}} Remove from today</button></div></div>
+              </li>
+            </ul>
+          </section>
+          <section class="scrum-person" aria-label="Sourav Ghosh">
+            <header class="scrum-person-head">{{> components/avatar name="Sourav Ghosh" initials="SG" size="sm"}}<b>Sourav Ghosh</b><span class="badge num">7.75 h</span><span class="scrum-cols" aria-hidden="true"><span>Spent</span><span>Left</span></span></header>
+            <ul class="scrum-tasks">
+              <li class="scrum-task">
+                <div class="min-w-0"><p class="scrum-task-title"><a class="task-key type-id" href="task.html">PLG-21</a> <a class="task-title-link" href="task.html">Component library: card and hero blocks</a> </p><p class="scrum-note">Hero block variants</p></div>
+                {{> components/badge label="In progress" tone="accent"}}
+                <span class="num scrum-h">5.25</span>
+                <span class="num scrum-h task-hours">7.00</span>
+                <div class="dropdown" x-data="dropdown"><button type="button" class="btn btn-ghost btn-icon btn-sm" x-bind="trigger" aria-label="Actions for PLG-21">{{icon "dots"}}</button>
+                  <div class="menu menu-end" x-bind="menu" x-cloak><a class="menu-item" role="menuitem" href="task.html">{{icon "external-link"}} Open task</a><button type="button" class="menu-item" role="menuitem" @click="toast({ title: 'Edit the note', tone: 'info' })">{{icon "pencil"}} Edit note</button><button type="button" class="menu-item is-danger" role="menuitem" @click="toast({ title: 'PLG-21 removed from today', tone: 'info' })">{{icon "x"}} Remove from today</button></div></div>
+              </li>
+              <li class="scrum-task">
+                <div class="min-w-0"><p class="scrum-task-title"><a class="task-key type-id" href="task.html">LS-4</a> <a class="task-title-link" href="task.html">UX and mock design</a> </p><p class="scrum-note">Mobile mock-ups for review</p></div>
+                {{> components/badge label="In progress" tone="accent"}}
+                <span class="num scrum-h">2.50</span>
+                <span class="num scrum-h task-hours">11.50</span>
+                <div class="dropdown" x-data="dropdown"><button type="button" class="btn btn-ghost btn-icon btn-sm" x-bind="trigger" aria-label="Actions for LS-4">{{icon "dots"}}</button>
+                  <div class="menu menu-end" x-bind="menu" x-cloak><a class="menu-item" role="menuitem" href="task.html">{{icon "external-link"}} Open task</a><button type="button" class="menu-item" role="menuitem" @click="toast({ title: 'Edit the note', tone: 'info' })">{{icon "pencil"}} Edit note</button><button type="button" class="menu-item is-danger" role="menuitem" @click="toast({ title: 'LS-4 removed from today', tone: 'info' })">{{icon "x"}} Remove from today</button></div></div>
+              </li>
+            </ul>
+          </section>
+          <section class="scrum-person" aria-label="Priya Das">
+            <header class="scrum-person-head">{{> components/avatar name="Priya Das" initials="PD" size="sm"}}<b>Priya Das</b><span class="badge num">6.00 h</span><span class="scrum-cols" aria-hidden="true"><span>Spent</span><span>Left</span></span></header>
+            <ul class="scrum-tasks">
+              <li class="scrum-task">
+                <div class="min-w-0"><p class="scrum-task-title"><a class="task-key type-id" href="task.html">CMS-405</a> <a class="task-title-link" href="task.html">Test new field types and write the docs</a> </p><p class="scrum-note">Docs for the relation field</p></div>
+                {{> components/badge label="In progress" tone="accent"}}
+                <span class="num scrum-h">6.00</span>
+                <span class="num scrum-h task-hours is-over">-4.00</span>
+                <div class="dropdown" x-data="dropdown"><button type="button" class="btn btn-ghost btn-icon btn-sm" x-bind="trigger" aria-label="Actions for CMS-405">{{icon "dots"}}</button>
+                  <div class="menu menu-end" x-bind="menu" x-cloak><a class="menu-item" role="menuitem" href="task.html">{{icon "external-link"}} Open task</a><button type="button" class="menu-item" role="menuitem" @click="toast({ title: 'Edit the note', tone: 'info' })">{{icon "pencil"}} Edit note</button><button type="button" class="menu-item is-danger" role="menuitem" @click="toast({ title: 'CMS-405 removed from today', tone: 'info' })">{{icon "x"}} Remove from today</button></div></div>
+              </li>
+            </ul>
+          </section>
+          </div>
+          <div class="card-footer scrum-foot">
+            <p class="scrum-totals"><span>{{icon "clock"}}<b class="num">22.25 h</b> spent</span><span>{{icon "list-check"}}<b class="num">5</b> tasks</span><span>{{icon "users"}}<b class="num">3</b> people</span><span>{{icon "calendar"}}27 Nov 2026</span></p>
+            <button type="button" class="btn btn-primary" @click="toast({ title: 'Add a task to today', message: 'Pick from your sprint tasks', tone: 'info' })">{{icon "plus"}}<span>Add task</span></button>
+          </div>
+        </section>
+
+        {{#> components/accordion}}
+          {{#> components/accordion-item id="scrum-yesterday" title="Scrum · last working day" meta="26 Nov 2026 · 24.50 h · 6 tasks · 3 people"}}
+            <p>Arjun Mitra: INT-26 (3.89 h), INT-25 (1.64 h), WEB-24 (0.48 h). Sourav Ghosh: PLG-21 (6.00 h), PLG-22 (2.00 h). Priya Das: CMS-405 (6.00 h). Submitted 10:41 AM.</p>
+          {{/components/accordion-item}}
+        {{/components/accordion}}
+      </div>
+    </main>
+  </div>
+  {{> works/create-task}}
+  {{> components/toast-region}}
+</body>
+</html>

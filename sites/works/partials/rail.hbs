@@ -1,0 +1,26 @@
+{{!--
+  Works navigation rail.   {{> works/rail}}
+  Mirrors the live Works app's menu: Dashboard · Execution (sprint board, daily scrum, impediments) ·
+  Planning (backlog, sprints, milestones) · Workspace (all tasks, projects, docs) · Settings.
+  The current page is marked from the page address.
+--}}
+{{#> patterns/rail product="Works" app="works" suiteHref="../../{app}/pages/index.html" note="November W4 · day 4 of 7"}}
+  {{> patterns/rail-link href="index.html" icon="layout-dashboard" label="Dashboard"}}
+  {{> patterns/rail-link href="my-page.html" icon="user-square" label="My page"}}
+  {{#> patterns/rail-section id="works-execution" label="Execution" icon="player-play"}}
+    {{> patterns/rail-link href="sprint-board.html" icon="layout-list" label="Sprint board"}}
+    {{> patterns/rail-link href="scrum.html" icon="users-group" label="Daily scrum"}}
+    {{> patterns/rail-link href="impediments.html" icon="alert-triangle" label="Impediments" count="1" alert=true}}
+  {{/patterns/rail-section}}
+  {{#> patterns/rail-section id="works-planning" label="Planning" icon="calendar-stats"}}
+    {{> patterns/rail-link href="backlog.html" icon="stack-2" label="Backlog"}}
+    {{> patterns/rail-link href="sprints.html" icon="run" label="Sprints"}}
+    {{> patterns/rail-link href="milestones.html" icon="flag" label="Milestones"}}
+  {{/patterns/rail-section}}
+  {{#> patterns/rail-section id="works-workspace" label="Workspace" icon="briefcase"}}
+    {{> patterns/rail-link href="all-tasks.html" icon="list-details" label="All tasks"}}
+    {{> patterns/rail-link href="projects.html" icon="folders" label="Projects"}}
+    {{> patterns/rail-link href="docs.html" icon="file-text" label="Docs"}}
+  {{/patterns/rail-section}}
+  {{> patterns/rail-link href="#" icon="settings" label="Settings"}}
+{{/patterns/rail}}

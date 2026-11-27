@@ -1,0 +1,60 @@
+{{!--
+  Widget: one block of a widget board (patterns/widget-board). Lives in the markup once; the board shows, orders,
+  sizes and names it.
+    {{#> patterns/widget id="assigned" title="Assigned to me" caption="Open tasks in every project" icon="user-check"
+          desc="Your open tasks across every project." span="12" link="All tasks" href="all-tasks.html"}}
+      …any content: a task list, a chart, a list…
+    {{/patterns/widget}}
+  id · title · caption · icon + desc (the "Add widget" catalogue card) · span (width when added: 4 · 6 · 8 · 12)
+  link + href   a "see all" link in the heading
+  panel=true    wraps the content in a bordered panel (for lists; tables and charts bring their own)
+  configure="tasks" + view='{"groupBy":[],"sort":"status","showDone":false,"hide":"assignee"}'
+                adds "Configure view…" for a patterns/task-list inside (view = its default settings)
+  Head: drag grip · title (renamable) · caption · link · menu (Configure view… · Rename · Size · Move · Add widget after · Remove).
+  Corner grip: drag to resize (wide screens).
+--}}
+<section class="widget" data-widget="{{id}}" data-title="{{title}}" data-desc="{{desc}}" data-span="{{#if span}}{{span}}{{else}}6{{/if}}"{{#if configure}} data-configure="{{configure}}"{{/if}}{{#if view}} data-view='{{{view}}}'{{/if}}
+         x-show="has('{{id}}')" x-cloak :style="place('{{id}}')"
+         :class="{ 'is-dragging': dragId === '{{id}}', 'is-resizing': resizing?.id === '{{id}}' }"
+         :data-drop="drop?.id === '{{id}}' ? drop.side : null"
+         :draggable="(grab === '{{id}}').toString()" @dragstart="dragStart('{{id}}', $event)" @dragover="dragOver('{{id}}', $event)"
+         @dragleave="drop?.id === '{{id}}' && !$el.contains($event.relatedTarget) && (drop = null)" @drop.prevent="dropOn()" @dragend="dragEnd()"
+         aria-labelledby="w-{{id}}-title">
+  <span class="widget-catalogue-icon" hidden>{{#if icon}}{{icon icon}}{{else}}{{icon "layout-grid"}}{{/if}}</span>
+  <header class="widget-head">
+    <span class="widget-grip" title="Drag to move" aria-hidden="true" @pointerdown="grab = '{{id}}'" @pointerup="grab = null">{{icon "grip-vertical"}}</span>
+    <div class="widget-heading">
+      <h2 class="widget-title" id="w-{{id}}-title" tabindex="-1" x-show="renaming !== '{{id}}'" x-text="titleOf('{{id}}')" @dblclick="startRename('{{id}}')">{{title}}</h2>
+      <template x-if="renaming === '{{id}}'">
+        <input class="input input-sm widget-rename" type="text" maxlength="60" x-model="draft" aria-label="Widget title"
+               @keydown.enter.prevent="commitRename()" @keydown.escape.prevent.stop="cancelRename()" @blur="renaming === '{{id}}' && commitRename()" />
+      </template>
+      {{#if caption}}<p>{{caption}}</p>{{/if}}
+    </div>
+    {{#if link}}<a class="widget-link" href="{{href}}">{{link}}{{icon "arrow-right" class="ti-sm"}}</a>{{/if}}
+    <div class="dropdown" x-data="dropdown">
+      <button type="button" class="btn btn-ghost btn-icon btn-sm widget-menu-btn" x-bind="trigger" :aria-label="`Widget options: ${titleOf('{{id}}')}`">{{icon "dots"}}</button>
+      <div class="menu menu-end widget-menu" x-bind="menu" x-cloak>
+        {{#if configure}}<button type="button" class="menu-item" role="menuitem" @click="openConfigure('{{id}}')">{{icon "adjustments-horizontal"}} Configure view…</button>{{/if}}
+        <button type="button" class="menu-item" role="menuitem" @click="startRename('{{id}}')">{{icon "pencil"}} Rename</button>
+        <div class="menu-sep" role="separator"></div>
+        <p class="menu-label type-label" aria-hidden="true">Size</p>
+        <template x-for="s in sizes" :key="s.span">
+          <button type="button" class="menu-item" role="menuitemradio" :aria-checked="(spanOf('{{id}}') === s.span).toString()" @click="setSpan('{{id}}', s.span)">
+            <span class="menu-check" aria-hidden="true"><span x-show="spanOf('{{id}}') === s.span">{{icon "check"}}</span></span>
+            <span x-text="s.label"></span><span class="widget-menu-note" x-text="s.note"></span>
+          </button>
+        </template>
+        <div class="menu-sep" role="separator"></div>
+        <button type="button" class="menu-item" role="menuitem" :disabled="index('{{id}}') === 0" @click="move('{{id}}', -1)">{{icon "arrow-bar-to-left"}} Move earlier</button>
+        <button type="button" class="menu-item" role="menuitem" :disabled="index('{{id}}') === layout.length - 1" @click="move('{{id}}', 1)">{{icon "arrow-bar-to-right"}} Move later</button>
+        <button type="button" class="menu-item" role="menuitem" @click="openAdd(index('{{id}}') + 1)">{{icon "row-insert-bottom"}} Add widget after</button>
+        <div class="menu-sep" role="separator"></div>
+        <button type="button" class="menu-item is-danger" role="menuitem" @click="remove('{{id}}')">{{icon "trash"}} Remove widget</button>
+      </div>
+    </div>
+  </header>
+  <div class="widget-body{{#if panel}} widget-panel{{/if}}">{{> @partial-block}}</div>
+  <span class="widget-resize" title="Drag to resize" aria-hidden="true" @pointerdown="startResize('{{id}}', $event)">{{icon "arrows-diagonal"}}</span>
+  <span class="widget-size-tip num" x-show="resizing?.id === '{{id}}'" x-text="`${resizing?.span} of 12 columns`" aria-hidden="true"></span>
+</section>

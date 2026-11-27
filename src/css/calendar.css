@@ -1,0 +1,201 @@
+/* ==========================================================================
+   BT24 UI · Calendar (FullCalendar 6)
+   FullCalendar injects its own CSS at runtime, outside our cascade layers, so this file is
+   deliberately NOT in a layer: its rules are scoped with .fc.fc-theme-standard (or .cal) and
+   win on specificity. The colours come from tokens through FullCalendar's --fc-* variables,
+   so old pages calling new FullCalendar.Calendar() directly get the same look.
+   ========================================================================== */
+
+/* ── FullCalendar variables, from tokens (closer than its :root defaults) ── */
+.fc {
+  --fc-small-font-size: var(--text-caption);
+  --fc-page-bg-color: var(--ds-surface);
+  --fc-neutral-bg-color: var(--ds-surface-2);
+  --fc-neutral-text-color: var(--ds-ink-3);
+  --fc-border-color: var(--ds-line);
+  --fc-button-text-color: var(--ds-ink);
+  --fc-button-bg-color: var(--ds-surface);
+  --fc-button-border-color: var(--ds-line-input);
+  --fc-button-hover-bg-color: var(--ds-surface-2);
+  --fc-button-hover-border-color: var(--ds-line-input);
+  --fc-button-active-bg-color: var(--ds-accent-soft);
+  --fc-button-active-border-color: var(--ds-accent);
+  --fc-event-bg-color: var(--ds-accent-soft);
+  --fc-event-border-color: var(--ds-accent);
+  --fc-event-text-color: var(--ds-ink);
+  --fc-event-selected-overlay-color: color-mix(in oklch, var(--ds-ink) 10%, transparent);
+  --fc-more-link-bg-color: transparent;
+  --fc-more-link-text-color: var(--ds-accent-ink);
+  --fc-non-business-color: color-mix(in srgb, var(--ds-surface-3) 45%, transparent);
+  --fc-bg-event-color: var(--ds-surface-3);
+  --fc-bg-event-opacity: 1;
+  --fc-highlight-color: color-mix(in oklch, var(--ds-accent) 14%, transparent);
+  --fc-today-bg-color: color-mix(in srgb, var(--ds-accent-soft) 60%, var(--ds-surface));
+  --fc-now-indicator-color: var(--ds-danger);
+  --fc-list-event-hover-bg-color: var(--ds-surface-2);
+  --fc-daygrid-event-dot-width: 8px;
+  --fc-list-event-dot-width: 8px;
+  font-family: inherit;
+  font-size: var(--text-small);
+  color: var(--ds-ink);
+}
+
+/* ── Grid and headers ──────────────────────────────────────────────────── */
+.fc.fc-theme-standard .fc-col-header-cell { background: var(--ds-surface-2); }
+.fc.fc-theme-standard .fc-col-header-cell-cushion {
+  padding: 0.5rem 0.5rem; color: var(--ds-ink-3); text-decoration: none;
+  font-size: var(--text-caption); font-weight: 600; font-stretch: 80%; letter-spacing: 0.05em; text-transform: uppercase;
+}
+.fc.fc-theme-standard .fc-day-today .fc-col-header-cell-cushion { color: var(--ds-accent-ink); }
+.fc.fc-theme-standard a { color: inherit; }
+.fc.fc-theme-standard .fc-daygrid-day-top { flex-direction: row; padding: 0.25rem 0.375rem 0; }
+.fc.fc-theme-standard .fc-daygrid-day-number {
+  display: inline-grid; place-items: center; min-width: 1.625rem; height: 1.625rem; padding: 0 0.375rem;
+  border-radius: 999px; color: var(--ds-ink-2); font-size: var(--text-small); font-variant-numeric: tabular-nums; text-decoration: none;
+}
+.fc.fc-theme-standard .fc-day-today .fc-daygrid-day-number { background: var(--ds-accent); color: var(--ds-accent-fg); font-weight: 600; }
+.fc.fc-theme-standard .fc-day-other .fc-daygrid-day-top { opacity: 1; }
+.fc.fc-theme-standard .fc-day-other .fc-daygrid-day-number { color: var(--ds-ink-3); }
+.fc.fc-theme-standard .fc-dayGridMonth-view .fc-daygrid-day-frame { min-height: 6.5rem; }
+.fc.fc-theme-standard td.cal-weekend, .fc.fc-theme-standard .fc-timegrid-col.cal-weekend { background: color-mix(in srgb, var(--ds-surface-2) 75%, var(--ds-surface)); }
+.fc.fc-theme-standard th.cal-weekend .fc-col-header-cell-cushion { color: var(--ds-ink-3); }
+.fc.fc-theme-standard .fc-day-today.cal-weekend { background: var(--fc-today-bg-color); }
+
+/* Time grid */
+.fc.fc-theme-standard .fc-timegrid-slot { height: 2.25rem; }
+.fc.fc-theme-standard .fc-timegrid-slot-minor { border-top-style: solid; border-top-color: color-mix(in oklch, var(--ds-line) 45%, transparent); }
+.fc.fc-theme-standard .fc-timegrid-slot-label-cushion, .fc.fc-theme-standard .fc-timegrid-axis-cushion {
+  color: var(--ds-ink-3); font-size: var(--text-caption); font-variant-numeric: tabular-nums;
+}
+.fc.fc-theme-standard .fc-timegrid-now-indicator-line { border-width: 2px 0 0; }
+.fc.fc-theme-standard .fc-timegrid-now-indicator-arrow { border-color: var(--ds-danger); border-top-color: transparent; border-bottom-color: transparent; }
+
+/* ── Events: a tint of the type's colour, an edge of it, ink text ───────── */
+.fc .cal-ev, .cal-key {
+  --ev: var(--ds-accent);
+}
+.fc.fc-theme-standard .cal-ev:not(.fc-daygrid-dot-event):not(.fc-list-event) {
+  background: color-mix(in oklch, var(--ev) 16%, var(--ds-surface));
+  border: 1px solid color-mix(in oklch, var(--ev) 60%, var(--ds-surface));
+  border-radius: var(--ds-radius-sm);
+  color: var(--ds-ink);
+  transition: border-color var(--ds-dur-fast), background-color var(--ds-dur-fast);
+}
+.fc.fc-theme-standard .cal-ev:not(.fc-daygrid-dot-event):not(.fc-list-event):hover { border-color: var(--ev); background: color-mix(in oklch, var(--ev) 24%, var(--ds-surface)); }
+.fc.fc-theme-standard .cal-ev .fc-event-main { color: var(--ds-ink); padding: 1px 4px; }
+.fc.fc-theme-standard .cal-ev .fc-event-title { font-weight: 500; }
+.fc.fc-theme-standard .cal-ev .fc-event-time { font-weight: 400; color: var(--ds-ink-2); font-variant-numeric: tabular-nums; }
+.fc.fc-theme-standard .fc-daygrid-dot-event { color: var(--ds-ink); border-radius: var(--ds-radius-sm); }
+.fc.fc-theme-standard .fc-daygrid-dot-event:hover { background: var(--ds-surface-2); }
+.fc.fc-theme-standard .cal-ev .fc-daygrid-event-dot, .fc.fc-theme-standard .cal-ev .fc-list-event-dot { border-color: var(--ev); }
+.fc.fc-theme-standard .fc-event:focus-visible { outline: 2px solid var(--ds-ring); outline-offset: 1px; }
+.fc.fc-theme-standard .fc-event:focus::after { display: none; }
+.fc.fc-theme-standard .fc-daygrid-event-harness + .fc-daygrid-event-harness { margin-top: 2px; }
+.fc.fc-theme-standard .fc-timegrid-event-harness-inset .fc-timegrid-event { box-shadow: 0 0 0 1px var(--ds-surface); }
+.fc.fc-theme-standard .fc-event-mirror { opacity: 0.85; box-shadow: var(--ds-shadow-2); }
+.fc.fc-theme-standard .fc-event-dragging { box-shadow: var(--ds-shadow-3); }
+
+.cal-slot-1 { --ev: var(--ds-chart-1) !important; }
+.cal-slot-2 { --ev: var(--ds-chart-2) !important; }
+.cal-slot-3 { --ev: var(--ds-chart-3) !important; }
+.cal-slot-4 { --ev: var(--ds-chart-4) !important; }
+.cal-slot-5 { --ev: var(--ds-chart-5) !important; }
+.cal-slot-6 { --ev: var(--ds-chart-6) !important; }
+.cal-tone-accent { --ev: var(--ds-accent) !important; }
+.cal-tone-success { --ev: var(--ds-success) !important; }
+.cal-tone-warning { --ev: var(--ds-warning) !important; }
+.cal-tone-danger { --ev: var(--ds-danger) !important; }
+.cal-tone-neutral { --ev: var(--ds-ink-3) !important; }
+
+.fc.fc-theme-standard .cal-offday { background: color-mix(in srgb, var(--ds-surface-2) 75%, var(--ds-surface)); opacity: 1; }
+.cal-key-off { --ev: var(--ds-ink-3); background: var(--ds-surface-2); border-color: var(--ds-line-strong); }
+
+/* Approval status: pending = outline only, partly approved = half filled, approved = filled (the default) */
+.fc.fc-theme-standard .cal-ev.cal-st-pending:not(.fc-daygrid-dot-event):not(.fc-list-event), .cal-key.cal-st-pending {
+  background: var(--ds-surface); border-style: dashed; border-color: var(--ev);
+}
+.fc.fc-theme-standard .cal-ev.cal-st-partial:not(.fc-daygrid-dot-event):not(.fc-list-event), .cal-key.cal-st-partial {
+  background: linear-gradient(90deg, color-mix(in oklch, var(--ev) 22%, var(--ds-surface)) 0 50%, var(--ds-surface) 50%);
+}
+.fc.fc-theme-standard .cal-ev.cal-st-pending .fc-list-event-dot { background: var(--ds-surface); }
+.cal-legend-gap { margin-left: auto; }
+
+/* Public holidays: a hatched background with the name, never a colour of its own */
+.fc.fc-theme-standard .cal-holiday {
+  background: repeating-linear-gradient(135deg, color-mix(in oklch, var(--ds-ink) 9%, transparent) 0 1px, transparent 1px 6px);
+  opacity: 1;
+}
+.fc.fc-theme-standard .cal-holiday .fc-event-title {
+  margin: 0; position: absolute; left: 0.375rem; right: 0.375rem; bottom: 0.25rem;
+  font-size: var(--text-caption); font-style: normal; font-weight: 500; color: var(--ds-ink-2);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* "+2 more" and its popover */
+.fc.fc-theme-standard .fc-daygrid-more-link { font-weight: 500; font-size: var(--text-caption); padding: 1px 4px; border-radius: var(--ds-radius-sm); }
+.fc.fc-theme-standard .fc-daygrid-more-link:hover { background: var(--ds-accent-soft); }
+.fc.fc-theme-standard .fc-popover {
+  z-index: var(--ds-z-popover); background: var(--ds-surface); border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-md); box-shadow: var(--ds-shadow-2); overflow: hidden;
+}
+.fc.fc-theme-standard .fc-popover-header { background: var(--ds-surface-2); padding: 0.375rem 0.5rem 0.375rem 0.75rem; font-weight: 600; font-size: var(--text-small); }
+.fc.fc-theme-standard .fc-popover-close { opacity: 0.7; font-size: 1.125rem; }
+
+/* List view */
+.fc.fc-theme-standard .fc-list { border: 0; }
+.fc.fc-theme-standard .fc-list-day-cushion { background: var(--ds-surface-2); padding: 0.5rem 1rem; }
+.fc.fc-theme-standard .fc-list-day-text, .fc.fc-theme-standard .fc-list-day-side-text {
+  color: var(--ds-ink-2); text-decoration: none; font-size: var(--text-caption); font-weight: 600; font-stretch: 80%; letter-spacing: 0.05em; text-transform: uppercase;
+}
+.fc.fc-theme-standard .fc-list-event td { padding: 0.625rem 1rem; }
+.fc.fc-theme-standard .fc-list-event-time { color: var(--ds-ink-2); font-variant-numeric: tabular-nums; width: 9rem; }
+.fc.fc-theme-standard .fc-list-event-title { font-weight: 500; }
+.fc.fc-theme-standard .fc-list-empty { background: var(--ds-surface); color: var(--ds-ink-3); }
+
+/* Old pages using FullCalendar's own toolbar: BT24 secondary buttons */
+.fc.fc-theme-standard .fc-toolbar-title { font-size: var(--text-heading); font-weight: 600; }
+.fc.fc-theme-standard .fc-button {
+  height: var(--ds-control-h-sm); padding: 0 0.75rem; border-radius: var(--ds-radius-sm);
+  font-size: var(--text-small); font-weight: 500; text-transform: none; box-shadow: none !important;
+}
+.fc.fc-theme-standard .fc-button-primary:not(:disabled).fc-button-active { color: var(--ds-accent-ink); }
+.fc.fc-theme-standard .fc-button:focus-visible { outline: 2px solid var(--ds-ring); outline-offset: 2px; }
+.fc.fc-theme-standard .fc-button .fc-icon { font-size: 1.125em; }
+
+/* ── The BT24 calendar panel (components/calendar) ─────────────────────── */
+.cal {
+  display: grid; min-width: 0; background: var(--ds-surface);
+  border: 1px solid var(--ds-line); border-radius: var(--ds-radius-md);
+}
+.cal-bare { background: none; border: 0; border-radius: 0; }
+.cal-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1rem; padding: 0.875rem 1rem 0.875rem 1.25rem; }
+.cal-name { display: flex; flex-wrap: wrap; gap: 0 0.5rem; font-size: var(--text-caption); color: var(--ds-ink-3); }
+.cal-name > span::before { content: "·"; margin-right: 0.5rem; }
+.cal-title { font-size: var(--text-heading); line-height: var(--text-heading--line-height); font-weight: 600; font-variant-numeric: tabular-nums; }
+.cal-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
+.cal-nav { display: flex; align-items: center; gap: 0.25rem; }
+.cal-views > button { height: calc(var(--ds-control-h-sm) - 4px); }
+.cal-error { margin: 0 1rem 0.75rem; }
+.cal-body { position: relative; min-width: 0; }
+.cal-body.is-loading > :first-child { opacity: 0.5; transition: opacity var(--ds-dur-base); }
+.cal-loading {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+  color: var(--ds-ink-3); font-size: var(--text-small);
+}
+.cal .fc.fc-theme-standard .fc-scrollgrid { border-left: 0; border-right: 0; border-bottom: 0; }
+.cal .fc.fc-theme-standard .fc-list { border-top: 1px solid var(--ds-line); }
+.cal .fc .fc-scrollgrid-section-header > th { border-right: 0; }
+.cal .fc .fc-scrollgrid-section > td { border-right: 0; }
+.cal-legend { display: flex; flex-wrap: wrap; gap: 0.375rem 1.25rem; padding: 0.75rem 1.25rem; border-top: 1px solid var(--ds-line); font-size: var(--text-caption); color: var(--ds-ink-2); }
+.cal-legend > li { display: inline-flex; align-items: center; gap: 0.5rem; }
+.cal-key {
+  width: 0.875rem; height: 0.875rem; border-radius: 3px; flex: none;
+  background: color-mix(in oklch, var(--ev) 16%, var(--ds-surface)); border: 1px solid color-mix(in oklch, var(--ev) 60%, var(--ds-surface));
+}
+.cal-key-holiday { --ev: var(--ds-ink-3); background: repeating-linear-gradient(135deg, color-mix(in oklch, var(--ds-ink) 22%, transparent) 0 1px, var(--ds-surface) 1px 4px); border-color: var(--ds-line-strong); }
+@media (max-width: 39.99rem) {
+  .cal-head { padding: 0.75rem; }
+  .cal-tools { width: 100%; justify-content: space-between; }
+  .fc.fc-theme-standard .fc-dayGridMonth-view .fc-daygrid-day-frame { min-height: 4rem; }
+  .fc.fc-theme-standard .fc-list-event-time { width: 6.5rem; }
+}

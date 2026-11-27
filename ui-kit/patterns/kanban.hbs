@@ -1,0 +1,82 @@
+{{!--
+  Kanban board. Columns and cards come from the JSON inside the block.
+    {{#> patterns/kanban id="sprint-46" label="Sprint 46 board" opts="today: '2026-11-26'"}}
+      <script type="application/json">{
+        "columns": [{ "id": "todo", "title": "To do" }, { "id": "doing", "title": "In progress", "wip": 4 }, { "id": "done", "title": "Done" }],
+        "cards": [{ "id": "TSK-2207", "col": "todo", "title": "Draft the leave policy", "priority": "high", "due": "2026-11-28",
+                    "assignee": { "name": "Sadia Rahman", "initials": "SR" }, "tags": ["Policy"], "comments": 3, "changed": "Moved by Kamrul" }]
+      }</script>
+    {{/patterns/kanban}}
+
+  id · label (accessible name of the board) · opts (raw config: today · doneColumn (default "done") · columns · cards)
+  Card fields: id · col · title · priority urgent | high | medium | low · due (YYYY-MM-DD; late cards turn red) ·
+               assignee { name, initials } · tags [] · comments · changed (revision mark; the text says what changed)
+  Moving: drag with the mouse; press and hold to drag on touch; keyboard Space picks up, arrows move, Space drops, Esc cancels.
+  Listen with @card-move="save($event.detail)" { card, from, to, index } · @card-open { card } · @card-add { column }
+  noAdd=true hides the "Add card" buttons.  Column height: style="--kanban-h: 36rem".
+  filters=true  a toolbar above the columns: search, one button per assignee, tag select, clear.
+--}}
+<section class="kanban{{#if class}} {{class}}{{/if}}" id="{{id}}" x-data="kanban({ {{{opts}}} })" aria-label="{{label}}"{{#if style}} style="{{style}}"{{/if}}>
+  {{> @partial-block}}
+  {{#if filters}}
+  <div class="kanban-filters" role="group" aria-label="Filter cards">
+    <div class="kanban-search">
+      {{icon "search"}}
+      <input class="input input-sm" type="search" x-model="q" placeholder="Filter by title or ID" aria-label="Filter cards by title or ID" />
+    </div>
+    <div class="kanban-people" role="group" aria-label="Assignee">
+      <template x-for="p in people" :key="p.name">
+        <button type="button" class="kanban-person" :aria-pressed="(who === p.name).toString()" @click="who = who === p.name ? '' : p.name" :title="p.name">
+          <span class="avatar avatar-sm" aria-hidden="true"><span x-text="p.initials"></span></span><span class="sr-only" x-text="`Only cards for ${p.name}`"></span>
+        </button>
+      </template>
+    </div>
+    <select class="select input-sm kanban-tag" x-model="tag" aria-label="Filter by tag">
+      <option value="">All tags</option>
+      <template x-for="t in tags" :key="t"><option :value="t" x-text="t"></option></template>
+    </select>
+    <button type="button" class="btn btn-ghost btn-sm" x-show="filtering" x-cloak @click="clearFilters()">Clear filters</button>
+    <p class="kanban-shown num" aria-live="polite"><span x-show="filtering" x-text="`${shown} of ${cards.length} cards`"></span></p>
+  </div>
+  {{/if}}
+  <p class="kanban-help" id="{{id}}-help">Drag cards between columns, or focus a card and press Space to pick it up, the arrow keys to move it and Space to drop it.</p>
+  <div class="kanban-cols" x-ref="cols">
+    <template x-for="col in columns" :key="col.id">
+      <section class="kanban-col" :data-col="col.id" :aria-labelledby="`{{id}}-col-${col.id}`">
+        <header class="kanban-col-head">
+          <h3 :id="`{{id}}-col-${col.id}`" x-text="col.title"></h3>
+          <span class="kanban-count" :class="over(col.id) && 'is-over'" x-text="countLabel(col.id)" :title="over(col.id) ? 'Over the work-in-progress limit' : null"></span>
+          <span class="sr-only" x-text="countText(col.id)"></span>
+          {{#unless noAdd}}<button type="button" class="btn btn-ghost btn-icon btn-sm" @click="add(col.id)" :aria-label="`Add a card to ${col.title}`">{{icon "plus"}}</button>{{/unless}}
+        </header>
+        <div class="kanban-list" role="list">
+          <template x-for="card in cardsIn(col.id)" :key="card.id">
+            <article class="kanban-card" role="listitem" tabindex="0" :data-card="card.id" aria-describedby="{{id}}-help"
+                     :aria-label="`${card.title}, ${card.id}`" :aria-roledescription="grabbed?.id === card.id ? 'picked up card' : 'card'"
+                     :class="{ 'is-grabbed': grabbed?.id === card.id, 'is-placeholder': dragging === card.id }"
+                     @keydown="key($event, card)" @pointerdown="down($event, card)">
+              <div class="kanban-card-top">
+                <span class="type-id" x-text="card.id"></span>
+                <template x-if="card.priority === 'urgent'"><span class="badge badge-danger"><span class="sev sev-critical" aria-hidden="true"></span>Urgent</span></template>
+                <template x-if="card.priority === 'high'"><span class="badge badge-warning">{{icon "arrow-up"}}High</span></template>
+                <template x-if="card.changed"><span class="rev-mark" role="img" :aria-label="card.changed"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 1.75 14.75 14H1.25Z" pathLength="60" /></svg></span></template>
+              </div>
+              <button type="button" class="kanban-card-title" tabindex="-1" @click="open(card)" x-text="card.title"></button>
+              <template x-if="card.tags?.length">
+                <div class="flex flex-wrap gap-1"><template x-for="t in card.tags" :key="t"><span class="badge" x-text="t"></span></template></div>
+              </template>
+              <div class="kanban-card-meta">
+                <template x-if="card.due"><span :class="late(card) && 'is-late'">{{icon "calendar"}}<span x-text="(late(card) ? 'Late · ' : '') + dueLabel(card)"></span></span></template>
+                <template x-if="card.comments"><span>{{icon "message"}}<span x-text="card.comments"></span><span class="sr-only">comments</span></span></template>
+                <template x-if="card.assignee"><span class="avatar avatar-xs" role="img" :aria-label="`Assigned to ${card.assignee.name}`"><span aria-hidden="true" x-text="card.assignee.initials"></span></span></template>
+              </div>
+            </article>
+          </template>
+          <template x-if="!cardsIn(col.id).length"><p class="kanban-empty">No cards</p></template>
+        </div>
+        {{#unless noAdd}}<button type="button" class="kanban-add" @click="add(col.id)">{{icon "plus"}}<span>Add card</span></button>{{/unless}}
+      </section>
+    </template>
+  </div>
+  <p class="sr-only" aria-live="assertive" x-text="live"></p>
+</section>

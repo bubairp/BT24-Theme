@@ -1,0 +1,14 @@
+{{!--
+  Progress bar
+    {{> components/progress id="onboard" label="Onboarding checklist" value=6 max=8 valueText="6 of 8 steps"}}
+    {{> components/progress id="import" label="Importing attendance" indeterminate=true}}
+    {{> components/progress id="disk" label="Storage used" value=92 tone="danger" ruled=true}}
+  id (required) · label · value · max (100) · valueText (what is read out and shown; default "n%")
+  tone  success | warning | danger     size  sm     ruled  true (tick marks every 10%)     indeterminate  true
+--}}
+<div class="progress-field{{#if class}} {{class}}{{/if}}">
+  {{#if label}}<div class="progress-head"><span id="{{id}}-label">{{label}}</span>{{#unless indeterminate}}<span class="value">{{#if valueText}}{{valueText}}{{else}}{{pct value max}}%{{/if}}</span>{{/unless}}</div>{{/if}}
+  <div class="progress{{#if tone}} progress-{{tone}}{{/if}}{{#if size}} progress-{{size}}{{/if}}{{#if ruled}} progress-ruled{{/if}}{{#if indeterminate}} progress-indeterminate{{/if}}" role="progressbar"{{#if label}} aria-labelledby="{{id}}-label"{{/if}} aria-valuemin="0" aria-valuemax="{{#if max}}{{max}}{{else}}100{{/if}}"{{#unless indeterminate}} aria-valuenow="{{value}}"{{/unless}}{{#if valueText}} aria-valuetext="{{valueText}}"{{/if}}{{#if indeterminate}} aria-busy="true"{{/if}}>
+    <span{{#unless indeterminate}} style="--value: {{pct value max}}%"{{/unless}}></span>
+  </div>
+</div>

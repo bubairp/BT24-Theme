@@ -1,0 +1,61 @@
+{{!--
+  Calendar, powered by FullCalendar 6 (month, week, day, list; drag, resize and select). Loaded on demand.
+    {{#> components/calendar id="leave" title="Team leave" caption="Operations · November" opts="view: 'month', date: '2026-11-26'"}}
+      <script type="application/json">{
+        "types": { "annual": { "label": "Annual leave", "slot": 1 }, "sick": { "label": "Sick leave", "slot": 3 } },
+        "holidays": [{ "date": "2026-12-16", "title": "Victory Day" }],
+        "events": [{ "id": "L-1", "title": "Farhana Akter", "start": "2026-11-28", "end": "2026-12-02", "allDay": true, "type": "annual" }]
+      }</script>
+    {{/components/calendar}}
+
+  id · title · caption · opts (raw config: view · views · date · weekStart · weekend · types · events · holidays · url · fetch ·
+                                editable · selectable · hours · mobileView · fc; see src/js/components/calendar.js)
+  primary · primaryIcon · primaryAction (raw JS)   a header button, e.g. "New event" (the keyboard way to create)
+  bare=true  no panel chrome (inside your own card)
+  Events: @event-open · @calendar-select · @event-change · @dates-change
+  Old code: new FullCalendar.Calendar(el, {...}) gets the BT24 look and defaults without this partial.
+--}}
+<section class="cal{{#if bare}} cal-bare{{/if}}{{#if class}} {{class}}{{/if}}" id="{{id}}" x-data="calendar({ {{{opts}}} })" aria-labelledby="{{id}}-title" :aria-busy="loading">
+  {{> @partial-block}}
+  <header class="cal-head">
+    <div class="cal-heading min-w-0">
+      {{#if title}}<p class="cal-name" id="{{id}}-name">{{title}}{{#if caption}}<span>{{caption}}</span>{{/if}}</p>{{/if}}
+      <h3 class="cal-title" id="{{id}}-title" x-text="title || '{{title}}'" aria-live="polite">{{title}}</h3>
+    </div>
+    <div class="cal-tools">
+      <div class="cal-nav" role="group" aria-label="Move through the calendar">
+        <button type="button" class="btn btn-secondary btn-icon btn-sm" @click="prev()" :aria-label="`Previous ${label(view).toLowerCase()}`">{{icon "chevron-left"}}</button>
+        <button type="button" class="btn btn-secondary btn-sm" @click="today()" :disabled="isToday">Today</button>
+        <button type="button" class="btn btn-secondary btn-icon btn-sm" @click="next()" :aria-label="`Next ${label(view).toLowerCase()}`">{{icon "chevron-right"}}</button>
+      </div>
+      <div class="segmented cal-views" role="group" aria-label="View" x-show="views.length > 1">
+        <template x-for="v in views" :key="v">
+          <button type="button" :aria-pressed="(view === v).toString()" @click="setView(v)" x-text="label(v)"></button>
+        </template>
+      </div>
+      {{#if primary}}<button type="button" class="btn btn-primary btn-sm"{{#if primaryAction}} @click="{{{primaryAction}}}"{{/if}}>{{#if primaryIcon}}{{icon primaryIcon}}{{/if}}<span>{{primary}}</span></button>{{/if}}
+    </div>
+  </header>
+
+  <div class="dt-error cal-error" x-show="error" x-cloak role="alert">
+    {{icon "alert-circle"}}
+    <p x-text="error"></p>
+    <button type="button" class="btn btn-secondary btn-sm" @click="retry()">{{icon "refresh"}}<span>Try again</span></button>
+  </div>
+
+  <div class="cal-body" :class="loading && 'is-loading'">
+    <div x-ref="cal"></div>
+    <div class="cal-loading" x-show="loading" x-cloak><span class="spinner" aria-hidden="true"></span><span>Loading the calendar…</span></div>
+  </div>
+
+  <ul class="cal-legend" x-show="legend.length || hasHolidays || hasOffDays || statusLegend.length" x-cloak aria-label="Event types">
+    <template x-for="t in legend" :key="t.key">
+      <li><span class="cal-key" :class="t.cls" aria-hidden="true"></span><span x-text="t.label"></span></li>
+    </template>
+    <li x-show="hasOffDays"><span class="cal-key cal-key-off" aria-hidden="true"></span>Weekly off</li>
+    <li x-show="hasHolidays"><span class="cal-key cal-key-holiday" aria-hidden="true"></span>Public holiday</li>
+    <template x-for="(s, i) in statusLegend" :key="s.key">
+      <li :class="i === 0 && 'cal-legend-gap'"><span class="cal-key cal-tone-neutral" :class="`cal-st-${s.key}`" aria-hidden="true"></span><span x-text="s.label"></span></li>
+    </template>
+  </ul>
+</section>

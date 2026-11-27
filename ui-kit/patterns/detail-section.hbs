@@ -1,0 +1,11 @@
+{{!--
+  Detail panel · a titled group of fields.
+    {{#> patterns/detail-section title="Job"}}
+      {{> patterns/detail-field label="Team" key="team"}}
+    {{/patterns/detail-section}}
+  Put any content in the block; detail-field rows go into a definition list automatically.
+--}}
+<section class="detail-section">
+  <h3 class="type-label">{{title}}</h3>
+  <dl class="detail-list">{{> @partial-block}}</dl>
+</section>

@@ -1,0 +1,17 @@
+{{!--
+  Popover: a small panel opened by clicking a trigger. Unlike a tooltip it can hold links and buttons.
+    {{#> components/popover trigger="Leave policy" icon="info-circle" title="Annual leave" placement="bottom"}}
+      <p>16 days a year, earned monthly. Up to 5 days carry over.</p>
+    {{/components/popover}}
+  trigger · variant (secondary) · size · icon · iconOnly · title · placement (bottom | bottom-end | top | top-end | right | left)
+  wide (22rem) · footer (raw HTML for the footer row)
+  Esc or a click outside closes it; focus returns to the trigger.
+--}}
+<div class="popover-wrap{{#if class}} {{class}}{{/if}}" x-data="popover">
+  <button class="btn btn-{{#if variant}}{{variant}}{{else}}secondary{{/if}}{{#if size}} btn-{{size}}{{/if}}{{#if iconOnly}} btn-icon{{/if}}" x-bind="trigger"{{#if iconOnly}} aria-label="{{trigger}}"{{/if}}>{{#if this.icon}}{{icon this.icon}}{{/if}}{{#unless iconOnly}}<span>{{trigger}}</span>{{/unless}}</button>
+  <div class="popover{{#if wide}} popover-wide{{/if}}" x-bind="panel" x-cloak data-placement="{{#if placement}}{{placement}}{{else}}bottom{{/if}}" aria-label="{{#if title}}{{title}}{{else}}{{trigger}}{{/if}}">
+    {{#if title}}<div class="popover-header"><p class="popover-title">{{title}}</p></div>{{/if}}
+    <div class="popover-body">{{> @partial-block}}</div>
+    {{#if footer}}<div class="popover-footer">{{{footer}}}</div>{{/if}}
+  </div>
+</div>

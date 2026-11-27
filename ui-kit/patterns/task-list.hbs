@@ -1,0 +1,169 @@
+{{!--
+  Task list: a work-package table (OpenProject-style). Every row names its type, key, subject, PROJECT and STATUS in
+  their own columns, so a task reads on its own wherever it sits; groups only add a heading, a count, a progress bar
+  and remaining hours.
+    {{#> patterns/task-list id="sprint" label="Sprint tasks" opts="groupBy: ['project'], scope: 'sprint'"}}
+      <script type="application/json">{ "people": {…}, "projects": {…}, "tasks": [ … ] }</script>
+    {{/patterns/task-list}}
+  id · label (accessible name) · opts (raw config: groupBy · scope · mine · open · limit · taskHref; see src/js/components/taskList.js)
+  filters=false   hide the toolbar (filters, status chips, group-by)
+  selectable=true checkboxes and a bulk bar (Set status · Assign are built in) · bulk  extra actions: "Move to sprint|sprint;Move to backlog|backlog"
+  Inline edits: click a row's status pill or assignee to change it (toast with Undo; emits task-change)
+  hide            columns to drop, space-separated: "type project assignee priority left" (e.g. assignee on "Assigned to me")
+  Columns: [select] · Type · ID · Subject (+ epic) · Project · Status · Assignee · Priority · Left · actions.
+  Click a column heading to sort (again to reverse, a third time to clear). Under ~56rem of width rows become cards.
+  Listen: @task-action="…$event.detail.action, $event.detail.task…" · @bulk-action
+--}}
+<section class="tasks{{#if class}} {{class}}{{/if}}" id="{{id}}" x-data="taskList({ {{{opts}}} })" aria-label="{{label}}"{{#if hide}} data-hide="{{hide}}"{{/if}}>
+  {{> @partial-block}}
+  {{#unless (eq filters false)}}
+  <div class="tasks-toolbar">
+    <div class="tasks-filters" role="group" aria-label="Filter tasks">
+      <div class="tasks-search">{{icon "search"}}<input class="input input-sm" type="search" x-model="q" placeholder="Search key or title" aria-label="Search tasks by key or title" /></div>
+      <select class="select input-sm" x-model="project" aria-label="Project"><option value="">All projects</option><template x-for="o in options.projects" :key="o.value"><option :value="o.value" x-text="o.label"></option></template></select>
+      <select class="select input-sm" x-model="assignee" aria-label="Assignee"><option value="">Everyone</option><template x-for="o in options.people" :key="o.value"><option :value="o.value" x-text="o.label"></option></template></select>
+      <select class="select input-sm" x-model="priority" aria-label="Priority"><option value="">Any priority</option><option value="highest">Highest</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select>
+      <select class="select input-sm" x-model="type" aria-label="Type"><option value="">Any type</option><template x-for="o in options.types" :key="o"><option :value="o" x-text="o[0].toUpperCase() + o.slice(1)"></option></template></select>
+      <button type="button" class="btn btn-ghost btn-sm" x-show="filtering" x-cloak @click="clear()">{{icon "rotate"}}<span>Reset</span></button>
+    </div>
+    <label class="tasks-groupby">{{icon "list-tree"}}<span>Group by</span>
+      <select class="select input-sm" :value="grouping" @change="setGrouping($event.target.value)">
+        <template x-for="o in groupOptions" :key="o.value"><option :value="o.value" x-text="o.label" :selected="o.value === grouping"></option></template>
+      </select>
+    </label>
+  </div>
+  <div class="tasks-chips" role="group" aria-label="Status">
+    <button type="button" class="tasks-chip" :aria-pressed="(!category).toString()" @click="category = ''"><span>All</span><b class="num" x-text="catCounts.all"></b></button>
+    <template x-for="c in categories" :key="c.value">
+      <button type="button" class="tasks-chip" :data-tone="c.tone" :aria-pressed="(category === c.value).toString()" @click="category = category === c.value ? '' : c.value"><i aria-hidden="true"></i><span x-text="c.label"></span><b class="num" x-text="catCounts[c.value]"></b></button>
+    </template>
+    <p class="tasks-count num" aria-live="polite" x-text="filtering ? `${shown.length} of ${tasks.length} tasks` : `${tasks.length} tasks`"></p>
+  </div>
+  {{/unless}}
+
+  <div class="tasks-bulk" x-show="selected.length" x-cloak role="region" aria-label="Selected tasks">
+    <p class="num"><b x-text="selected.length"></b> selected</p>
+    <div class="dropdown" x-data="dropdown">
+      <button type="button" class="btn btn-secondary btn-sm" x-bind="trigger">{{icon "circle-dot"}}<span>Set status</span>{{icon "chevron-down"}}</button>
+      <div class="menu" x-bind="menu" x-cloak>
+        <template x-for="o in statusOptions" :key="o.value"><button type="button" class="menu-item" role="menuitem" @click="bulkSet('status', o.value)"><span class="task-status" :data-tone="o.tone" x-text="o.label"></span></button></template>
+      </div>
+    </div>
+    <div class="dropdown" x-data="dropdown">
+      <button type="button" class="btn btn-secondary btn-sm" x-bind="trigger">{{icon "user"}}<span>Assign</span>{{icon "chevron-down"}}</button>
+      <div class="menu" x-bind="menu" x-cloak>
+        <template x-for="p in peopleList" :key="p.value"><button type="button" class="menu-item" role="menuitem" @click="bulkSet('assignee', p.value)"><span class="avatar avatar-xs" aria-hidden="true"><span x-text="p.initials"></span></span><span x-text="p.label"></span></button></template>
+        <div class="menu-sep" role="separator"></div>
+        <button type="button" class="menu-item" role="menuitem" @click="bulkSet('assignee', '')"><span class="avatar avatar-xs avatar-neutral" aria-hidden="true"><span>–</span></span><span>Unassigned</span></button>
+      </div>
+    </div>
+    {{#each (list bulk)}}<button type="button" class="btn btn-secondary btn-sm" @click="bulk('{{href}}')">{{label}}</button>{{/each}}
+    <button type="button" class="btn btn-ghost btn-sm" @click="selected = []">{{icon "x"}}<span>Clear</span></button>
+  </div>
+
+  <div class="tasks-frame">
+    <table class="tasks-table">
+      <caption class="sr-only">{{label}}</caption>
+      <thead>
+        <tr>
+          {{#if selectable}}<th scope="col" class="tc-check"><input type="checkbox" class="checkbox" :checked="allShownSelected" @change="selectAll($event.target.checked)" aria-label="Select all shown tasks" /></th>{{/if}}
+          <th scope="col" class="tc-type" :aria-sort="ariaSort('type')"><button type="button" class="tasks-sort" @click="sort('type')">Type<span class="tasks-sort-icon" :data-dir="sortBy === 'type' ? sortDir : 0" aria-hidden="true">{{icon "arrow-up"}}</span></button></th>
+          <th scope="col" class="tc-key" :aria-sort="ariaSort('key')"><button type="button" class="tasks-sort" @click="sort('key')">ID<span class="tasks-sort-icon" :data-dir="sortBy === 'key' ? sortDir : 0" aria-hidden="true">{{icon "arrow-up"}}</span></button></th>
+          <th scope="col" class="tc-title" :aria-sort="ariaSort('title')"><button type="button" class="tasks-sort" @click="sort('title')">Subject<span class="tasks-sort-icon" :data-dir="sortBy === 'title' ? sortDir : 0" aria-hidden="true">{{icon "arrow-up"}}</span></button></th>
+          <th scope="col" class="tc-project" :aria-sort="ariaSort('project')"><button type="button" class="tasks-sort" @click="sort('project')">Project<span class="tasks-sort-icon" :data-dir="sortBy === 'project' ? sortDir : 0" aria-hidden="true">{{icon "arrow-up"}}</span></button></th>
+          <th scope="col" class="tc-status" :aria-sort="ariaSort('status')"><button type="button" class="tasks-sort" @click="sort('status')">Status<span class="tasks-sort-icon" :data-dir="sortBy === 'status' ? sortDir : 0" aria-hidden="true">{{icon "arrow-up"}}</span></button></th>
+          <th scope="col" class="tc-assignee" :aria-sort="ariaSort('assignee')"><button type="button" class="tasks-sort" @click="sort('assignee')">Assignee<span class="tasks-sort-icon" :data-dir="sortBy === 'assignee' ? sortDir : 0" aria-hidden="true">{{icon "arrow-up"}}</span></button></th>
+          <th scope="col" class="tc-prio" :aria-sort="ariaSort('priority')"><button type="button" class="tasks-sort" @click="sort('priority')">Priority<span class="tasks-sort-icon" :data-dir="sortBy === 'priority' ? sortDir : 0" aria-hidden="true">{{icon "arrow-up"}}</span></button></th>
+          <th scope="col" class="tc-left num" :aria-sort="ariaSort('left')"><button type="button" class="tasks-sort" @click="sort('left')" title="Remaining hours: estimate − spent">Left<span class="tasks-sort-icon" :data-dir="sortBy === 'left' ? sortDir : 0" aria-hidden="true">{{icon "arrow-up"}}</span></button></th>
+          <th scope="col" class="tc-menu"><span class="sr-only">Actions</span></th>
+        </tr>
+      </thead>
+      <template x-for="r in rows" :key="r.id">
+        <tbody :class="r.kind === 'group' ? 'task-group-body' : 'task-body'">
+          {{!-- Group heading: marker · label · count … progress · remaining hours --}}
+          <template x-if="r.kind === 'group'">
+            <tr class="task-group" :data-by="r.by" :data-depth="r.depth">
+              <th :colspan="cols" scope="colgroup">
+                <button type="button" class="task-group-btn" @click="toggle(r.id)" :aria-expanded="(!collapsed[r.id]).toString()">
+                  {{icon "chevron-down" class="task-group-chev"}}
+                  <template x-if="r.by === 'project'"><span class="task-swatch" :data-slot="projectSlot(r.key)" aria-hidden="true"></span></template>
+                  <template x-if="r.by === 'status'"><span class="task-dot" :data-tone="categories.find((c) => c.value === r.key)?.tone" aria-hidden="true"></span></template>
+                  <template x-if="r.by === 'assignee'"><span class="avatar avatar-xs" :class="!r.key && 'avatar-neutral'" aria-hidden="true"><span x-text="initials(r.key) || '–'"></span></span></template>
+                  <span class="task-group-kind" x-text="groupOptions.find((o) => o.value === r.by)?.label"></span>
+                  <span class="task-group-label" x-text="r.label"></span>
+                  <span class="task-group-count num" x-text="`${r.count} ${r.count === 1 ? 'task' : 'tasks'}`"></span>
+                  <span class="task-group-progress" x-show="r.by !== 'status'" :title="`${r.mix.done} done · ${r.mix.qa} in QA · ${r.mix.inprogress} in progress · ${r.mix.todo} to do`">
+                    <span class="task-mix" aria-hidden="true">
+                      <i data-cat="done" :style="`flex-grow: ${r.mix.done}`"></i><i data-cat="qa" :style="`flex-grow: ${r.mix.qa}`"></i><i data-cat="inprogress" :style="`flex-grow: ${r.mix.inprogress}`"></i><i data-cat="todo" :style="`flex-grow: ${r.mix.todo}`"></i>
+                    </span>
+                    <span class="num" x-text="`${r.mix.done} of ${r.count} done`"></span>
+                  </span>
+                  <span class="task-group-hours num" :class="r.left < 0 && 'is-over'"><span x-text="`${hours(r.left)} h`"></span><span class="task-group-hours-label">left</span></span>
+                </button>
+              </th>
+            </tr>
+          </template>
+          {{!-- Task row --}}
+          <template x-if="r.kind === 'task'">
+            <tr class="task-row" :class="isSelected(r.t) && 'is-selected'" :data-cat="status(r.t).cat">
+              {{#if selectable}}<td class="tc-check"><input type="checkbox" class="checkbox" :checked="isSelected(r.t)" @change="select(r.t, $event.target.checked)" :aria-label="`Select ${r.t.key}`" /></td>{{/if}}
+              <td class="tc-type"><span class="task-type" :data-type="r.t.type" x-text="r.t.type"></span></td>
+              <td class="tc-key"><a class="task-key type-id" :href="href(r.t)" x-text="r.t.key"></a></td>
+              <td class="tc-title"><a class="task-title" :href="href(r.t)"><span x-text="r.t.title"></span></a><template x-if="r.t.epic && grouping !== 'epic'"><span class="task-epic" x-text="r.t.epic"></span></template></td>
+              <td class="tc-project"><span class="task-project" :title="projectName(r.t.project)"><span class="task-swatch" :data-slot="projectSlot(r.t.project)" aria-hidden="true"></span><span x-text="projectName(r.t.project)"></span></span></td>
+              <td class="tc-status">
+                <div class="dropdown task-edit" x-data="dropdown">
+                  <button type="button" class="task-status task-status-btn" :data-tone="status(r.t).tone" x-bind="trigger" :aria-label="`Status: ${status(r.t).label}. Change status of ${r.t.key}`"><span x-text="status(r.t).label"></span>{{icon "chevron-down" class="task-edit-chev"}}</button>
+                  <div class="menu task-edit-menu" x-bind="menu" x-cloak>
+                    <p class="menu-label type-label" aria-hidden="true">Move to</p>
+                    <template x-for="o in statusOptions" :key="o.value">
+                      <button type="button" class="menu-item" role="menuitemradio" :aria-checked="(r.t.status === o.value).toString()" @click="setField(r.t, 'status', o.value)">
+                        <span class="menu-check" aria-hidden="true"><span x-show="r.t.status === o.value">{{icon "check"}}</span></span><span class="task-status" :data-tone="o.tone" x-text="o.label"></span>
+                      </button>
+                    </template>
+                  </div>
+                </div>
+              </td>
+              <td class="tc-assignee">
+                <div class="dropdown task-edit" x-data="dropdown">
+                  <button type="button" class="task-who task-who-btn" :title="person(r.t.assignee)" x-bind="trigger" :aria-label="`Assignee: ${person(r.t.assignee)}. Change assignee of ${r.t.key}`"><span class="avatar avatar-xs" :class="!r.t.assignee && 'avatar-neutral'" aria-hidden="true"><span x-text="initials(r.t.assignee) || '–'"></span></span><span class="task-who-name" x-text="person(r.t.assignee)"></span>{{icon "chevron-down" class="task-edit-chev"}}</button>
+                  <div class="menu task-edit-menu" x-bind="menu" x-cloak>
+                    <p class="menu-label type-label" aria-hidden="true">Assign to</p>
+                    <template x-for="p in peopleList" :key="p.value">
+                      <button type="button" class="menu-item" role="menuitemradio" :aria-checked="(r.t.assignee === p.value).toString()" @click="setField(r.t, 'assignee', p.value)">
+                        <span class="menu-check" aria-hidden="true"><span x-show="r.t.assignee === p.value">{{icon "check"}}</span></span><span class="avatar avatar-xs" aria-hidden="true"><span x-text="p.initials"></span></span><span x-text="p.label"></span>
+                      </button>
+                    </template>
+                    <div class="menu-sep" role="separator"></div>
+                    <button type="button" class="menu-item" role="menuitemradio" :aria-checked="(!r.t.assignee).toString()" @click="setField(r.t, 'assignee', '')">
+                      <span class="menu-check" aria-hidden="true"><span x-show="!r.t.assignee">{{icon "check"}}</span></span><span class="avatar avatar-xs avatar-neutral" aria-hidden="true"><span>–</span></span><span>Unassigned</span>
+                    </button>
+                  </div>
+                </div>
+              </td>
+              <td class="tc-prio"><span class="task-prio" :data-priority="r.t.priority" :title="`${priorityLabel(r.t)} priority`">
+                <span x-show="r.t.priority === 'highest'">{{icon "chevrons-up"}}</span><span x-show="r.t.priority === 'high'">{{icon "arrow-up"}}</span><span x-show="r.t.priority === 'medium'">{{icon "equal"}}</span><span x-show="r.t.priority === 'low'">{{icon "arrow-down"}}</span>
+                <span class="task-prio-label" x-text="priorityLabel(r.t)"></span>
+              </span></td>
+              <td class="tc-left num"><span class="task-hours" :class="left(r.t) < 0 && 'is-over'" :title="left(r.t) < 0 ? 'Over the estimate' : 'Remaining hours'" x-text="`${hours(left(r.t))} h`"></span></td>
+              <td class="tc-menu">
+                <div class="dropdown" x-data="dropdown">
+                  <button type="button" class="btn btn-ghost btn-icon btn-sm" x-bind="trigger" :aria-label="`Actions for ${r.t.key}`">{{icon "dots"}}</button>
+                  <div class="menu menu-end" x-bind="menu" x-cloak>
+                    <a class="menu-item" role="menuitem" :href="href(r.t)">{{icon "external-link"}} Open task</a>
+                    <button type="button" class="menu-item" role="menuitem" @click="act('log', r.t)">{{icon "clock-plus"}} Log work</button>
+                    <button type="button" class="menu-item" role="menuitem" @click="act('move', r.t)">{{icon "arrows-exchange"}} <span x-text="r.t.sprint ? 'Move to backlog' : 'Move to sprint'"></span></button>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          </template>
+        </tbody>
+      </template>
+    </table>
+    <template x-if="!rows.length">
+      <div class="state state-sm"><span class="state-mark" aria-hidden="true">{{icon "search-off"}}</span><p class="state-title">No tasks match</p><p class="state-text">Try fewer filters, or reset them.</p><div class="state-actions"><button type="button" class="btn btn-secondary btn-sm" @click="clear()">Reset filters</button></div></div>
+    </template>
+  </div>
+  <p class="tasks-more" x-show="more" x-cloak><span class="num" x-text="`${more} more`"></span>{{#if moreHref}} · <a class="link" href="{{moreHref}}">{{#if moreLabel}}{{moreLabel}}{{else}}See all{{/if}}</a>{{/if}}</p>
+</section>

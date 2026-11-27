@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en" data-module-fixed="hr">
+<head>
+  {{> layouts/head title="Employees · BT24 People"}}
+</head>
+<body class="app" x-data="appShell" :data-rail="rail" :data-nav="navOpen && 'open'">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:px-3 focus:py-2 focus:rounded-sm">Skip to content</a>
+  {{!-- Template: list page with revision marks and a detail panel. Illustrative data. --}}
+  {{> docs/demo-rail-hr current="employees"}}
+  <div class="app-main">
+    <div class="app-header">
+      {{#> patterns/topbar user="Nusrat Jahan" initials="NJ" role="HR manager" notifications="3" search="Search people and requests"}}
+        <li><a href="#">People</a></li>
+        <li><span aria-current="page">Employees</span></li>
+      {{/patterns/topbar}}
+    </div>
+    <main id="main" class="app-content" tabindex="-1">
+      {{> patterns/page-header title="Employees" plain=true desc="Everyone on the payroll, across all sites." updated="Updated 2 min ago" changes="3 changed since 24 Nov" primary="Add employee" primaryIcon="plus" secondary="Import" secondaryIcon="upload"}}
+
+      <div class="detail-split" x-data="detailPanel({ list: 'people' })" :data-open="open" :data-docked="docked"
+           @row-action="$event.detail.action === 'edit' && toast({ title: `Edit ${$event.detail.row.name}`, message: 'Opens the edit form', tone: 'info' })">
+        {{#> components/datatable id="people" title="All employees" caption="12 people · illustrative data" noun="employee,employees"
+              opts="selectable: true, pageSize: 10, rowClick: 'view', changed: { since: '24 Nov' }, sort: 'name', bulk: [{ action: 'export', label: 'Export' }], actions: [{ action: 'view', label: 'View details' }, { action: 'edit', label: 'Edit employee' }]"}}
+          {{> docs/employees-json}}
+        {{/components/datatable}}
+        {{#> patterns/detail-panel title="record.name" sub="record.id" avatar=true href="`#${record.id}`" primary="Edit employee" primaryAction="$dispatch('row-action', { action: 'edit', row: record })" secondary="Message"}}
+          {{#> patterns/detail-section title="Job"}}
+            {{> patterns/detail-field label="Role" key="role"}}
+            {{> patterns/detail-field label="Team" key="team"}}
+            {{> patterns/detail-field label="Manager" key="manager"}}
+            {{> patterns/detail-field label="Joined" key="joined" format="date"}}
+          {{/patterns/detail-section}}
+          {{#> patterns/detail-section title="Leave"}}
+            {{> patterns/detail-field label="Status" key="status" map="{ active: 'Active', leave: 'On leave', probation: 'Probation', notice: 'Notice period' }"}}
+            {{> patterns/detail-field label="Balance (days)" key="leaveBalance" format="number"}}
+          {{/patterns/detail-section}}
+          {{#> patterns/detail-section title="Contact"}}
+            {{> patterns/detail-field label="Email" key="email"}}
+            {{> patterns/detail-field label="Phone" key="phone"}}
+            {{> patterns/detail-field label="Location" key="location"}}
+          {{/patterns/detail-section}}
+        {{/patterns/detail-panel}}
+      </div>
+    </main>
+  </div>
+  {{> components/toast-region}}
+</body>
+</html>

@@ -1,0 +1,31 @@
+/* ==========================================================================
+   BT24 UI kit stylesheet (dist/kit/bt24-ui.css)
+   Everything in app.css, plus a curated set of utilities that backend
+   templates can use without running Tailwind themselves.
+   ========================================================================== */
+@import "../css/index.css";
+
+/* Utilities the components themselves use (templates and class names set from JS) */
+@source "../../ui-kit/components";
+@source "../../ui-kit/patterns";
+@source "../js";
+
+/* Token colour utilities, with hover and focus-visible variants */
+@source inline("{,hover:,focus-visible:}{bg,text,border}-{canvas,surface,surface-2,surface-3,line,line-strong,line-input,ink,ink-2,ink-3,accent,accent-hover,accent-fg,accent-soft,accent-ink,success,success-soft,success-ink,warning,warning-soft,warning-ink,danger,danger-soft,danger-ink,info,info-soft,info-ink,rail,rail-2,rail-ink,rail-ink-2,rail-line}");
+
+/* Type roles and helpers */
+@source inline("type-{display,title,heading,subheading,body,small,caption,label,id} num font-{normal,medium,semibold,bold} text-{left,center,right} truncate whitespace-nowrap sr-only uppercase");
+
+/* Layout */
+@source inline("{,sm:,md:,lg:,xl:}{block,inline-block,flex,inline-flex,grid,hidden,contents}");
+@source inline("{,sm:,md:,lg:,xl:}grid-cols-{1,2,3,4,5,6,12}");
+@source inline("{,sm:,md:,lg:,xl:}col-span-{1,2,3,4,5,6,7,8,9,10,11,12,full}");
+@source inline("{,sm:,md:,lg:,xl:}col-start-{1,2,3,4,5,6,7,8,9,10,11,12}");
+@source inline("{,sm:,md:,lg:}flex-{row,col,wrap,1,none} {,sm:,md:,lg:}items-{start,center,end,baseline,stretch} {,sm:,md:,lg:}justify-{start,center,end,between}");
+@source inline("{,md:,lg:}gap-{0,1,2,3,4,5,6,8,10,12} gap-x-{2,3,4,6} gap-y-{1,2,3,4}");
+@source inline("{,md:,lg:}{p,px,py,pt,pb,pl,pr,m,mx,my,mt,mb,ml,mr}-{0,0.5,1,1.5,2,3,4,5,6,8,10,12,16}");
+@source inline("mx-auto ml-auto mr-auto w-full h-full min-w-0 min-h-0 max-w-{xs,sm,md,lg,xl,2xl,3xl,4xl,5xl,6xl,7xl,full} shrink-0 grow");
+@source inline("relative absolute fixed sticky inset-0 top-0 right-0 bottom-0 left-0 z-{10,20,30,40,50} overflow-{hidden,auto,x-auto,y-auto}");
+
+/* Shape and depth */
+@source inline("rounded-{none,xs,sm,md,lg,full} shadow-{1,2,3} border border-{t,b,l,r,0} divide-y divide-x divide-line");

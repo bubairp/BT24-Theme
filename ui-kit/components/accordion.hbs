@@ -1,0 +1,13 @@
+{{!--
+  Accordion
+    {{#> components/accordion open="annual"}}
+      {{#> components/accordion-item id="annual" title="Annual leave" meta="16 days"}} … {{/components/accordion-item}}
+      {{#> components/accordion-item id="sick" title="Sick leave"}} … {{/components/accordion-item}}
+    {{/components/accordion}}
+  open      id of the item open on load (comma-separated for several)
+  multiple  true → several items can be open at once (default: one at a time)
+  flush     true → no outer border (inside cards and drawers)
+--}}
+<div class="accordion{{#if flush}} accordion-flush{{/if}}{{#if class}} {{class}}{{/if}}" x-data="accordion({ multiple: {{#if multiple}}true{{else}}false{{/if}}, open: '{{open}}'.split(',').filter(Boolean) })">
+  {{> @partial-block}}
+</div>

@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+  {{> layouts/head title="Layout · BT24 UI" script="/ui-kit/_docs/js/styleguide.js"}}
+</head>
+<body class="sg" x-data>
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:px-3 focus:py-2 focus:rounded-sm">Skip to content</a>
+  {{> docs/rail}}
+  <div class="sg-main">
+    {{> docs/topbar crumb="Layout"}}
+    <main id="main" class="sg-content" tabindex="-1">
+      <div class="sg-grid-overlay" x-show="$store.sg.grid" x-cloak aria-hidden="true"><div class="sg-grid-cols"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div></div>
+
+      <section class="sg-titleblock" aria-labelledby="page-title">
+        <div class="sg-titleblock-main">
+          <h1 id="page-title" class="type-title">Layout</h1>
+          <p class="text-ink-2 mt-1 max-w-[65ch]">Containers, the 12-column grid, gutters and the z-index scale. Columns and gutters are Tailwind utilities (<code>grid-cols-12</code>, <code>col-span-6</code>, <code>gap-6</code>), so they work the same in this project and in the kit.</p>
+        </div>
+        <dl class="sg-titleblock-cells">
+          <div><dt class="type-label">Ref</dt><dd class="type-id">DS-LAY-01</dd></div>
+          <div><dt class="type-label">Grid</dt><dd>12 columns</dd></div>
+          <div><dt class="type-label">Status</dt><dd class="flex items-center gap-2"><span class="sev sev-warning"></span>In review</dd></div>
+          <div><dt class="type-label">Last changed</dt><dd>26 Nov 2026</dd></div>
+        </dl>
+      </section>
+
+      <!-- ── Breakpoints ────────────────────────────────────────────────── -->
+      <section id="breakpoints-layout" class="sg-section" aria-labelledby="h-bp">
+        <header>
+          <h2 id="h-bp" class="type-heading">Breakpoints</h2>
+          <p>Mobile first: unprefixed classes apply everywhere, <code>md:</code> applies from 768px up. Each breakpoint changes behaviour; see <a class="link" href="styleguide.html#breakpoints">Foundations → Breakpoints</a>.</p>
+        </header>
+        <div class="sg-panel sg-table-wrap">
+          <table class="sg-table">
+            <thead><tr><th>Prefix</th><th class="num">From</th><th>Container</th><th>Typical use</th></tr></thead>
+            <tbody>
+              <tr><td><code>(none)</code></td><td class="num">0</td><td>100%</td><td>Phones from 360px: one column</td></tr>
+              <tr><td><code>sm:</code></td><td class="num">640px</td><td><code>container-sm</code> 640px</td><td>Two-column forms</td></tr>
+              <tr><td><code>md:</code></td><td class="num">768px</td><td><code>container-md</code> 768px</td><td>Inline filters, two-column content</td></tr>
+              <tr><td><code>lg:</code></td><td class="num">1024px</td><td><code>container-lg</code> 1024px</td><td>Rail docks, full tables</td></tr>
+              <tr><td><code>xl:</code></td><td class="num">1280px</td><td><code>container-xl</code> 1280px</td><td>Detail panel beside lists</td></tr>
+              <tr><td><code>2xl:</code></td><td class="num">1536px</td><td><code>container</code> 1440px</td><td>Wide dashboards</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ── Containers ─────────────────────────────────────────────────── -->
+      <section id="containers" class="sg-section" aria-labelledby="h-containers">
+        <header>
+          <h2 id="h-containers" class="type-heading">Containers</h2>
+          <p>A container centres content and sets the page edge padding: 16px on phones, 24px on tablets, 32px on desktop. Pick the narrowest one that fits the content.</p>
+        </header>
+        <div class="sg-panel p-4 grid gap-2" style="overflow: hidden">
+          <template x-for="c in [['container','1440px · app pages, dashboards'],['container-xl','1280px · wide content'],['container-lg','1024px · records with a side panel'],['container-md','768px · settings, long reading'],['container-sm','640px · sign-in, single forms']]" :key="c[0]">
+            <div :class="c[0]" style="padding-block: 0"><div class="flex items-center justify-between gap-3 px-3 h-9 rounded-sm bg-accent-soft text-accent-ink type-small"><code x-text="`.${c[0]}`"></code><span class="type-caption" x-text="c[1]"></span></div></div>
+          </template>
+        </div>
+        <code class="sg-code mt-3">&lt;main class="container"&gt;…&lt;/main&gt;     .container-sm · -md · -lg · -xl · -fluid (always 100%)</code>
+      </section>
+
+      <!-- ── Grid ───────────────────────────────────────────────────────── -->
+      <section id="grid" class="sg-section" aria-labelledby="h-grid">
+        <header>
+          <h2 id="h-grid" class="type-heading">Grid and columns</h2>
+          <p>Twelve columns, built on CSS grid. Set the columns on the parent and the span on each child. Stack on phones and spread out from a breakpoint up.</p>
+        </header>
+        <div class="sg-panel p-4 grid gap-5">
+          <div>
+            <p class="type-label text-ink-3 mb-2">Equal columns · grid-cols-1 md:grid-cols-3</p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="sg-cell">Headcount</div><div class="sg-cell">Leave today</div><div class="sg-cell">Open roles</div>
+            </div>
+          </div>
+          <div>
+            <p class="type-label text-ink-3 mb-2">Spans · grid-cols-12 with col-span-*</p>
+            <div class="grid grid-cols-12 gap-4">
+              <div class="sg-cell col-span-12 lg:col-span-8">col-span-12 lg:col-span-8 · main</div>
+              <div class="sg-cell col-span-12 lg:col-span-4">lg:col-span-4 · side panel</div>
+              <div class="sg-cell col-span-6 md:col-span-3">col-span-6 md:col-span-3</div>
+              <div class="sg-cell col-span-6 md:col-span-3">col-span-6 md:col-span-3</div>
+              <div class="sg-cell col-span-12 md:col-span-6">col-span-12 md:col-span-6</div>
+            </div>
+          </div>
+          <div>
+            <p class="type-label text-ink-3 mb-2">Offsets · col-start-*</p>
+            <div class="grid grid-cols-12 gap-4">
+              <div class="sg-cell col-span-12 md:col-span-6 md:col-start-4">md:col-span-6 md:col-start-4 · centred form</div>
+            </div>
+          </div>
+          <div>
+            <p class="type-label text-ink-3 mb-2">Auto-fill · cards that wrap at a minimum width</p>
+            <div class="grid gap-4" style="grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr))">
+              <div class="sg-cell">minmax(14rem, 1fr)</div><div class="sg-cell">wraps on its own</div><div class="sg-cell">no breakpoints</div><div class="sg-cell">needed</div><div class="sg-cell">for card grids</div>
+            </div>
+          </div>
+          <div>
+            <p class="type-label text-ink-3 mb-2">Nesting · a grid inside a column</p>
+            <div class="grid grid-cols-12 gap-4">
+              <div class="sg-cell col-span-12 md:col-span-8 grid grid-cols-2 gap-3" style="padding: 0.75rem"><div class="sg-cell" style="background: var(--ds-surface)">nested 1/2</div><div class="sg-cell" style="background: var(--ds-surface)">nested 1/2</div></div>
+              <div class="sg-cell col-span-12 md:col-span-4">md:col-span-4</div>
+            </div>
+          </div>
+        </div>
+        <code class="sg-code mt-3">&lt;div class="grid grid-cols-12 gap-6"&gt;
+  &lt;div class="col-span-12 lg:col-span-8"&gt;…&lt;/div&gt;
+  &lt;div class="col-span-12 lg:col-span-4"&gt;…&lt;/div&gt;
+&lt;/div&gt;</code>
+      </section>
+
+      <!-- ── Gutters ────────────────────────────────────────────────────── -->
+      <section id="gutters" class="sg-section" aria-labelledby="h-gutters">
+        <header>
+          <h2 id="h-gutters" class="type-heading">Gutters</h2>
+          <p>Space between columns is <code>gap</code>, from the 4px scale. Use 16px (<code>gap-4</code>) inside dense panels and 24px (<code>gap-6</code>) between page regions. <code>gap-x-*</code> and <code>gap-y-*</code> set each direction.</p>
+        </header>
+        <div class="sg-panel p-4 grid gap-5 md:grid-cols-3">
+          <template x-for="g in [['gap-2','8px · chips, tags'],['gap-4','16px · cards in a panel'],['gap-6','24px · page regions']]" :key="g[0]">
+            <div><p class="type-label text-ink-3 mb-2" x-text="`${g[0]} · ${g[1]}`"></p><div class="grid grid-cols-3" :class="g[0]"><div class="sg-cell">1</div><div class="sg-cell">2</div><div class="sg-cell">3</div><div class="sg-cell">4</div><div class="sg-cell">5</div><div class="sg-cell">6</div></div></div>
+          </template>
+        </div>
+      </section>
+
+      <!-- ── CSS grid areas ─────────────────────────────────────────────── -->
+      <section id="css-grid" class="sg-section" aria-labelledby="h-css-grid">
+        <header>
+          <h2 id="h-css-grid" class="type-heading">CSS grid areas</h2>
+          <p>For dashboards with tiles of different sizes, name areas in CSS instead of counting spans. Collapse to one column on phones.</p>
+        </header>
+        <div class="sg-panel p-4">
+          <div class="sg-bento">
+            <div class="sg-cell" style="grid-area: kpi">kpi</div>
+            <div class="sg-cell" style="grid-area: chart">chart · uptime, 7 days</div>
+            <div class="sg-cell" style="grid-area: alerts">alerts</div>
+            <div class="sg-cell" style="grid-area: table">table · devices needing attention</div>
+          </div>
+        </div>
+        <code class="sg-code mt-3">.dashboard { display: grid; gap: 1rem; grid-template-areas: "kpi" "chart" "alerts" "table"; }
+@media (min-width: 64rem) { .dashboard { grid-template-columns: 2fr 1fr; grid-template-areas: "kpi kpi" "chart alerts" "table table"; } }</code>
+      </section>
+
+      <!-- ── Z-index ────────────────────────────────────────────────────── -->
+      <section id="z-index" class="sg-section" aria-labelledby="h-z">
+        <header>
+          <h2 id="h-z" class="type-heading">Z-index</h2>
+          <p>Every layer has a named token. Use the token, never a number, so menus never open under a sticky header and tooltips always stay on top.</p>
+        </header>
+        <div class="sg-panel sg-table-wrap">
+          <table class="sg-table">
+            <thead><tr><th>Token</th><th class="num">Value</th><th>Used by</th></tr></thead>
+            <tbody>
+              <tr><td><code>--ds-z-base</code></td><td class="num">1</td><td>Raised parts inside a component (a focused calendar day, slider controls)</td></tr>
+              <tr><td><code>--ds-z-sticky</code></td><td class="num">30</td><td>Topbar, sticky table headers</td></tr>
+              <tr><td><code>--ds-z-rail</code> · <code>--ds-z-dropdown</code></td><td class="num">40</td><td>Off-canvas rail on phones · menus, combobox lists</td></tr>
+              <tr><td><code>--ds-z-popover</code></td><td class="num">45</td><td>Popovers, date, time and colour pickers</td></tr>
+              <tr><td><code>--ds-z-scrim</code></td><td class="num">50</td><td>Modal and drawer backdrop</td></tr>
+              <tr><td><code>--ds-z-modal</code></td><td class="num">51</td><td>Modals and drawers</td></tr>
+              <tr><td><code>--ds-z-toast</code></td><td class="num">60</td><td>Toasts</td></tr>
+              <tr><td><code>--ds-z-tooltip</code></td><td class="num">70</td><td>Tooltips</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ── Utilities ──────────────────────────────────────────────────── -->
+      <section id="utilities" class="sg-section" aria-labelledby="h-utilities">
+        <header>
+          <h2 id="h-utilities" class="type-heading">Utilities</h2>
+          <p>Inside this project every Tailwind utility works. The kit ships a curated set so backends can lay out pages without a Tailwind build; anything else goes in your own CSS.</p>
+        </header>
+        <div class="sg-panel sg-table-wrap">
+          <table class="sg-table">
+            <thead><tr><th>Group</th><th>In the kit</th></tr></thead>
+            <tbody>
+              <tr><td>Colour</td><td><code>bg-*</code> <code>text-*</code> <code>border-*</code> for every token (surface, ink-2, accent, danger-soft…), with <code>hover:</code> and <code>focus-visible:</code></td></tr>
+              <tr><td>Type</td><td><code>type-display</code> … <code>type-label</code> <code>type-id</code> <code>num</code> <code>font-medium</code> <code>text-right</code> <code>truncate</code> <code>sr-only</code></td></tr>
+              <tr><td>Display</td><td><code>block</code> <code>flex</code> <code>grid</code> <code>hidden</code> <code>contents</code>, each with <code>sm: md: lg: xl:</code></td></tr>
+              <tr><td>Grid</td><td><code>grid-cols-1…6, 12</code> <code>col-span-1…12, full</code> <code>col-start-1…12</code>, responsive</td></tr>
+              <tr><td>Flex</td><td><code>flex-row</code> <code>flex-col</code> <code>flex-wrap</code> <code>flex-1</code> <code>items-*</code> <code>justify-*</code>, responsive</td></tr>
+              <tr><td>Spacing</td><td><code>gap-*</code> <code>p-*</code> <code>px-*</code> <code>m-*</code> <code>mt-*</code> … from 0 to 64px, responsive</td></tr>
+              <tr><td>Sizing</td><td><code>w-full</code> <code>h-full</code> <code>min-w-0</code> <code>max-w-xs…7xl</code> <code>mx-auto</code> <code>ml-auto</code></td></tr>
+              <tr><td>Position</td><td><code>relative</code> <code>absolute</code> <code>fixed</code> <code>sticky</code> <code>inset-0</code> <code>top-0</code> <code>overflow-*</code></td></tr>
+              <tr><td>Shape</td><td><code>rounded-xs…lg</code> <code>rounded-full</code> <code>shadow-1…3</code> <code>border</code> <code>border-t/b/l/r</code> <code>divide-y</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

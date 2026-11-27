@@ -1,0 +1,16 @@
+{{!-- Example rail for the HR app (pattern examples only). current = employees | form
+ --}}
+{{#> patterns/rail product="People" app="hr" suiteHref="#{app}" note="Synced 2 min ago" current=current}}
+  {{> patterns/rail-group label="People"}}
+  {{> patterns/rail-link href="#" icon="layout-dashboard" label="Overview"}}
+  {{> patterns/rail-link href="list.html" icon="users" label="Employees" current=(eq current "employees")}}
+  {{> patterns/rail-link href="form.html" icon="user-plus" label="New employee" current=(eq current "form")}}
+  {{> patterns/rail-link href="#" icon="calendar-event" label="Leave requests" count="4"}}
+  {{> patterns/rail-link href="#" icon="clock-hour-4" label="Attendance"}}
+  {{> patterns/rail-group label="Pay"}}
+  {{> patterns/rail-link href="#" icon="receipt" label="Payroll" count="1" alert=true}}
+  {{> patterns/rail-link href="#" icon="report-money" label="Expense claims"}}
+  {{> patterns/rail-group label="Admin"}}
+  {{> patterns/rail-link href="#" icon="building" label="Departments"}}
+  {{> patterns/rail-link href="#" icon="settings" label="Settings"}}
+{{/patterns/rail}}

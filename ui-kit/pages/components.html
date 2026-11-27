@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+<head>
+  {{> layouts/head title="Components · BT24 UI" script="/ui-kit/_docs/js/styleguide.js"}}
+</head>
+<body class="sg" x-data>
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:px-3 focus:py-2 focus:rounded-sm">Skip to content</a>
+
+  {{> docs/rail}}
+
+  <div class="sg-main">
+    {{> docs/topbar crumb="Components"}}
+
+    <main id="main" class="sg-content" tabindex="-1">
+      <div class="sg-grid-overlay" x-show="$store.sg.grid" x-cloak aria-hidden="true">
+        <div class="sg-grid-cols"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
+      </div>
+
+      <section class="sg-titleblock" aria-labelledby="page-title">
+        <div class="sg-titleblock-main">
+          <h1 id="page-title" class="type-title">Components</h1>
+          <p class="text-ink-2 mt-1 max-w-[65ch]">Buttons, badges, avatars, alerts, cards, accordions, list groups, navbars, spinners, placeholders and scrollspy. Form controls, pickers, navigation, overlays and the carousel have their own pages.</p>
+        </div>
+        <dl class="sg-titleblock-cells">
+          <div><dt class="type-label">Ref</dt><dd class="type-id">DS-CMP-03</dd></div>
+          <div><dt class="type-label">Owner</dt><dd>Design system team</dd></div>
+          <div><dt class="type-label">Status</dt><dd class="flex items-center gap-2"><span class="sev sev-warning"></span>In review</dd></div>
+          <div><dt class="type-label">Last changed</dt><dd>26 Nov 2026</dd></div>
+        </dl>
+      </section>
+
+      <!-- ── Button ─────────────────────────────────────────────────────── -->
+      <section id="button" class="sg-section" aria-labelledby="h-button">
+        <header>
+          <h2 id="h-button" class="type-heading">Button</h2>
+          <p>One primary button per view, for the main action. Labels say exactly what happens: "Approve request", not "OK". Icon-only buttons always get an accessible name and a tooltip.</p>
+        </header>
+        <div class="sg-panel overflow-hidden">
+          <template x-for="v in [['primary','Approve request'],['secondary','Export CSV'],['ghost','Clear filters'],['danger','Delete employee']]" :key="v[0]">
+            <div class="sg-states border-b border-line">
+              <div><p class="type-label" x-text="v[0]"></p><button type="button" class="btn" :class="`btn-${v[0]}`"><span x-text="v[1]"></span></button></div>
+              <div><p class="type-label">Hover</p><button type="button" class="btn is-hover" :class="`btn-${v[0]}`" tabindex="-1"><span x-text="v[1]"></span></button></div>
+              <div><p class="type-label">Focus</p><button type="button" class="btn is-focus" :class="`btn-${v[0]}`" tabindex="-1"><span x-text="v[1]"></span></button></div>
+              <div><p class="type-label">Pressed</p><button type="button" class="btn is-active" :class="`btn-${v[0]}`" tabindex="-1"><span x-text="v[1]"></span></button></div>
+              <div><p class="type-label">Disabled</p><button type="button" class="btn" :class="`btn-${v[0]}`" disabled><span x-text="v[1]"></span></button></div>
+              <div><p class="type-label">Loading</p><button type="button" class="btn" :class="`btn-${v[0]}`" aria-busy="true" tabindex="-1"><span x-text="v[1]"></span></button></div>
+            </div>
+          </template>
+          <div class="sg-demo">
+            {{> components/button label="New employee" variant="primary" icon="user-plus"}}
+            {{> components/button label="Export CSV" icon="download"}}
+            {{> components/button label="Filters" icon="adjustments-horizontal" iconEnd="chevron-down"}}
+            {{> components/button label="View leave policy" variant="link"}}
+            {{#> components/tooltip text="More actions"}}{{> components/button label="More actions" icon="dots" iconOnly=true variant="ghost"}}{{/components/tooltip}}
+            <span class="btn-group">
+              <button type="button" class="btn btn-secondary btn-sm">Day</button>
+              <button type="button" class="btn btn-secondary btn-sm">Week</button>
+              <button type="button" class="btn btn-secondary btn-sm">Month</button>
+            </span>
+          </div>
+          <div class="sg-demo">
+            {{> components/button label="Small" size="sm" variant="primary"}}
+            {{> components/button label="Default" variant="primary"}}
+            {{> components/button label="Large" size="lg" variant="primary"}}
+            <button type="button" class="btn btn-primary" x-data="asyncAction(undefined, { success: 'Leave request approved' })" x-bind="button">Try loading: approve</button>
+          </div>
+          <code class="sg-code">\{{> components/button label="Approve request" variant="primary"}}
+\{{> components/button label="Export CSV" icon="download"}}
+\{{> components/button label="More actions" icon="dots" iconOnly=true variant="ghost"}}
+&lt;button class="btn btn-primary" aria-busy="true"&gt;Saving&lt;/button&gt;   ← loading</code>
+        </div>
+      </section>
+
+      <!-- ── Badge ──────────────────────────────────────────────────────── -->
+      <section id="badge" class="sg-section" aria-labelledby="h-badge">
+        <header>
+          <h2 id="h-badge" class="type-heading">Badge</h2>
+          <p>Square tags for status and categories. A status badge always carries its severity marker and a word; colour alone is never the message.</p>
+        </header>
+        <div class="sg-panel overflow-hidden">
+          <div class="sg-demo">
+            {{> components/badge label="Active" tone="success" dot="ok"}}
+            {{> components/badge label="Probation" tone="warning" dot="warning"}}
+            {{> components/badge label="Offboarding" tone="danger" dot="critical"}}
+            {{> components/badge label="On leave" tone="info" dot="info"}}
+            {{> components/badge label="Engineering"}}
+            {{> components/badge label="Assigned to me" tone="accent"}}
+            {{> components/badge label="Remote" tone="outline" icon="world"}}
+            {{> components/badge label="12" count=true}}
+            {{> components/badge label="Online" tone="success" dot="ok" size="lg"}}
+            <span class="badge badge-outline">Dhaka<button type="button" class="badge-remove" aria-label="Remove filter: Dhaka">{{icon "x"}}</button></span>
+          </div>
+          <code class="sg-code">\{{> components/badge label="Active" tone="success" dot="ok"}}
+\{{> components/badge label="Offline" tone="danger" dot="critical"}}</code>
+        </div>
+      </section>
+
+      <!-- ── Avatar ─────────────────────────────────────────────────────── -->
+      <section id="avatar" class="sg-section" aria-labelledby="h-avatar">
+        <header>
+          <h2 id="h-avatar" class="type-heading">Avatar</h2>
+          <p>Initials on the module's soft accent. Devices and systems use a neutral avatar with an icon. Presence dots add a word in the accessible name.</p>
+        </header>
+        <div class="sg-panel overflow-hidden">
+          <div class="sg-demo">
+            {{> components/avatar name="Nusrat Jahan" initials="NJ" size="xs"}}
+            {{> components/avatar name="Nusrat Jahan" initials="NJ" size="sm"}}
+            {{> components/avatar name="Nusrat Jahan" initials="NJ"}}
+            {{> components/avatar name="Tanvir Ahmed" initials="TA" size="lg" status="online"}}
+            {{> components/avatar name="Farhana Akter" initials="FA" size="xl" status="away"}}
+            {{> components/avatar name="Gateway DEV-0419" icon="router" neutral=true size="lg"}}
+            <span class="avatar-stack" role="group" aria-label="Assigned: Mehedi Hasan, Sadia Rahman, Kamrul Hasan and 2 more">
+              {{> components/avatar name="Mehedi Hasan" initials="MH" size="sm"}}
+              {{> components/avatar name="Sadia Rahman" initials="SR" size="sm"}}
+              {{> components/avatar name="Kamrul Hasan" initials="KH" size="sm"}}
+              <span class="avatar avatar-sm avatar-neutral" aria-hidden="true">+2</span>
+            </span>
+          </div>
+          <code class="sg-code">\{{> components/avatar name="Tanvir Ahmed" initials="TA" size="lg" status="online"}}</code>
+        </div>
+      </section>
+
+      <!-- ── Progress ───────────────────────────────────────────────────── -->
+      <section id="progress" class="sg-section" aria-labelledby="h-progress">
+        <header>
+          <h2 id="h-progress" class="type-heading">Progress bar</h2>
+          <p>Shows how far a task or quota has got. Say what the number means ("6 of 8 steps"), not just a percentage. Use the ruled bar for capacities people read against a scale.</p>
+        </header>
+        <div class="sg-panel overflow-hidden">
+          <div class="sg-states sg-states-wide">
+            <div class="w-full">{{> components/progress id="pg-1" label="Onboarding checklist" value=6 max=8 valueText="6 of 8 steps" class="w-full"}}</div>
+            <div class="w-full">{{> components/progress id="pg-2" label="Sprint 46 done" value=72 tone="success" class="w-full"}}</div>
+            <div class="w-full">{{> components/progress id="pg-3" label="Annual leave used" value=11.5 max=16 valueText="11.5 of 16 days" tone="warning" ruled=true class="w-full"}}</div>
+            <div class="w-full">{{> components/progress id="pg-4" label="Gateway storage" value=92 tone="danger" ruled=true valueText="92% · 7.4 of 8 GB" class="w-full"}}</div>
+            <div class="w-full">{{> components/progress id="pg-5" label="Importing attendance" indeterminate=true class="w-full"}}</div>
+            <div class="w-full">{{> components/progress id="pg-6" label="Upload" value=40 size="sm" class="w-full"}}</div>
+          </div>
+          <code class="sg-code">\{{> components/progress id="onboard" label="Onboarding checklist" value=6 max=8 valueText="6 of 8 steps"}}
+\{{> components/progress id="import" label="Importing attendance" indeterminate=true}}</code>
+        </div>
+      </section>
+      <!-- ── Close button ───────────────────────────────────────────────── -->
+      <section id="close-button" class="sg-section" aria-labelledby="h-close">
+        <header>
+          <h2 id="h-close" class="type-heading">Close button</h2>
+          <p>Dismisses an alert, a panel or a dialog. Its accessible name says what closes: "Dismiss announcement", not just "Close".</p>
+        </header>
+        <div class="sg-panel sg-states">
+          <div><p class="type-label">Default</p>{{> components/close-button label="Dismiss announcement"}}</div>
+          <div><p class="type-label">Hover</p><button type="button" class="btn-close is-hover" aria-label="Hover example" tabindex="-1">{{icon "x"}}</button></div>
+          <div><p class="type-label">Focus</p><button type="button" class="btn-close is-focus" aria-label="Focus example" tabindex="-1">{{icon "x"}}</button></div>
+          <div><p class="type-label">Disabled</p>{{> components/close-button label="Close" disabled=true}}</div>
+        </div>
+      </section>
+
+      <!-- ── Alerts ─────────────────────────────────────────────────────── -->
+      <section id="alerts" class="sg-section" aria-labelledby="h-alerts">
+        <header>
+          <h2 id="h-alerts" class="type-heading">Alerts</h2>
+          <p>A message that belongs to the page and stays until it no longer applies. For "this just happened", use a toast instead.</p>
+        </header>
+        <div class="grid gap-3">
+          {{#> components/alert tone="info" title="Payroll closes on Thursday at 17:00"}}Submit expense claims and overtime before then; anything later moves to December.{{/components/alert}}
+          {{#> components/alert tone="success" title="November payroll approved"}}248 payslips will be emailed on 25 Nov.{{/components/alert}}
+          {{#> components/alert tone="warning" title="3 probation reviews are not booked" actions='<a class="btn btn-secondary btn-sm" href="#alerts">Book reviews</a><button type="button" class="btn btn-ghost btn-sm">Remind me tomorrow</button>'}}Sadia Rahman, Kamrul Hasan and Ayesha Siddiqua finish probation within 14 days.{{/components/alert}}
+          {{#> components/alert tone="danger" title="2 devices are offline at Sylhet"}}DEV-0433 and DEV-0466 stopped reporting 14 minutes ago. <a href="#alerts">Open the incident</a>.{{/components/alert}}
+          {{#> components/alert tone="accent" dismissible=true}}New: share a board with a client, read-only. <a href="#alerts">See how</a>{{/components/alert}}
+        </div>
+        <code class="sg-code mt-3">\{{#> components/alert tone="warning" title="3 probation reviews are not booked" actions='&lt;a class="btn btn-secondary btn-sm" href="…"&gt;Book reviews&lt;/a&gt;'}}…\{{/components/alert}}
+tone = info | success | warning | danger | accent     dismissible=true     banner=true</code>
+      </section>
+
+      <!-- ── Card ───────────────────────────────────────────────────────── -->
+      <section id="card" class="sg-section" aria-labelledby="h-card">
+        <header>
+          <h2 id="h-card" class="type-heading">Card</h2>
+          <p>Groups content about one thing. Don't put cards inside cards, and don't use a card where a plain section with a heading would do.</p>
+        </header>
+        <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {{#> components/card title="Leave balance" subtitle="2026 · annual" actions='<button type="button" class="btn btn-ghost btn-sm btn-icon" aria-label="Leave balance options"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button>' footer='<a class="btn btn-secondary btn-sm" href="#card">View history</a><a class="btn btn-primary btn-sm" href="#card">Request leave</a>'}}
+            <p class="type-display num">14.5 <span class="type-body text-ink-3">days left</span></p>
+            {{> components/progress id="card-leave" label="Used this year" value=1.5 max=16 valueText="1.5 of 16 days" size="sm"}}
+          {{/components/card}}
+          {{#> components/card title="Plant 2 · Pump room B" subtitle="4 devices · 1 offline" media='<img src="../samples/plant-2-floor-plan.svg" alt="Floor plan of pump room B with four devices marked" width="640" height="400">'}}
+            <p class="text-ink-2 type-small">Device 3 (tank 1 level sensor) stopped reporting at 09:12.</p>
+          {{/components/card}}
+          {{#> components/card title="Migrate payroll export" subtitle="TSK-2207 · due 4 Dec" href="#card"}}
+            <p class="text-ink-2 type-small">The CSV needs the new cost-centre column before Finance signs off.</p>
+            <div class="flex items-center gap-2">{{> components/badge label="In progress" tone="info" dot="info"}}{{> components/avatar name="Mehedi Hasan" initials="MH" size="sm"}}</div>
+          {{/components/card}}
+          {{#> components/card title="Annual plan" subtitle="248 seats" selected=true}}
+            <p class="text-ink-2 type-small">Renews on 1 Mar 2027. Selected cards use an accent outline.</p>
+          {{/components/card}}
+          <div class="md:col-span-2">
+            {{#> components/card title="Pump room B" subtitle="Horizontal card · media on the left" horizontal=true media='<img src="../samples/plant-2-floor-plan.svg" alt="Floor plan of pump room B" width="640" height="400">' footer='<a class="btn btn-secondary btn-sm" href="#card">Open site</a>'}}
+              <p class="text-ink-2 type-small">On phones the media moves on top.</p>
+            {{/components/card}}
+          </div>
+        </div>
+        <code class="sg-code mt-3">\{{#> components/card title="Leave balance" subtitle="2026" footer='…buttons…'}} … \{{/components/card}}
+media='&lt;img …&gt;'     horizontal=true     href="/tasks/2207" (whole card is one link)     selected=true     actions='…'</code>
+      </section>
+
+      <!-- ── Accordion & collapse ───────────────────────────────────────── -->
+      <section id="accordion" class="sg-section" aria-labelledby="h-accordion">
+        <header>
+          <h2 id="h-accordion" class="type-heading">Accordion and collapse</h2>
+          <p>An accordion shows one section at a time from a set: FAQs, policy sections, grouped settings. A collapse hides one optional block behind a "Show more" link.</p>
+        </header>
+        <div class="grid gap-4 xl:grid-cols-2 items-start">
+          {{#> components/accordion open="annual"}}
+            {{#> components/accordion-item id="annual" title="Annual leave" meta="16 days"}}Earned at 1.33 days a month. Up to 5 days carry over to March; the rest is paid out only when you leave.{{/components/accordion-item}}
+            {{#> components/accordion-item id="sick" title="Sick leave" meta="14 days"}}Paid. For more than 2 days in a row, upload a medical certificate within 5 working days of returning.{{/components/accordion-item}}
+            {{#> components/accordion-item id="unpaid" title="Unpaid leave" meta="Up to 30 days"}}Needs director approval and pauses annual leave accrual for the period taken.{{/components/accordion-item}}
+          {{/components/accordion}}
+          <div class="sg-panel p-5 grid gap-3" x-data="{ more: false }">
+            <p class="font-medium">DEV-0433 · Pump controller, Sylhet</p>
+            <p class="text-ink-2 type-small">Offline since 09:12. Last reading 41.8 °C, battery 64%.</p>
+            <div x-show="more" x-collapse x-cloak id="dev-0433-more">
+              <dl class="grid grid-cols-2 gap-x-4 gap-y-1 type-small">
+                <dt class="text-ink-3">Firmware</dt><dd class="type-id">4.1.9</dd>
+                <dt class="text-ink-3">Signal</dt><dd class="num">−78 dBm</dd>
+                <dt class="text-ink-3">Installed</dt><dd>12 Mar 2024</dd>
+                <dt class="text-ink-3">Gateway</dt><dd class="type-id">DEV-0480</dd>
+              </dl>
+            </div>
+            <button type="button" class="collapse-trigger" @click="more = !more" :aria-expanded="more" aria-controls="dev-0433-more"><span x-text="more ? 'Show less' : 'Show details'">Show details</span>{{icon "chevron-down" class="ti-sm"}}</button>
+          </div>
+        </div>
+        <code class="sg-code mt-3">\{{#> components/accordion open="annual"}}
+  \{{#> components/accordion-item id="annual" title="Annual leave" meta="16 days"}}…\{{/components/accordion-item}}
+\{{/components/accordion}}          multiple=true · flush=true
+&lt;div x-show="more" x-collapse id="more"&gt;…&lt;/div&gt; &lt;button class="collapse-trigger" @click="more = !more" :aria-expanded="more" aria-controls="more"&gt;</code>
+      </section>
+
+      <!-- ── List group ─────────────────────────────────────────────────── -->
+      <section id="list-group" class="sg-section" aria-labelledby="h-list-group">
+        <header>
+          <h2 id="h-list-group" class="type-heading">List group</h2>
+          <p>A short list of items, each a row. Make the whole row the link or button when it leads somewhere; keep one current item.</p>
+        </header>
+        <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3 items-start">
+          <div class="list-group">
+            <a class="list-item" href="#list-group" aria-current="page">{{> components/avatar name="Farhana Akter" initials="FA" size="sm"}}<span class="list-item-text"><span>Farhana Akter</span><span class="meta">Payroll lead · Finance</span></span><span class="list-item-end">{{icon "chevron-right" class="ti-sm"}}</span></a>
+            <a class="list-item" href="#list-group">{{> components/avatar name="Mehedi Hasan" initials="MH" size="sm"}}<span class="list-item-text"><span>Mehedi Hasan</span><span class="meta">DevOps · Engineering</span></span><span class="list-item-end">{{icon "chevron-right" class="ti-sm"}}</span></a>
+            <a class="list-item" href="#list-group">{{> components/avatar name="Sadia Rahman" initials="SR" size="sm"}}<span class="list-item-text"><span>Sadia Rahman</span><span class="meta">Product designer · Design</span></span><span class="list-item-end">{{icon "chevron-right" class="ti-sm"}}</span></a>
+            <a class="list-item" aria-disabled="true">{{> components/avatar name="Arif Chowdhury" initials="AC" size="sm" neutral=true}}<span class="list-item-text"><span>Arif Chowdhury</span><span class="meta">Offboarding · no access</span></span></a>
+          </div>
+          <div class="list-group">
+            <div class="list-item"><span class="list-item-text"><span>Leave requests</span><span class="meta">Waiting for you</span></span><span class="list-item-end">{{> components/badge label="12" count=true tone="accent"}}</span></div>
+            <div class="list-item"><span class="list-item-text"><span>Expense claims</span><span class="meta">Waiting for you</span></span><span class="list-item-end">{{> components/badge label="3" count=true}}</span></div>
+            <div class="list-item"><span class="list-item-text"><span>Timesheets</span><span class="meta">All approved</span></span><span class="list-item-end">{{icon "circle-check" class="text-success"}}</span></div>
+          </div>
+          <ol class="list-group list-group-numbered">
+            <li class="list-item"><span class="list-item-text"><span>Create the employee record</span><span class="meta">HR · done</span></span></li>
+            <li class="list-item"><span class="list-item-text"><span>Order a laptop</span><span class="meta">IT · due 1 Dec</span></span></li>
+            <li class="list-item"><span class="list-item-text"><span>Book the first-day buddy</span><span class="meta">Manager · due 1 Dec</span></span></li>
+          </ol>
+          <section class="card" aria-labelledby="lg-card-title">
+            <div class="card-header"><h3 id="lg-card-title" class="card-title">Waiting on approvers</h3><a class="btn-link" href="#list-group">All requests</a></div>
+            <div class="list-group list-group-flush">
+              <a class="list-item" href="#list-group"><span class="list-item-text"><span>Annual leave · 3 days</span><span class="meta">28 Nov – 1 Dec · team lead</span></span>{{> components/badge label="Pending" tone="warning" dot="warning"}}</a>
+              <a class="list-item" href="#list-group"><span class="list-item-text"><span>Expense claim · BDT 2,350</span><span class="meta">Finance</span></span>{{> components/badge label="Pending" tone="warning" dot="warning"}}</a>
+              <a class="list-item" href="#list-group"><span class="list-item-text"><span>Shift swap · 29 Nov</span><span class="meta">Approved by Kamrul Hasan</span></span>{{> components/badge label="Approved" tone="success" dot="ok"}}</a>
+            </div>
+          </section>
+        </div>
+        <code class="sg-code mt-3">&lt;div class="list-group"&gt;&lt;a class="list-item" href="…" aria-current="page"&gt;&lt;span class="list-item-text"&gt;&lt;span&gt;Name&lt;/span&gt;&lt;span class="meta"&gt;…&lt;/span&gt;&lt;/span&gt;&lt;span class="list-item-end"&gt;…&lt;/span&gt;&lt;/a&gt;&lt;/div&gt;
+.list-group-flush (no border, for inside a card or panel: it takes the container's rounded corners at the top or bottom edge)
+.list-group-numbered (on an &lt;ol&gt;)     aria-disabled="true"</code>
+      </section>
+
+      <!-- ── Navbar & nav ───────────────────────────────────────────────── -->
+      <section id="navbar" class="sg-section" aria-labelledby="h-navbar">
+        <header>
+          <h2 id="h-navbar" class="type-heading">Navbar and nav</h2>
+          <p>A top bar for pages without the side rail (sign-in, the client portal, public status pages). Below 1024px its links fold behind a menu button. The app shell with the side rail comes in Phase 4.</p>
+        </header>
+        <div class="grid gap-4">
+          <div class="sg-panel overflow-hidden">
+            <nav class="navbar" x-data="navbar" aria-label="Client portal">
+              <a class="navbar-brand" href="#navbar"><span class="navbar-logo" aria-hidden="true">B24</span>Client portal</a>
+              <button class="btn btn-ghost btn-icon navbar-toggle" x-bind="toggle">{{icon "menu-2" class="ti-lg"}}</button>
+              <div class="navbar-collapse" x-bind="collapse">
+                <div class="navbar-nav">
+                  <a class="nav-link" href="#navbar" aria-current="page">Boards</a>
+                  <a class="nav-link" href="#navbar">Reports</a>
+                  <a class="nav-link" href="#navbar">Invoices</a>
+                </div>
+                <div class="navbar-end">
+                  <button type="button" class="btn btn-ghost btn-icon" aria-label="Notifications">{{icon "bell"}}</button>
+                  {{> components/avatar name="Imran Hossain" initials="IH" size="sm"}}
+                </div>
+              </div>
+            </nav>
+            <div class="p-5 text-ink-3 type-small">Page content</div>
+          </div>
+          <div class="sg-panel overflow-hidden" data-module="telemetry">
+            <nav class="navbar navbar-rail" x-data="navbar" aria-label="Status page">
+              <a class="navbar-brand" href="#navbar"><span class="navbar-logo" aria-hidden="true">B24</span>Telemetry status</a>
+              <button class="btn btn-ghost btn-icon navbar-toggle" x-bind="toggle">{{icon "menu-2" class="ti-lg"}}</button>
+              <div class="navbar-collapse" x-bind="collapse">
+                <div class="navbar-nav">
+                  <a class="nav-link" href="#navbar" aria-current="page">Overview</a>
+                  <a class="nav-link" href="#navbar">Incidents</a>
+                  <a class="nav-link" href="#navbar">Maintenance</a>
+                </div>
+                <div class="navbar-end"><a class="btn btn-secondary btn-sm" href="#navbar">Subscribe to updates</a></div>
+              </div>
+            </nav>
+            <div class="p-5 text-ink-3 type-small">Module-coloured navbar: <code>navbar-rail</code></div>
+          </div>
+          <div class="sg-panel p-5 grid gap-5 md:grid-cols-2">
+            <div><p class="type-label text-ink-3 mb-2">Nav · horizontal</p>
+              <nav class="nav" aria-label="Report sections"><a class="nav-link" href="#navbar" aria-current="page">Summary</a><a class="nav-link" href="#navbar">By department</a><a class="nav-link" href="#navbar">By site</a><a class="nav-link" aria-disabled="true">Forecast</a></nav>
+            </div>
+            <div><p class="type-label text-ink-3 mb-2">Nav · vertical</p>
+              <nav class="nav nav-vertical" aria-label="Account" style="max-width: 14rem"><a class="nav-link" href="#navbar" aria-current="page">{{icon "user"}} Profile</a><a class="nav-link" href="#navbar">{{icon "lock"}} Security</a><a class="nav-link" href="#navbar">{{icon "bell"}} Notifications</a></nav>
+            </div>
+          </div>
+        </div>
+        <code class="sg-code mt-3">&lt;nav class="navbar" x-data="navbar" aria-label="…"&gt; brand · &lt;button class="btn btn-ghost btn-icon navbar-toggle" x-bind="toggle"&gt; · &lt;div class="navbar-collapse" x-bind="collapse"&gt;…&lt;/div&gt;&lt;/nav&gt;
+.navbar-rail (module colour)     &lt;nav class="nav"&gt; / .nav-vertical with .nav-link and aria-current="page"</code>
+      </section>
+
+      <!-- ── Spinners & placeholders ────────────────────────────────────── -->
+      <section id="spinners" class="sg-section" aria-labelledby="h-spinners">
+        <header>
+          <h2 id="h-spinners" class="type-heading">Spinners and placeholders</h2>
+          <p>A spinner says "working" for under a few seconds. A placeholder (skeleton) shows the shape of content that's loading, so the page doesn't jump when it arrives. Both are static when reduced motion is on.</p>
+        </header>
+        <div class="grid gap-4 md:grid-cols-2">
+          <div class="sg-panel p-5 grid gap-4">
+            <div class="flex flex-wrap items-center gap-5 text-accent">
+              {{> components/spinner label="Loading" size="sm"}}
+              {{> components/spinner label="Loading"}}
+              {{> components/spinner label="Loading" size="lg"}}
+              {{> components/spinner label="Loading" size="xl"}}
+              {{> components/spinner label="Saving" type="dots"}}
+              <button type="button" class="btn btn-primary" aria-busy="true">Saving</button>
+            </div>
+            {{> components/spinner label="Loading report" size="lg" block=true}}
+          </div>
+          <div class="sg-panel p-5 grid gap-5" aria-busy="true" aria-label="Loading employee">
+            <div class="flex items-center gap-3"><span class="skeleton skeleton-circle" style="width: 2.5rem; height: 2.5rem"></span><div class="skeleton-stack" style="flex: 1"><span class="skeleton skeleton-title"></span><span class="skeleton skeleton-text" style="width: 30%"></span></div></div>
+            <div class="skeleton-stack"><span class="skeleton"></span><span class="skeleton" style="width: 92%"></span><span class="skeleton" style="width: 64%"></span></div>
+            <span class="skeleton skeleton-block"></span>
+          </div>
+        </div>
+        <code class="sg-code mt-3">\{{> components/spinner label="Loading devices" size="lg"}}   type="dots"   block=true
+&lt;span class="skeleton skeleton-title"&gt;&lt;/span&gt; · skeleton-text · skeleton-circle · skeleton-block · &lt;div aria-busy="true"&gt; on the loading region</code>
+      </section>
+
+      <!-- ── Scrollspy ──────────────────────────────────────────────────── -->
+      <section id="scrollspy" class="sg-section" aria-labelledby="h-scrollspy">
+        <header>
+          <h2 id="h-scrollspy" class="type-heading">Scrollspy</h2>
+          <p>An "On this page" list that marks the section in view. Use it on long documents: policies, runbooks, release notes. Scroll the box below.</p>
+        </header>
+        <div class="sg-panel grid md:grid-cols-[12rem_minmax(0,1fr)]">
+          <nav class="toc p-4 md:border-r border-line" x-data="scrollspy({ root: '#spy-doc', offset: '0px 0px -75% 0px' })" aria-label="On this page">
+            <p class="toc-title type-label text-ink-3">On this page</p>
+            <a href="#spy-scope" x-bind="link">Scope</a>
+            <a href="#spy-detect" x-bind="link">Detect</a>
+            <a href="#spy-respond" x-bind="link">Respond</a>
+            <a href="#spy-respond-sms" class="toc-sub" x-bind="link">SMS escalation</a>
+            <a href="#spy-recover" x-bind="link">Recover</a>
+          </nav>
+          <div id="spy-doc" class="prose p-5" style="max-height: 18rem; overflow-y: auto" tabindex="0" aria-label="Runbook: offline device">
+            <h2 id="spy-scope">Scope</h2><p>This runbook covers any gateway, meter, pump controller or sensor hub that stops reporting for more than 10 minutes.</p><p>It does not cover planned maintenance windows, which are announced on the status page.</p>
+            <h2 id="spy-detect">Detect</h2><p>Telemetry raises a critical alert when a device misses two heartbeats in a row. The alert names the device, its site and the last value received.</p><p>Check the site's other devices first: several offline at once usually means the gateway or power, not the device.</p>
+            <h2 id="spy-respond">Respond</h2><p>Acknowledge the alert within 15 minutes so the team knows someone is on it. Restart the device remotely once; if it does not return in 5 minutes, dispatch a field technician.</p>
+            <h3 id="spy-respond-sms">SMS escalation</h3><p>If nobody acknowledges within 15 minutes, the on-call engineer and the site supervisor get an SMS with the device ID and site.</p>
+            <h2 id="spy-recover">Recover</h2><p>When the device reports again, Telemetry closes the alert and adds the downtime to the site's uptime figure. Write a one-line cause in the incident before closing it.</p>
+          </div>
+        </div>
+        <code class="sg-code mt-3">&lt;nav class="toc" x-data="scrollspy({ root: '#doc' })" aria-label="On this page"&gt;&lt;a href="#scope" x-bind="link"&gt;Scope&lt;/a&gt; …&lt;/nav&gt;</code>
+      </section>
+    </main>
+  </div>
+
+  {{> components/toast-region}}
+</body>
+</html>

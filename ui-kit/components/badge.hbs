@@ -1,0 +1,10 @@
+{{!--
+  Badge (tag)
+    {{> components/badge label="Active" tone="success" dot="ok"}}
+    {{> components/badge label="Offline" tone="danger" dot="critical"}}
+    {{> components/badge label="12" count=true}}
+  tone   neutral (default) | accent | success | warning | danger | info | outline
+  dot    ok | info | warning | critical (severity marker; pair status tones with one)
+  icon   Tabler name      size   lg      count   true (tabular, min-width)
+--}}
+<span class="badge{{#if tone}} badge-{{tone}}{{/if}}{{#if size}} badge-{{size}}{{/if}}{{#if count}} badge-count{{/if}}{{#if class}} {{class}}{{/if}}">{{#if dot}}<span class="sev sev-{{dot}}" aria-hidden="true"></span>{{/if}}{{#if this.icon}}{{icon this.icon}}{{/if}}{{label}}</span>

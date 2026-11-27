@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en">
+<head>
+  {{> layouts/head title="Foundations · BT24 UI" script="/ui-kit/_docs/js/styleguide.js"}}
+</head>
+<body class="sg" x-data data-auto-code="off">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:px-3 focus:py-2 focus:rounded-sm">Skip to content</a>
+
+  {{> docs/rail}}
+
+  <div class="sg-main">
+    {{> docs/topbar crumb="Foundations"}}
+
+    <main id="main" class="sg-content" tabindex="-1">
+      <div class="sg-grid-overlay" x-show="$store.sg.grid" x-cloak aria-hidden="true">
+        <div class="sg-grid-cols"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
+      </div>
+
+      <!-- Title block: record-page header -->
+      <section class="sg-titleblock" aria-labelledby="page-title">
+        <div class="sg-titleblock-main">
+          <h1 id="page-title" class="type-title">Foundations</h1>
+          <p class="text-ink-2 mt-1 max-w-[65ch]">The tokens every BT24 module is built from: colour, type, spacing, shape, depth and motion. Switch the module, theme and density above; every value and contrast ratio on this page is measured live.</p>
+        </div>
+        <dl class="sg-titleblock-cells">
+          <div><dt class="type-label">Ref</dt><dd class="type-id">DS-FND-02</dd></div>
+          <div><dt class="type-label">Owner</dt><dd>Design system team</dd></div>
+          <div><dt class="type-label">Status</dt><dd class="flex items-center gap-2"><span class="sev sev-warning"></span>In review</dd></div>
+          <div><dt class="type-label">Last changed</dt><dd>26 Nov 2026</dd></div>
+        </dl>
+      </section>
+
+      <!-- ── Colour ─────────────────────────────────────────────────────── -->
+      <section id="colour" class="sg-section" aria-labelledby="h-colour">
+        <header>
+          <h2 id="h-colour" class="type-heading">Colour</h2>
+          <p>Drafting-film neutrals carry the workspace. Text tokens are measured against the surface they are allowed on; anything under the AA minimum would show red here.</p>
+        </header>
+        <div class="sg-panel sg-table-wrap">
+          <table class="sg-table">
+            <thead><tr><th>Swatch</th><th>Token</th><th>Tailwind</th><th>Value</th><th>Use</th><th>Contrast check</th></tr></thead>
+            <tbody>
+              <template x-for="t in [
+                {v:'--ds-canvas', c:'bg-canvas', use:'App background', fg:'--ds-ink-3', bg:'--ds-canvas', min:4.5, pair:'ink-3 on it'},
+                {v:'--ds-surface', c:'bg-surface', use:'Sheets: cards, tables, inputs', fg:'--ds-ink-3', bg:'--ds-surface', min:4.5, pair:'ink-3 on it'},
+                {v:'--ds-surface-2', c:'bg-surface-2', use:'Hover, table header, footers', fg:'--ds-ink-3', bg:'--ds-surface-2', min:4.5, pair:'ink-3 on it'},
+                {v:'--ds-surface-3', c:'bg-surface-3', use:'Pressed, tracks, segmented control', fg:'--ds-ink-2', bg:'--ds-surface-3', min:4.5, pair:'ink-2 on it (never ink-3)'},
+                {v:'--ds-line', c:'border-line', use:'Dividers and card borders', fg:null},
+                {v:'--ds-line-strong', c:'border-line-strong', use:'Title-block rules', fg:null},
+                {v:'--ds-line-input', c:'border-line-input', use:'Form control borders', fg:'--ds-line-input', bg:'--ds-surface', min:3, pair:'on surface (non-text)'},
+                {v:'--ds-ink', c:'text-ink', use:'Primary text', fg:'--ds-ink', bg:'--ds-surface', min:4.5, pair:'on surface'},
+                {v:'--ds-ink-2', c:'text-ink-2', use:'Secondary text', fg:'--ds-ink-2', bg:'--ds-surface', min:4.5, pair:'on surface'},
+                {v:'--ds-ink-3', c:'text-ink-3', use:'Meta, placeholders, captions', fg:'--ds-ink-3', bg:'--ds-canvas', min:4.5, pair:'on canvas (lowest)'}
+              ]" :key="t.v">
+                <tr>
+                  <td><span class="sg-swatch block" :style="`background: var(${t.v})`"></span></td>
+                  <td><code x-text="t.v"></code></td>
+                  <td><code x-text="t.c"></code></td>
+                  <td><code x-data="token(t.v)" x-text="hex"></code></td>
+                  <td class="text-ink-2" x-text="t.use"></td>
+                  <td>
+                    <template x-if="t.fg">
+                      <span class="flex items-center gap-2" x-data="contrast(t.fg, t.bg, t.min)">
+                        <span :class="pass ? 'sg-pass' : 'sg-fail'"><span x-text="text"></span> <span x-text="pass ? 'AA' : 'Fails'"></span></span>
+                        <span class="type-caption text-ink-3" x-text="t.pair"></span>
+                      </span>
+                    </template>
+                    <template x-if="!t.fg"><span class="type-caption text-ink-3">Decorative, no minimum</span></template>
+                  </td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ── Module colours ─────────────────────────────────────────────── -->
+      <section id="modules" class="sg-section" aria-labelledby="h-modules">
+        <header>
+          <h2 id="h-modules" class="type-heading">Module colours</h2>
+          <p>Each module supplies one hue and one chroma. The rail, accent, soft fill and accent text are derived from them at fixed lightness, so every module and any white-label brand passes contrast. The accent appears only on what you can press, what is selected, focus rings and revision marks.</p>
+        </header>
+        <div class="sg-modules">
+          <template x-for="m in [
+            {id:'suite', name:'Suite default', colour:'Prussian', h:247, c:'0.13', nav:'Settings', icon:'settings'},
+            {id:'hr', name:'HR', colour:'Aubergine', h:322, c:'0.15', nav:'Employees', icon:'users'},
+            {id:'tasks', name:'Tasks', colour:'Indigo', h:282, c:'0.15', nav:'Board', icon:'layout-kanban'},
+            {id:'telemetry', name:'Telemetry', colour:'Deep teal', h:205, c:'0.10', nav:'Devices', icon:'cpu'}
+          ]" :key="m.id">
+            <article class="sg-panel sg-module" :data-module="m.id">
+              <div class="sg-module-rail">
+                <div class="flex items-baseline justify-between gap-3">
+                  <h3 class="type-subheading" x-text="m.name"></h3>
+                  <span class="type-caption text-rail-ink-2" x-text="m.colour"></span>
+                </div>
+                <div class="item is-active"><span x-text="m.nav"></span><span class="ml-auto type-caption text-rail-ink-2">active</span></div>
+                <div class="item"><span>Reports</span></div>
+                <p class="type-caption text-rail-ink-2 flex items-center justify-between gap-2" x-data="contrast('--ds-rail-ink', '--ds-rail', 4.5)">
+                  <span>Rail text</span><span x-text="text + (pass ? ' · AA' : ' · Fails')"></span>
+                </p>
+              </div>
+              <div class="sg-roles">
+                <template x-for="r in [
+                  {v:'--ds-accent', label:'Accent', note:'Buttons, selection, focus'},
+                  {v:'--ds-accent-hover', label:'Accent hover', note:'Pressed / hovered'},
+                  {v:'--ds-accent-soft', label:'Soft', note:'Selected rows, chips'},
+                  {v:'--ds-accent-ink', label:'Accent text', note:'Text on soft, links'}
+                ]" :key="r.v">
+                  <div>
+                    <span class="sg-swatch block" :style="`background: var(${r.v})`"></span>
+                    <span class="min-w-0"><span class="block font-medium" x-text="r.label"></span><span class="block type-caption text-ink-3" x-text="r.note"></span></span>
+                    <code class="type-caption" x-data="token(r.v)" x-text="hex"></code>
+                  </div>
+                </template>
+              </div>
+              <div class="flex flex-wrap items-center gap-3 px-4 py-3 border-t border-line">
+                <span class="inline-flex items-center h-(--ds-control-h-sm) px-3 rounded-sm bg-accent text-accent-fg font-medium type-small">Save changes</span>
+                <span class="inline-flex items-center h-6 px-2 rounded-xs bg-accent-soft text-accent-ink type-caption font-medium">Selected</span>
+                {{> components/revision-mark n="2" label="Example: 2 changes"}}
+              </div>
+              <dl class="grid grid-cols-2 gap-x-3 gap-y-1 px-4 py-3 border-t border-line type-caption">
+                <dt class="text-ink-3">Text on accent</dt>
+                <dd x-data="contrast('--ds-accent-fg', '--ds-accent', 4.5)" :class="pass ? 'sg-pass' : 'sg-fail'" x-text="text"></dd>
+                <dt class="text-ink-3">Accent text on soft</dt>
+                <dd x-data="contrast('--ds-accent-ink', '--ds-accent-soft', 4.5)" :class="pass ? 'sg-pass' : 'sg-fail'" x-text="text"></dd>
+                <dt class="text-ink-3">Focus ring on canvas</dt>
+                <dd x-data="contrast('--ds-ring', '--ds-canvas', 3)" :class="pass ? 'sg-pass' : 'sg-fail'" x-text="text"></dd>
+              </dl>
+              <code class="sg-code rounded-none border-0 border-t" x-text="`--module-h: ${m.h};\n--module-c: ${m.c};`"></code>
+            </article>
+          </template>
+        </div>
+      </section>
+
+      <!-- ── Status ─────────────────────────────────────────────────────── -->
+      <section id="status" class="sg-section" aria-labelledby="h-status">
+        <header>
+          <h2 id="h-status" class="type-heading">Status and severity</h2>
+          <p>Status colours are fixed across modules and own their hue bands: green, amber and red. Info is graphite, so blue stays free for modules. Severity is encoded in size and shape as well as colour, so it reads before the label and without colour vision.</p>
+        </header>
+        <div class="sg-panel sg-table-wrap">
+          <table class="sg-table">
+            <thead><tr><th>Status</th><th>Marker</th><th>Solid</th><th>Soft / text</th><th>Example</th><th>Contrast</th></tr></thead>
+            <tbody>
+              <template x-for="s in [
+                {k:'success', name:'Success', sev:'sev-ok', ex:'Active'},
+                {k:'warning', name:'Warning', sev:'sev-warning', ex:'Probation ends in 6 days'},
+                {k:'danger', name:'Danger', sev:'sev-critical', ex:'Device offline 14 min'},
+                {k:'info', name:'Info', sev:'sev-info', ex:'Synced from payroll'}
+              ]" :key="s.k">
+                <tr>
+                  <td class="font-medium" x-text="s.name"></td>
+                  <td><span class="sev" :class="s.sev"></span></td>
+                  <td><span class="flex items-center gap-2"><span class="sg-swatch block" :style="`background: var(--ds-${s.k})`"></span><code class="type-caption" x-data="token(`--ds-${s.k}`)" x-text="hex"></code></span></td>
+                  <td><span class="flex items-center gap-2"><span class="sg-swatch block" :style="`background: var(--ds-${s.k}-soft)`"></span><span class="sg-swatch block" :style="`background: var(--ds-${s.k}-ink)`"></span></span></td>
+                  <td><span class="inline-flex items-center gap-1.5 h-6 px-2 rounded-xs type-caption font-medium" :style="`background: var(--ds-${s.k}-soft); color: var(--ds-${s.k}-ink)`"><span class="sev" :class="s.sev"></span><span x-text="s.ex"></span></span></td>
+                  <td x-data="contrast(`--ds-${s.k}-ink`, `--ds-${s.k}-soft`, 4.5)"><span :class="pass ? 'sg-pass' : 'sg-fail'" x-text="text + (pass ? ' AA' : ' Fails')"></span></td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+        </div>
+        <div class="grid gap-3 mt-4 md:grid-cols-3 type-small">
+          <p class="sg-do"><strong>Do</strong> pair every status colour with a word or an icon: "Offline", never a red dot alone.</p>
+          <p class="sg-do"><strong>Do</strong> use the octagon for critical and the ringed circle for warning, in tables, charts and alerts alike.</p>
+          <p class="sg-dont"><strong>Don't</strong> use a triangle for warnings. The triangle is reserved for revision marks.</p>
+        </div>
+      </section>
+
+      <!-- ── Typography ─────────────────────────────────────────────────── -->
+      <section id="type" class="sg-section" aria-labelledby="h-type">
+        <header>
+          <h2 id="h-type" class="type-heading">Typography</h2>
+          <p>Archivo carries the whole interface at normal width; its condensed width in tracked caps is the technical-lettering voice for labels. JetBrains Mono is reserved for identifiers. Nothing is smaller than 12px, and every figure uses tabular numbers.</p>
+        </header>
+        <div class="sg-panel sg-table-wrap">
+          <table class="sg-table">
+            <thead><tr><th>Role</th><th>Sample</th><th>Size / line</th><th>Class</th></tr></thead>
+            <tbody>
+              <tr><td class="font-medium">Display</td><td><span class="type-display">248</span> <span class="text-ink-2">people</span></td><td class="num">28 / 36 · 600</td><td><code>type-display</code></td></tr>
+              <tr><td class="font-medium">Title</td><td class="type-title">Employees</td><td class="num">24 / 32 · 600</td><td><code>type-title</code></td></tr>
+              <tr><td class="font-medium">Heading</td><td class="type-heading">Leave balance by department</td><td class="num">18 / 24 · 600</td><td><code>type-heading</code></td></tr>
+              <tr><td class="font-medium">Subheading</td><td class="type-subheading">Assigned to Mehedi Hasan</td><td class="num">16 / 22 · 600</td><td><code>type-subheading</code></td></tr>
+              <tr><td class="font-medium">Body</td><td class="type-body max-w-[60ch]">Farhana's leave request overlaps the payroll close on 28 November. Approve it, or ask her to move one day.</td><td class="num">14 / 20 · 400</td><td><code>type-body</code></td></tr>
+              <tr><td class="font-medium">Small</td><td class="type-small">Backend engineer · Dhaka · joined 12 Mar 2021</td><td class="num">13 / 18 · 400</td><td><code>type-small</code></td></tr>
+              <tr><td class="font-medium">Caption</td><td class="type-caption text-ink-3">Updated 2 min ago by Nusrat Jahan</td><td class="num">12 / 16 · 400</td><td><code>type-caption</code></td></tr>
+              <tr><td class="font-medium">Label</td><td class="type-label text-ink-3">Start date · Leave left · Last seen</td><td class="num">12 / 16 · 600 · 80% width</td><td><code>type-label</code></td></tr>
+              <tr><td class="font-medium">Identifier</td><td class="type-id">EMP-0142 · TSK-2207 · DEV-0419</td><td>Mono · 0.9em</td><td><code>type-id</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3 class="type-subheading sg-sub">Tabular figures</h3>
+        <div class="grid gap-4 md:grid-cols-2">
+          <div class="sg-panel p-4">
+            <p class="type-label text-ink-3 mb-2">Leave left (days)</p>
+            <ul class="grid gap-1 type-small">
+              <li class="flex justify-between"><span>Tanvir Ahmed</span><span class="num">14.5</span></li>
+              <li class="flex justify-between"><span>Farhana Akter</span><span class="num">2.0</span></li>
+              <li class="flex justify-between"><span>Laila Begum</span><span class="num">111.0</span></li>
+            </ul>
+          </div>
+          <div class="sg-panel p-4">
+            <p class="type-label text-ink-3 mb-2">Gateway temperature (°C)</p>
+            <ul class="grid gap-1 type-small">
+              <li class="flex justify-between"><span class="type-id">DEV-0419</span><span class="num">41.8</span></li>
+              <li class="flex justify-between"><span class="type-id">DEV-0420</span><span class="num">38.1</span></li>
+              <li class="flex justify-between"><span class="type-id">DEV-0433</span><span class="num">107.4</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── Spacing and grid ───────────────────────────────────────────── -->
+      <section id="spacing" class="sg-section" aria-labelledby="h-spacing">
+        <header>
+          <h2 id="h-spacing" class="type-heading">Spacing and grid</h2>
+          <p>A 4px unit. Inside a component, steps of 4–12px; between components, 16–24px; between page sections, 32px or more. Layouts sit on 12 columns with 16px gutters below 1024px and 24px above. Use "Show grid" in the toolbar to overlay the baseline and columns.</p>
+        </header>
+        <div class="sg-panel py-2">
+          <template x-for="s in [[0.5,2],[1,4],[1.5,6],[2,8],[3,12],[4,16],[5,20],[6,24],[8,32],[10,40],[12,48],[16,64]]" :key="s[1]">
+            <div class="sg-space">
+              <code class="type-caption" x-text="`p-${s[0]}`"></code>
+              <span class="type-caption text-ink-3 num" x-text="`${s[1]}px`"></span>
+              <span class="sg-space-bar" :style="`width: ${s[1]}px`"></span>
+            </div>
+          </template>
+        </div>
+        <h3 class="type-subheading sg-sub">Rhythm</h3>
+        <div class="grid gap-3 md:grid-cols-4 type-small">
+          <p class="sg-panel p-4"><span class="type-label text-ink-3 block mb-1">Inside components</span>4–12px between icon and label, label and field.</p>
+          <p class="sg-panel p-4"><span class="type-label text-ink-3 block mb-1">Between components</span>16–24px between cards, filter rows, form groups.</p>
+          <p class="sg-panel p-4"><span class="type-label text-ink-3 block mb-1">Between sections</span>32–48px, more above a heading than below it.</p>
+          <p class="sg-panel p-4"><span class="type-label text-ink-3 block mb-1">Page padding</span>16px mobile, 24px tablet, 32px desktop.</p>
+        </div>
+      </section>
+
+      <!-- ── Density ────────────────────────────────────────────────────── -->
+      <section id="density" class="sg-section" aria-labelledby="h-density">
+        <header>
+          <h2 id="h-density" class="type-heading">Density</h2>
+          <p>Density is a user setting, not a page decision. Compact suits engineers scanning device lists; comfortable suits HR forms. Only control and row heights change; type sizes stay the same.</p>
+        </header>
+        <div class="grid gap-4 md:grid-cols-2">
+          <template x-for="d in ['comfortable', 'compact']" :key="d">
+            <div class="sg-panel overflow-hidden" :data-density="d">
+              <div class="flex items-center justify-between px-4 py-3 border-b border-line">
+                <h3 class="type-subheading capitalize" x-text="d"></h3>
+                <span class="type-caption text-ink-3 num" x-text="d === 'compact' ? 'Control 30 · Row 34' : 'Control 36 · Row 44'"></span>
+              </div>
+              <div class="flex gap-2 px-4 py-3 border-b border-line">
+                <span class="inline-flex items-center h-(--ds-control-h) px-3 rounded-sm border border-line-input bg-surface type-body text-ink-3 flex-1">Search devices</span>
+                <span class="inline-flex items-center h-(--ds-control-h) px-3 rounded-sm bg-accent text-accent-fg font-medium">Add device</span>
+              </div>
+              <template x-for="row in [['DEV-0419','Gateway, Dhaka','Online'],['DEV-0420','Sensor hub, Khulna','Online'],['DEV-0433','Pump controller, Sylhet','Offline']]" :key="row[0]">
+                <div class="flex items-center gap-4 px-4 h-(--ds-row-h) border-b border-line last:border-0 type-small">
+                  <span class="type-id w-20" x-text="row[0]"></span>
+                  <span class="flex-1 truncate" x-text="row[1]"></span>
+                  <span class="flex items-center gap-1.5" :class="row[2] === 'Offline' ? 'text-danger-ink' : 'text-ink-2'"><span class="sev" :class="row[2] === 'Offline' ? 'sev-critical' : 'sev-ok'"></span><span x-text="row[2]"></span></span>
+                </div>
+              </template>
+            </div>
+          </template>
+        </div>
+      </section>
+
+      <!-- ── Radius ─────────────────────────────────────────────────────── -->
+      <section id="radius" class="sg-section" aria-labelledby="h-radius">
+        <header>
+          <h2 id="h-radius" class="type-heading">Radius</h2>
+          <p>The sheet is cut square: corners stay just above sharp. Full rounding is reserved for avatars, switches and status dots.</p>
+        </header>
+        <div class="grid gap-4 grid-cols-2 md:grid-cols-5">
+          <template x-for="r in [['xs','2px','Tags, checkboxes, kbd'],['sm','4px','Buttons, inputs, menu items'],['md','6px','Cards, tables, menus'],['lg','8px','Modals, drawers, toasts'],['full','999px','Avatars, switches, dots']]" :key="r[0]">
+            <div class="grid gap-2">
+              <div class="h-20 bg-surface border border-line-strong" :style="`border-radius: ${r[0] === 'full' ? '999px' : 'var(--ds-radius-' + r[0] + ')'}`"></div>
+              <p class="flex items-baseline justify-between"><code x-text="`rounded-${r[0]}`"></code><span class="type-caption text-ink-3 num" x-text="r[1]"></span></p>
+              <p class="type-caption text-ink-2" x-text="r[2]"></p>
+            </div>
+          </template>
+        </div>
+      </section>
+
+      <!-- ── Elevation ──────────────────────────────────────────────────── -->
+      <section id="elevation" class="sg-section" aria-labelledby="h-elevation">
+        <header>
+          <h2 id="h-elevation" class="type-heading">Elevation</h2>
+          <p>Rules before shadows. Most of the interface sits flat on 1px rules; shadows appear only on things that float above the page.</p>
+        </header>
+        <div class="sg-elev">
+          <div class="border border-line"><code>Level 0 · rule</code><span class="type-caption text-ink-2">Cards, tables, title blocks</span></div>
+          <div class="border border-line shadow-1"><code>Level 1 · shadow-1</code><span class="type-caption text-ink-2">Buttons, inputs</span></div>
+          <div class="border border-line shadow-2"><code>Level 2 · shadow-2</code><span class="type-caption text-ink-2">Menus, popovers, tooltips</span></div>
+          <div class="border border-line shadow-3"><code>Level 3 · shadow-3</code><span class="type-caption text-ink-2">Modals, drawers</span></div>
+        </div>
+      </section>
+
+      <!-- ── Motion ─────────────────────────────────────────────────────── -->
+      <section id="motion" class="sg-section" aria-labelledby="h-motion">
+        <header>
+          <h2 id="h-motion" class="type-heading">Motion</h2>
+          <p>Quiet by default. Things enter with an ease-out and leave faster. Live data never animates on refresh: numbers swap in place and charts append points. With reduced motion turned on in the operating system, every transition is instant.</p>
+        </header>
+        <div class="sg-panel">
+          <template x-for="m in [['dur-fast','100ms','Hover, press, colour'],['dur-base','160ms','Menus, tooltips, switches, tabs'],['dur-slow','240ms','Modals, drawers, toasts, revision draw-in']]" :key="m[0]">
+            <div class="grid gap-3 items-center px-4 py-3 border-b border-line last:border-0 md:grid-cols-[10rem_5rem_minmax(0,1fr)_minmax(0,14rem)_auto]" x-data="motionDemo">
+              <code x-text="`--ds-${m[0]}`"></code>
+              <span class="num type-small" x-text="m[1]"></span>
+              <div class="sg-track" :class="on && 'is-on'"><i :style="`transition: left var(--ds-${m[0]}) var(--ds-ease-out)`"></i></div>
+              <span class="type-caption text-ink-2" x-text="m[2]"></span>
+              <button type="button" class="sg-btn" @click="play">{{icon "player-play" class="ti-sm"}} Play</button>
+            </div>
+          </template>
+        </div>
+        <div class="grid gap-3 mt-4 md:grid-cols-2 type-small">
+          <p class="sg-panel p-4"><code>--ds-ease-out</code> <span class="text-ink-3">cubic-bezier(.2, .8, .2, 1)</span><br />Everything that enters.</p>
+          <p class="sg-panel p-4"><code>--ds-ease-in</code> <span class="text-ink-3">cubic-bezier(.4, 0, 1, 1)</span><br />Everything that leaves, at 75% of the entering duration.</p>
+        </div>
+      </section>
+
+      <!-- ── Breakpoints ────────────────────────────────────────────────── -->
+      <section id="breakpoints" class="sg-section" aria-labelledby="h-breakpoints">
+        <header>
+          <h2 id="h-breakpoints" class="type-heading">Breakpoints</h2>
+          <p>Layouts are built from 360px up. Each breakpoint changes behaviour, not just widths.</p>
+        </header>
+        <div class="sg-panel sg-table-wrap" x-data="breakpoint">
+          <table class="sg-table">
+            <thead><tr><th>Name</th><th>From</th><th>Behaviour</th></tr></thead>
+            <tbody>
+              <template x-for="b in [['base','360px','Single column; rail becomes an off-canvas drawer; title-block cells stack'],['sm','640px','Two-column forms'],['md','768px','Filters inline; tables show priority columns'],['lg','1024px','Rail docks; full tables'],['xl','1280px','Detail panel sits beside lists'],['2xl','1536px','Content capped at 1440px']]" :key="b[0]">
+                <tr :class="name === b[0] && 'bg-accent-soft'">
+                  <td><code x-text="b[0]"></code> <template x-if="name === b[0]"><span class="ml-2 type-caption font-semibold text-accent-ink" x-text="`Current · ${width}px`"></span></template></td>
+                  <td class="num" x-text="b[1]"></td>
+                  <td class="text-ink-2" x-text="b[2]"></td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ── Icons ──────────────────────────────────────────────────────── -->
+      <section id="icons" class="sg-section" aria-labelledby="h-icons">
+        <header>
+          <h2 id="h-icons" class="type-heading">Icons</h2>
+          <p>Tabler outline icons at a 1.75 stroke, inlined at build time with <code>\{{icon "name"}}</code>: 16px in controls, 20px in navigation. Filled variants mark selected states only. Triangle glyphs are not used.</p>
+        </header>
+        <div class="sg-panel overflow-hidden">
+          <div class="sg-icons">
+            <div>{{icon "users" class="ti-lg"}}<span>users</span></div>
+            <div>{{icon "user-plus" class="ti-lg"}}<span>user-plus</span></div>
+            <div>{{icon "calendar-event" class="ti-lg"}}<span>calendar-event</span></div>
+            <div>{{icon "clock-hour-4" class="ti-lg"}}<span>clock-hour-4</span></div>
+            <div>{{icon "beach" class="ti-lg"}}<span>beach</span></div>
+            <div>{{icon "cash" class="ti-lg"}}<span>cash</span></div>
+            <div>{{icon "building" class="ti-lg"}}<span>building</span></div>
+            <div>{{icon "checklist" class="ti-lg"}}<span>checklist</span></div>
+            <div>{{icon "layout-kanban" class="ti-lg"}}<span>layout-kanban</span></div>
+            <div>{{icon "subtask" class="ti-lg"}}<span>subtask</span></div>
+            <div>{{icon "flag" class="ti-lg"}}<span>flag</span></div>
+            <div>{{icon "cpu" class="ti-lg"}}<span>cpu</span></div>
+            <div>{{icon "router" class="ti-lg"}}<span>router</span></div>
+            <div>{{icon "gauge" class="ti-lg"}}<span>gauge</span></div>
+            <div>{{icon "temperature" class="ti-lg"}}<span>temperature</span></div>
+            <div>{{icon "chart-line" class="ti-lg"}}<span>chart-line</span></div>
+            <div>{{icon "bell" class="ti-lg"}}<span>bell</span></div>
+            <div>{{icon "alert-circle" class="ti-lg"}}<span>alert-circle</span></div>
+            <div>{{icon "alert-octagon" class="ti-lg"}}<span>alert-octagon</span></div>
+            <div>{{icon "circle-check" class="ti-lg"}}<span>circle-check</span></div>
+            <div>{{icon "info-circle" class="ti-lg"}}<span>info-circle</span></div>
+            <div>{{icon "search" class="ti-lg"}}<span>search</span></div>
+            <div>{{icon "adjustments-horizontal" class="ti-lg"}}<span>adjustments</span></div>
+            <div>{{icon "download" class="ti-lg"}}<span>download</span></div>
+            <div>{{icon "pencil" class="ti-lg"}}<span>pencil</span></div>
+            <div>{{icon "trash" class="ti-lg"}}<span>trash</span></div>
+            <div>{{icon "refresh" class="ti-lg"}}<span>refresh</span></div>
+            <div>{{icon "dots" class="ti-lg"}}<span>dots</span></div>
+            <div>{{icon "settings" class="ti-lg"}}<span>settings</span></div>
+            <div>{{icon "star" class="ti-lg"}}<span>star</span></div>
+            <div class="text-accent">{{icon "star" filled=true class="ti-lg"}}<span>star filled</span></div>
+            <div>{{icon "logout" class="ti-lg"}}<span>logout</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── Focus ──────────────────────────────────────────────────────── -->
+      <section id="focus" class="sg-section" aria-labelledby="h-focus">
+        <header>
+          <h2 id="h-focus" class="type-heading">Focus</h2>
+          <p>Every focusable element shows a 2px module-accent outline, offset by 2px, when reached by keyboard. Press Tab to move through the examples. Selected table rows use the soft accent fill; the focused row adds the focus outline. Nothing lifts or moves.</p>
+        </header>
+        <div class="sg-panel p-4 flex flex-wrap items-center gap-4">
+          <a href="#focus" class="link text-accent-ink font-medium underline">View leave policy</a>
+          <button type="button" class="inline-flex items-center h-(--ds-control-h) px-3 rounded-sm bg-accent text-accent-fg font-medium">Approve request</button>
+          <button type="button" class="inline-flex items-center h-(--ds-control-h) px-3 rounded-sm border border-line-input bg-surface font-medium">Ask to reschedule</button>
+          <input type="text" aria-label="Example input" placeholder="Search people" class="h-(--ds-control-h) px-3 rounded-sm border border-line-input bg-surface placeholder:text-ink-3" />
+        </div>
+        <div class="sg-panel mt-4 overflow-hidden" role="grid" aria-label="Focus and selection example">
+          <div role="row" tabindex="0" class="flex items-center gap-4 px-4 h-(--ds-row-h) border-b border-line type-small hover:bg-surface-2 focus-visible:outline-offset-[-2px]"><span class="type-id w-20">EMP-0142</span><span class="flex-1">Tanvir Ahmed</span><span class="text-ink-3">Focusable row</span></div>
+          <div role="row" tabindex="0" aria-selected="true" class="flex items-center gap-4 px-4 h-(--ds-row-h) type-small bg-accent-soft focus-visible:outline-offset-[-2px]"><span class="type-id w-20">EMP-0187</span><span class="flex-1">Farhana Akter</span><span class="text-accent-ink font-medium">Selected row</span></div>
+        </div>
+      </section>
+
+      <!-- ── Revision marks ─────────────────────────────────────────────── -->
+      <section id="revision" class="sg-section" aria-labelledby="h-revision" x-data="revReplay">
+        <header>
+          <h2 id="h-revision" class="type-heading">Revision marks</h2>
+          <p>The system's signature. A revision mark flags a discrete change since the user's last visit: a changed field, a moved task, a device that changed state. Streaming values, like a temperature reading, never get one. Every mark carries a text label for screen readers.</p>
+        </header>
+        <div class="sg-panel overflow-hidden">
+          <div class="flex flex-wrap items-center gap-6 px-4 py-4 border-b border-line">
+            <span class="flex items-center gap-2 type-small">{{> components/revision-mark label="Changed"}} Default 16px</span>
+            <span class="flex items-center gap-2 type-small">{{> components/revision-mark n="3" label="3 changes"}} With count</span>
+            <span class="flex items-center gap-2 type-small">{{> components/revision-mark n="2" size="lg" label="2 changes"}} Large 24px, record headers</span>
+            <button type="button" class="sg-btn ml-auto" @click="replay">{{icon "refresh" class="ti-sm"}} Replay draw-in</button>
+          </div>
+          <div class="sg-table-wrap">
+            <table class="sg-table">
+              <thead><tr><th class="w-8"><span class="sr-only">Changes</span></th><th>Employee</th><th>Ref</th><th>Status</th><th class="text-right">Leave left</th></tr></thead>
+              <tbody>
+                <tr><td></td><td>Tanvir Ahmed</td><td class="type-id">EMP-0142</td><td>Active</td><td class="num text-right">14.5 d</td></tr>
+                <tr><td>{{> components/revision-mark n="2" new=true label="Changed: status, leave left"}}</td><td>Farhana Akter</td><td class="type-id">EMP-0187</td><td class="is-changed">On leave</td><td class="num text-right is-changed">2.0 d</td></tr>
+                <tr><td>{{> components/revision-mark new=true label="Changed: status"}}</td><td>Arif Chowdhury</td><td class="type-id">EMP-0246</td><td class="is-changed">Offboarding</td><td class="num text-right">0.0 d</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-t border-line bg-surface-2 type-small">
+            <span class="flex items-center gap-2 text-ink-2">{{> components/revision-mark label="Revision mark"}} 2 changed since your last visit</span>
+            <span class="flex gap-4"><span class="text-accent-ink font-medium">Show 2 changed</span><span class="text-accent-ink font-medium">Mark all as seen</span></span>
+          </div>
+        </div>
+        <div class="grid gap-3 mt-4 md:grid-cols-3 type-small">
+          <p class="sg-do"><strong>Do</strong> mark discrete changes: a status, an owner, a due date, a device going offline.</p>
+          <p class="sg-do"><strong>Do</strong> give users a way out: "Show changed" and "Mark all as seen" sit with every marked list.</p>
+          <p class="sg-dont"><strong>Don't</strong> mark live values that update on their own; on a telemetry list every row would carry a mark.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{{!--
+  Textarea, with optional live character count
+    {{> components/textarea id="reason" label="Reason for leave" rows="4" maxlength="500" hint="Visible to your manager."}}
+  id · label · name · value · placeholder · rows · maxlength (shows "n / max") · hint · error
+  required · optional · disabled · readonly · attrs
+--}}
+<div class="field{{#if class}} {{class}}{{/if}}"{{#if maxlength}} x-data="{ n: 0 }"{{/if}}>
+  <label class="label" for="{{id}}">{{label}}{{#if required}}<span class="req" aria-hidden="true">*</span>{{/if}}{{#if optional}}<span class="opt">(optional)</span>{{/if}}</label>
+  <textarea class="textarea" id="{{id}}" name="{{#if name}}{{name}}{{else}}{{id}}{{/if}}" rows="{{#if rows}}{{rows}}{{else}}4{{/if}}"{{#if placeholder}} placeholder="{{placeholder}}"{{/if}}{{#if maxlength}} maxlength="{{maxlength}}" x-init="n = $el.value.length" @input="n = $el.value.length"{{/if}}{{#if required}} required{{/if}}{{#if disabled}} disabled{{/if}}{{#if readonly}} readonly{{/if}}{{#if error}} aria-invalid="true"{{/if}}{{#if (or hint error maxlength)}} aria-describedby="{{#if hint}}{{id}}-hint {{/if}}{{#if maxlength}}{{id}}-count {{/if}}{{#if error}}{{id}}-error{{/if}}"{{/if}}{{#if rules}} data-rules="{{rules}}"{{/if}} {{{attrs}}}>{{value}}</textarea>
+  {{#if (or hint maxlength)}}<div style="display:flex;justify-content:space-between;gap:1rem">{{#if hint}}<p class="hint" id="{{id}}-hint">{{hint}}</p>{{else}}<span></span>{{/if}}{{#if maxlength}}<p class="char-count num" id="{{id}}-count" aria-live="polite"><span x-text="n">0</span> / {{maxlength}}</p>{{/if}}</div>{{/if}}
+  {{#if error}}<p class="field-error" id="{{id}}-error">{{icon "alert-circle"}}<span>{{error}}</span></p>{{/if}}
+</div>

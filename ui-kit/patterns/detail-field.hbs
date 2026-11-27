@@ -1,0 +1,18 @@
+{{!--
+  Detail panel · one field of the open record. Shows a revision mark and the old value when the field
+  changed since the viewer's last visit (the row's `_changed`, as in the data table).
+    {{> patterns/detail-field label="Team" key="team"}}
+    {{> patterns/detail-field label="Salary" key="salary" format="currency"}}
+  label · key (field of `record`) · format  date | currency | number (optional)
+  map    JS object turning stored values into labels: map="{ active: 'Active', leave: 'On leave' }" (also used for the old value)
+--}}
+<div>
+  <dt>{{label}}</dt>
+  <dd :class="record._changed?.hasOwnProperty('{{key}}') && 'is-changed'">
+    <template x-if="record._changed && Object.prototype.hasOwnProperty.call(record._changed, '{{key}}')">
+      <span class="rev-mark" role="img" aria-label="Changed since your last visit"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 1.75 14.75 14H1.25Z" pathLength="60" /></svg></span>
+    </template>
+    <span x-text="{{#if (eq format 'date')}}record.{{key}} ? new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(record.{{key}})) : '–'{{else if (eq format 'currency')}}record.{{key}} != null ? new Intl.NumberFormat('en', { style: 'currency', currency: 'BDT', currencyDisplay: 'code', maximumFractionDigits: 0 }).format(record.{{key}}) : '–'{{else if (eq format 'number')}}record.{{key}} != null ? new Intl.NumberFormat('en').format(record.{{key}}) : '–'{{else if map}}({{map}})[record.{{key}}] ?? record.{{key}} ?? '–'{{else}}record.{{key}} ?? '–'{{/if}}"></span>
+    <template x-if="record._changed?.{{key}}"><span class="was" x-text="{{#if map}}({{map}})[record._changed.{{key}}] ?? {{/if}}record._changed.{{key}}"></span></template>
+  </dd>
+</div>

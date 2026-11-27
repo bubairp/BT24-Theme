@@ -1,0 +1,2 @@
+{{!-- Close button: {{> components/close-button label="Dismiss announcement" attrs='@click="open = false"'}} · label names what closes --}}
+<button type="button" class="btn-close{{#if class}} {{class}}{{/if}}" aria-label="{{#if label}}{{label}}{{else}}Close{{/if}}"{{#if disabled}} disabled{{/if}} {{{attrs}}}>{{icon "x"}}</button>

@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en" data-module-fixed="suite">
+<head>
+  {{> layouts/head title="Overview · BT24 Talk"}}
+</head>
+<body>
+  <main class="container py-8">
+    {{!-- This site's own partial: sites/talk/partials/page-header.hbs --}}
+    {{> talk/page-header title="Overview" desc="Starting point for the Talk site. Copy this page to begin a new one."}}
+
+    {{!-- UI kit components: ui-kit/components --}}
+    {{#> components/alert tone="info" title="How to build pages here"}}
+      Use components from the UI kit: open <a href="../../../ui-kit/pages/components.html">the examples</a> and copy the code under any one.
+      Put templates only this site needs in <code>sites/talk/partials/</code>.
+    {{/components/alert}}
+  </main>
+</body>
+</html>

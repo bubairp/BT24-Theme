@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en" data-module-fixed="hr">
+<head>
+  {{> layouts/head title="New employee · BT24 People"}}
+</head>
+<body class="app" x-data="appShell" :data-rail="rail" :data-nav="navOpen && 'open'">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:px-3 focus:py-2 focus:rounded-sm">Skip to content</a>
+  {{!-- Template: form page with sections, validation and a sticky action bar. --}}
+  {{> docs/demo-rail-hr current="form"}}
+  <div class="app-main">
+    <div class="app-header">
+      {{#> patterns/topbar user="Nusrat Jahan" initials="NJ" role="HR manager" notifications="3"}}
+        <li><a href="#">People</a></li>
+        <li><a href="list.html">Employees</a></li>
+        <li><span aria-current="page">New employee</span></li>
+      {{/patterns/topbar}}
+    </div>
+    <main id="main" class="app-content" tabindex="-1">
+      {{> patterns/page-header title="New employee" plain=true desc="Fields marked * are required. You can save now and add the rest later."}}
+
+      <div x-data="formPage">
+        <form class="form-page" novalidate
+              x-data="formValidation({ onSubmit(data) { $dispatch('form:saving'); setTimeout(() => { $dispatch('form:saved'); toast({ title: 'Employee saved', message: data.full_name, tone: 'success' }) }, 800) } })">
+          {{#> patterns/form-section id="f-personal" title="Personal details" desc="As written on the national ID card. Used on payslips and contracts."}}
+            {{> components/field id="f-name" name="full_name" label="Full name" required=true autocomplete="name"}}
+            {{> components/field id="f-nid" name="nid" label="National ID number" required=true rules="required|pattern:\d{10,17}" hint="10 to 17 digits, no spaces"}}
+            {{> components/datepicker id="f-dob" name="dob" label="Date of birth"}}
+            {{#> components/select id="f-gender" name="gender" label="Gender" optional=true}}<option value="">Prefer not to say</option><option>Female</option><option>Male</option>{{/components/select}}
+          {{/patterns/form-section}}
+          {{#> patterns/form-section id="f-contact" title="Contact" desc="Work email is where payslips and leave decisions are sent."}}
+            {{> components/field id="f-email" name="email" type="email" label="Work email" required=true autocomplete="email"}}
+            {{> components/field id="f-phone" name="phone" type="tel" label="Mobile number" placeholder="+880 1XXX-XXXXXX" autocomplete="tel"}}
+            <div class="span-2">{{> components/textarea id="f-address" name="address" label="Home address" rows="3" optional=true}}</div>
+          {{/patterns/form-section}}
+          {{#> patterns/form-section id="f-job" title="Job" desc="Where they work and who they report to. Changes here are recorded in their history."}}
+            {{#> components/select id="f-team" name="team" label="Team" required=true}}<option value="">Choose a team</option><option>Engineering</option><option>Finance</option><option>Operations</option><option>People</option><option>Sales</option>{{/components/select}}
+            {{> components/field id="f-role" name="role" label="Role" required=true}}
+            {{> components/datepicker id="f-start" name="start" label="Start date" required=true}}
+            {{#> components/select id="f-site" name="site" label="Site"}}<option>Dhaka HQ</option><option>Gazipur depot</option><option>Chattogram</option>{{/components/select}}
+            {{> components/field id="f-salary" name="salary" type="number" label="Monthly gross salary" suffix="BDT" required=true}}
+            {{#> components/select id="f-contract" name="contract" label="Contract"}}<option>Permanent</option><option>Fixed term</option><option>Probation, 6 months</option>{{/components/select}}
+          {{/patterns/form-section}}
+          {{> patterns/form-actions save="Save employee" cancelHref="list.html"}}
+        </form>
+      </div>
+    </main>
+  </div>
+  {{> components/toast-region}}
+</body>
+</html>

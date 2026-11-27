@@ -1,0 +1,84 @@
+{{!--
+  Chart panel (Chart.js, loaded on demand). Data goes in a JSON script inside the block.
+    {{#> components/chart kind="bar" title="Hires by month" caption="Jan–Jun 2026" opts="stack: true"}}
+      <script type="application/json">{ "categories": ["Jan", "Feb"], "series": [{ "name": "Hires", "data": [4, 7] }] }</script>
+    {{/components/chart}}
+
+  kind     line · area · bar · waterfall · band · donut · pie · scatter · bubble · radar · gauge · funnel ·
+           timeline · spark · live
+  title · caption · height (px, default 280; includes the axis labels) · description (screen-reader summary)
+  opts     raw config, e.g. "stack: true, labels: true, unit: 'kWh', format: 'currency'"  (see src/js/components/chart.js)
+  url      fetch the data instead of the JSON script
+  points   "3,5,4,8": a plain list of values (sparklines)      name  the series name for points
+  bare=true    no panel chrome (for a chart inside your own card)
+  noTools=true no Chart/Table switch or downloads (only for decorative repeats; the table view is the accessible twin)
+  Every chart has a table view, CSV and PNG downloads, and re-colours itself with the theme and module.
+--}}
+<figure class="chart{{#if bare}} chart-bare{{/if}}{{#if class}} {{class}}{{/if}}" {{#if id}}id="{{id}}" {{/if}}
+        x-data="chart({ kind: '{{kind}}'{{#if url}}, url: '{{url}}'{{/if}}{{#if description}}, description: '{{description}}'{{/if}}{{#if points}}, data: { data: [{{points}}], name: '{{name}}' }{{/if}}{{#if opts}}, {{{opts}}}{{/if}} })">
+  {{> @partial-block}}
+  {{#unless bare}}
+  <figcaption class="chart-head">
+    <div class="min-w-0">
+      <p class="chart-title">{{title}}</p>
+      {{#if caption}}<p class="chart-caption">{{caption}}</p>{{/if}}
+    </div>
+    {{#unless noTools}}
+    <div class="chart-tools">
+      {{#if (eq kind "live")}}
+      <button type="button" class="btn btn-ghost btn-sm" @click="togglePause()" :aria-pressed="paused.toString()">
+        <span class="chart-swap" x-show="!paused">{{icon "player-pause"}}<span>Pause</span></span>
+        <span class="chart-swap" x-show="paused" x-cloak>{{icon "player-play"}}<span>Resume</span></span>
+      </button>
+      {{/if}}
+      <div class="segmented segmented-sm" role="group" aria-label="View">
+        <button type="button" :aria-pressed="(view === 'chart').toString()" @click="setView('chart')">{{icon "chart-bar"}}<span>Chart</span></button>
+        <button type="button" :aria-pressed="(view === 'table').toString()" @click="setView('table')">{{icon "table"}}<span>Table</span></button>
+      </div>
+      <div class="dropdown" x-data="dropdown">
+        <button type="button" class="btn btn-ghost btn-icon btn-sm" x-bind="trigger" aria-label="Download">{{icon "download"}}</button>
+        <div class="menu menu-end" x-bind="menu" x-cloak>
+          <button type="button" class="menu-item" role="menuitem" @click="downloadCSV(); close()" :disabled="state !== 'ready'">{{icon "file-spreadsheet"}} Data as CSV</button>
+          <button type="button" class="menu-item" role="menuitem" @click="downloadPNG(); close()" :disabled="state !== 'ready'">{{icon "photo-down"}} Image as PNG</button>
+        </div>
+      </div>
+    </div>
+    {{/unless}}
+  </figcaption>
+  {{/unless}}
+  <div class="chart-body" :class="busy && 'is-busy'" :aria-busy="(busy || state === 'loading').toString()">
+    <div class="chart-canvas" x-show="view === 'chart' && state === 'ready'" style="height: {{#if height}}{{height}}{{else}}280{{/if}}px" @mouseleave="hideTip()">
+      <canvas x-ref="canvas" role="img" aria-label="{{#if description}}{{description}}{{else}}{{title}}. The same data is in the table view.{{/if}}"></canvas>
+      <div class="chart-tip" x-ref="tip" hidden aria-hidden="true"></div>
+      <template x-if="center"><p class="chart-center" :class="center.gauge && 'is-gauge'" aria-hidden="true"><b x-text="center.value"></b><span x-show="center.label" x-text="center.label"></span></p></template>
+    </div>
+    <template x-if="gauge && view === 'chart' && state === 'ready'"><p class="chart-gauge-scale num" aria-hidden="true"><span x-text="gauge.min"></span><span x-text="gauge.max"></span></p></template>
+    {{!-- Loading: a calm placeholder at the real height (first load only) --}}
+    <div class="chart-state" x-show="state === 'loading'" style="height: {{#if height}}{{height}}{{else}}280{{/if}}px"><span class="skeleton skeleton-block" aria-hidden="true"></span><span class="sr-only">Loading chart</span></div>
+    <div class="chart-state" x-show="state === 'empty'" x-cloak style="min-height: {{#if height}}{{height}}{{else}}280{{/if}}px">
+      {{icon "chart-dots" class="ti-lg"}}<p class="chart-state-title">{{#if emptyTitle}}{{emptyTitle}}{{else}}No data for this period{{/if}}</p><p>{{#if emptyText}}{{emptyText}}{{else}}Try a longer date range, or check back once records come in.{{/if}}</p>
+    </div>
+    <div class="chart-state is-error" x-show="state === 'error'" x-cloak role="alert" style="min-height: {{#if height}}{{height}}{{else}}280{{/if}}px">
+      {{icon "alert-circle" class="ti-lg"}}<p class="chart-state-title" x-text="error"></p>
+      <button type="button" class="btn btn-secondary btn-sm" @click="retry()">{{icon "refresh"}}<span>Try again</span></button>
+    </div>
+    <div class="chart-table" x-show="view === 'table' && state === 'ready'" x-cloak>
+      <table class="table table-compact">
+        <caption class="sr-only">{{title}}, data table</caption>
+        <thead><tr><template x-for="(h, i) in table.head" :key="i"><th scope="col" :class="table.num.includes(i) && 'num'" x-text="h"></th></template></tr></thead>
+        <tbody><template x-for="(r, ri) in table.rows" :key="ri"><tr><template x-for="(c, ci) in r" :key="ci"><td :class="table.num.includes(ci) && 'num'" x-text="c"></td></template></tr></template></tbody>
+      </table>
+    </div>
+  </div>
+  <template x-if="legend && view === 'chart' && state === 'ready'">
+    <ul class="chart-legend">
+      <template x-for="l in legend" :key="l.name"><li><span class="chart-legend-key" :style="`background:${l.color}`" aria-hidden="true"></span><span x-text="l.name"></span><b class="num" x-text="l.value"></b><span class="num chart-legend-share" x-show="l.share" x-text="l.share"></span></li></template>
+    </ul>
+  </template>
+  <template x-if="status">
+    <p class="chart-status" :data-tone="status.tone">
+      <span x-show="status.tone === 'success'">{{icon "circle-check"}}</span><span x-show="status.tone === 'warning'">{{icon "alert-circle"}}</span><span x-show="status.tone === 'danger'">{{icon "alert-octagon"}}</span>
+      <span x-text="status.label"></span>
+    </p>
+  </template>
+</figure>

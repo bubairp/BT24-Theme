@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  {{> layouts/head title="BT24 UI"}}
+</head>
+<body class="min-h-dvh grid place-items-center p-6">
+  <main class="w-full max-w-xl grid gap-6">
+    <div>
+      <h1 class="type-title">BT24 UI</h1>
+      <p class="text-ink-2 mt-1">Design system, UI kit and site templates for the BT24 suite: Account, Watch, HR, Telemetry, Talk, Reports and Works.</p>
+    </div>
+
+    <section class="bg-surface border border-line-strong rounded-md" aria-labelledby="h-kit">
+      <h2 id="h-kit" class="type-label text-ink-3 px-6 pt-4 pb-2">UI kit · examples</h2>
+      <ul class="divide-y divide-line border-t border-line">
+        <li><a class="flex items-center gap-3 px-6 py-4 hover:bg-surface-2" href="./ui-kit/pages/getting-started.html">{{icon "rocket" class="ti-lg text-accent"}}<span><span class="block font-medium">Getting started</span><span class="type-caption text-ink-3">Quick start, starter template, what's in the kit</span></span>{{icon "chevron-right" class="ml-auto text-ink-3"}}</a></li>
+        <li><a class="flex items-center gap-3 px-6 py-4 hover:bg-surface-2" href="./ui-kit/pages/styleguide.html">{{icon "palette" class="ti-lg text-accent"}}<span><span class="block font-medium">Foundations</span><span class="type-caption text-ink-3">Colour, type, spacing, radius, elevation, motion</span></span>{{icon "chevron-right" class="ml-auto text-ink-3"}}</a></li>
+        <li><a class="flex items-center gap-3 px-6 py-4 hover:bg-surface-2" href="./ui-kit/pages/layout.html">{{icon "layout-grid" class="ti-lg text-accent"}}<span><span class="block font-medium">Layout and content</span><span class="type-caption text-ink-3">Containers, grid, z-index, tables, images, figures</span></span>{{icon "chevron-right" class="ml-auto text-ink-3"}}</a></li>
+        <li><a class="flex items-center gap-3 px-6 py-4 hover:bg-surface-2" href="./ui-kit/pages/form-controls.html">{{icon "forms" class="ti-lg text-accent"}}<span><span class="block font-medium">Forms</span><span class="type-caption text-ink-3">Controls, pickers, input groups, floating labels, validation</span></span>{{icon "chevron-right" class="ml-auto text-ink-3"}}</a></li>
+        <li><a class="flex items-center gap-3 px-6 py-4 hover:bg-surface-2" href="./ui-kit/pages/components.html">{{icon "components" class="ti-lg text-accent"}}<span><span class="block font-medium">Components</span><span class="type-caption text-ink-3">Buttons to tooltips: everything Bootstrap has, on BT24 tokens</span></span>{{icon "chevron-right" class="ml-auto text-ink-3"}}</a></li>
+        <li><a class="flex items-center gap-3 px-6 py-4 hover:bg-surface-2" href="./ui-kit/pages/data-table.html">{{icon "table" class="ti-lg text-accent"}}<span><span class="block font-medium">Data table</span><span class="type-caption text-ink-3">Search, filters, sorting, selection, server-side paging</span></span>{{icon "chevron-right" class="ml-auto text-ink-3"}}</a></li>
+        <li><a class="flex items-center gap-3 px-6 py-4 hover:bg-surface-2" href="./ui-kit/pages/charts.html">{{icon "chart-bar" class="ti-lg text-accent"}}<span><span class="block font-medium">Charts</span><span class="type-caption text-ink-3">Fifteen chart types, stat tiles, live telemetry</span></span>{{icon "chevron-right" class="ml-auto text-ink-3"}}</a></li>
+        <li><a class="flex items-center gap-3 px-6 py-4 hover:bg-surface-2" href="./ui-kit/pages/calendar.html">{{icon "calendar-month" class="ti-lg text-accent"}}<span><span class="block font-medium">Calendar</span><span class="type-caption text-ink-3">Month, week, day and list on FullCalendar: leave, shifts, maintenance</span></span>{{icon "chevron-right" class="ml-auto text-ink-3"}}</a></li>
+        <li><a class="flex items-center gap-3 px-6 py-4 hover:bg-surface-2" href="./ui-kit/pages/patterns.html">{{icon "layout-dashboard" class="ti-lg text-accent"}}<span><span class="block font-medium">Patterns</span><span class="type-caption text-ink-3">App shell, title block, list and detail, states, dashboard, Kanban, forms, incident mode</span></span>{{icon "chevron-right" class="ml-auto text-ink-3"}}</a></li>
+      </ul>
+    </section>
+
+    <section class="bg-surface border border-line-strong rounded-md" aria-labelledby="h-sites">
+      <h2 id="h-sites" class="type-label text-ink-3 px-6 pt-4 pb-2">Sites</h2>
+      <ul class="divide-y divide-line border-t border-line">
+        <li><a class="flex items-center gap-3 px-6 py-4 hover:bg-surface-2" href="./sites/account/pages/index.html">{{icon "user-circle" class="ti-lg text-accent"}}<span><span class="block font-medium">Account</span><span class="type-caption text-ink-3">sites/account</span></span>{{icon "chevron-right" class="ml-auto text-ink-3"}}</a></li>
+        <li><a class="flex items-center gap-3 px-6 py-4 hover:bg-surface-2" href="./sites/watch/pages/index.html">{{icon "eye" class="ti-lg text-accent"}}<span><span class="block font-medium">Watch</span><span class="type-caption text-ink-3">sites/watch</span></span>{{icon "chevron-right" class="ml-auto text-ink-3"}}</a></li>
+        <li><a class="flex items-center gap-3 px-6 py-4 hover:bg-surface-2" href="./sites/hr/pages/index.html">{{icon "users" class="ti-lg text-accent"}}<span><span class="block font-medium">HR</span><span class="type-caption text-ink-3">sites/hr · Dashboard, attendance, leaves, time-offs, requests, profile, employees</span></span>{{icon "chevron-right" class="ml-auto text-ink-3"}}</a></li>
+        <li><a class="flex items-center gap-3 px-6 py-4 hover:bg-surface-2" href="./sites/telemetry/pages/device.html">{{icon "activity" class="ti-lg text-accent"}}<span><span class="block font-medium">Telemetry</span><span class="type-caption text-ink-3">sites/telemetry · Sample: device overview</span></span>{{icon "chevron-right" class="ml-auto text-ink-3"}}</a></li>
+        <li><a class="flex items-center gap-3 px-6 py-4 hover:bg-surface-2" href="./sites/talk/pages/index.html">{{icon "messages" class="ti-lg text-accent"}}<span><span class="block font-medium">Talk</span><span class="type-caption text-ink-3">sites/talk</span></span>{{icon "chevron-right" class="ml-auto text-ink-3"}}</a></li>
+        <li><a class="flex items-center gap-3 px-6 py-4 hover:bg-surface-2" href="./sites/reports/pages/index.html">{{icon "report-analytics" class="ti-lg text-accent"}}<span><span class="block font-medium">Reports</span><span class="type-caption text-ink-3">sites/reports</span></span>{{icon "chevron-right" class="ml-auto text-ink-3"}}</a></li>
+        <li><a class="flex items-center gap-3 px-6 py-4 hover:bg-surface-2" href="./sites/works/pages/index.html">{{icon "briefcase" class="ti-lg text-accent"}}<span><span class="block font-medium">Works</span><span class="type-caption text-ink-3">sites/works · Dashboard, sprint board, scrum, backlog, sprints, milestones, tasks, projects, docs, log work</span></span>{{icon "chevron-right" class="ml-auto text-ink-3"}}</a></li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en" data-module-fixed="tasks">
+<head>
+  {{> layouts/head title="WEB-2 Page content for the new website · BT24 Works"}}
+</head>
+<body class="app" x-data="appShell" :data-rail="rail" :data-nav="navOpen && 'open'">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:px-3 focus:py-2 focus:rounded-sm">Skip to content</a>
+  {{!-- Works · WEB-2 Page content for the new website. Structure from the live Works app; people, projects and numbers are illustrative. --}}
+  {{> works/rail}}
+  <div class="app-main">
+    <div class="app-header">{{> works/topbar}}</div>
+    <main id="main" class="app-content" tabindex="-1">
+      {{> works/crumbs page="WEB-2" parent="Sprint board" parentHref="sprint-board.html"}}
+      {{#> patterns/page-header title="Page content for the new website" ref="WEB-2" status="To-do" statusTone="neutral"
+            desc="Story · Company Website · November W4" updated="Updated yesterday by Arjun Mitra"
+            primary="Log work" primaryIcon="clock-plus" primaryAction="$dispatch('dialog:open', 'log-work')"
+            secondary="Edit" secondaryIcon="pencil" secondaryAction="toast({ title: 'Edit WEB-2', message: 'Opens the editor', tone: 'info' })" cells="4"}}
+        {{> patterns/header-cell label="Estimate" value="40 h"}}
+        {{> patterns/header-cell label="Spent" value="12.48 h"}}
+        {{> patterns/header-cell label="Remaining" value="27.52 h"}}
+        {{> patterns/header-cell label="Due" value="12 Dec 2026" note="15 days"}}
+      {{/patterns/page-header}}
+
+      <div class="grid gap-4 xl:grid-cols-3 items-start">
+        <div class="grid gap-4 xl:col-span-2">
+          <section class="card" aria-labelledby="h-desc">
+            <div class="card-header"><h2 id="h-desc" class="card-title">Description</h2></div>
+            <div class="card-body prose">
+              <p>Write all marketing and information content for the new website: clear messaging, structured sections and visuals for each main page (Home, Pricing, Product, AI assistant). The aim is one clear voice across every page.</p>
+              <h3>Home page</h3>
+              <p>A content structure that says what the product does in one line, then proves it.</p>
+              <ul><li>Hero headline and supporting line</li><li>Three benefits with one proof each</li><li>Customer logos and one quote</li><li>Call to action to pricing</li></ul>
+              <h3>Pricing page</h3>
+              <ul><li>Plan names and what each includes</li><li>Comparison table copy (with WEB-27)</li><li>Frequently asked questions</li></ul>
+            </div>
+          </section>
+          <section class="card" aria-labelledby="h-files">
+            <div class="card-header"><h2 id="h-files" class="card-title">Attachments and documents</h2><button type="button" class="btn btn-secondary btn-sm" @click="toast({ title: 'Add a document', tone: 'info' })">{{icon "paperclip"}}<span>Attach</span></button></div>
+            <ul class="list-group list-group-flush">
+              <li class="list-item">{{icon "file-text" class="text-accent-ink"}}<span class="list-item-text"><span>Website content outline v2.pdf</span><span class="meta">240 KB · Arjun Mitra · 20 Nov</span></span><a class="btn btn-ghost btn-sm" href="#">Download</a></li>
+              <li class="list-item">{{icon "link" class="text-accent-ink"}}<span class="list-item-text"><span>Brand voice guide</span><span class="meta">Linked document · Docs</span></span><a class="btn btn-ghost btn-sm" href="docs.html">Open</a></li>
+            </ul>
+          </section>
+          <section class="card" aria-labelledby="h-log">
+            <div class="card-header"><h2 id="h-log" class="card-title">Work log</h2><span class="type-caption text-ink-3">12.48 h in 4 entries</span></div>
+            <div class="card-body">
+              <ol class="timeline">
+                <li><span class="timeline-dot is-done" aria-hidden="true">{{icon "clock"}}</span><div><p><b>Arjun Mitra</b> logged 3.50 h</p><p class="meta">26 Nov · Pricing page draft</p></div></li>
+                <li><span class="timeline-dot is-done" aria-hidden="true">{{icon "clock"}}</span><div><p><b>Arjun Mitra</b> logged 4.00 h</p><p class="meta">25 Nov · Home page sections</p></div></li>
+                <li><span class="timeline-dot is-done" aria-hidden="true">{{icon "clock"}}</span><div><p><b>Ishita Roy</b> logged 2.98 h</p><p class="meta">24 Nov · Visual references</p></div></li>
+                <li><span class="timeline-dot" aria-hidden="true">{{icon "plus"}}</span><div><p><b>Arjun Mitra</b> created the task</p><p class="meta">18 Nov · estimate 40 h</p></div></li>
+              </ol>
+            </div>
+          </section>
+        </div>
+
+        <aside class="grid gap-4" aria-label="Task details">
+          <section class="card" aria-labelledby="h-details">
+            <div class="card-header"><h2 id="h-details" class="card-title">Details</h2></div>
+            <div class="card-body grid gap-4">
+              <div class="field"><label class="label" for="t-status">Status</label>
+                <select id="t-status" class="select" @change="toast({ title: `WEB-2 moved to ${$event.target.value}`, tone: 'success' })"><option selected>To-do</option><option>In progress</option><option>QA</option><option>Paused</option><option>Done</option></select></div>
+              <dl class="detail-list">
+                <div><dt>Project</dt><dd><span class="badge">WEB</span> Company Website</dd></div>
+                <div><dt>Sprint</dt><dd><a class="link" href="sprint-board.html">November W4</a></dd></div>
+                <div><dt>Milestone</dt><dd><a class="link" href="milestones.html">MS-06 Website content sign-off</a></dd></div>
+                <div><dt>Assignee</dt><dd>{{> components/avatar name="Arjun Mitra" initials="AM" size="xs"}} Arjun Mitra</dd></div>
+                <div><dt>Priority</dt><dd>Medium</dd></div>
+                <div><dt>Reporter</dt><dd>{{> components/avatar name="Arjun Mitra" initials="AM" size="xs"}} Arjun Mitra</dd></div>
+                <div><dt>Parent task</dt><dd class="text-ink-3">None</dd></div>
+              </dl>
+            </div>
+          </section>
+          <section class="card" aria-labelledby="h-time">
+            <div class="card-header"><h2 id="h-time" class="card-title">Time</h2></div>
+            <div class="card-body grid gap-3">
+              {{> components/progress id="t-progress" label="Spent of estimate" value=12.48 max=40 valueText="12.48 of 40 h · 31%"}}
+              <dl class="detail-list">
+                <div><dt>Initial estimate</dt><dd>40 h</dd></div>
+                <div><dt>Remaining</dt><dd>27.52 h</dd></div>
+                <div><dt>Overrun</dt><dd>None</dd></div>
+                <div><dt>Due date</dt><dd>12 Dec 2026</dd></div>
+              </dl>
+            </div>
+          </section>
+        </aside>
+      </div>
+
+      {{#> components/modal dialog="log-work" title="Log work on WEB-2" noFooter=true}}
+        <form class="grid gap-4" novalidate x-data="formValidation({ onSubmit(data) { $dispatch('dialog:close', 'log-work'); toast({ title: `${data.hours} h logged on WEB-2`, tone: 'success' }) } })">
+          <div class="grid gap-4 sm:grid-cols-2">
+            {{> components/datepicker id="lw-date" name="date" label="Date" value="2026-11-27" required=true}}
+            {{> components/field id="lw-hours" name="hours" type="number" label="Time spent" suffix="h" required=true rules="required|number|between:0.1,12"}}
+          </div>
+          {{> components/textarea id="lw-note" name="note" label="What did you do?" rows="3" required=true}}
+          <div class="flex flex-wrap justify-end gap-2"><button type="button" class="btn btn-secondary" @click="$dispatch('dialog:close', 'log-work')">Cancel</button><button type="submit" class="btn btn-primary">Log work</button></div>
+        </form>
+      {{/components/modal}}
+    </main>
+  </div>
+  {{> works/create-task}}
+  {{> components/toast-region}}
+</body>
+</html>

@@ -1,0 +1,56 @@
+{{!--
+  Modal dialog. Use only when the task must interrupt (confirm a destructive action, a short required input).
+    {{#> components/modal trigger="Delete employee" triggerVariant="danger" title="Delete Arif Chowdhury?"
+          desc="This removes the employee record." confirm="Delete employee" confirmVariant="danger" tone="danger"}}
+      <p>Payroll records stay in the archive for 7 years.</p>
+    {{/components/modal}}
+
+  Opening    trigger · triggerVariant · triggerIcon · triggerSize   (omit trigger and give a dialog name to open it from elsewhere)
+             dialog = "edit-employee" → open from any element: $dispatch('dialog:open', 'edit-employee') · close: 'dialog:close'
+             (called dialog, not name: partials inherit parameters, and a "name" would leak into the fields inside)
+  Content    title · desc · tone (danger: octagon icon, role=alertdialog, focus starts on Cancel)
+  Size       size = sm | lg | xl | xxl | fullscreen | fullscreen-md-down     (default 30rem)
+  Position   position = top   (default: vertically centred)
+  Scrolling  scroll = page    long content scrolls with the page (default: the body scrolls inside the modal)
+  Backdrop   static = true    Esc and backdrop clicks don't close it
+  Footer     confirm (label; omit for none) · confirmVariant (primary) · cancel ("Cancel") · onConfirm (raw JS)
+             swapTo = "other-name" + swapLabel = "…"   → a footer link that closes this modal and opens another
+             noFooter = true
+  On phones (< 640px) the default modal rises from the bottom.
+--}}
+<div x-data="dialog({ name: {{#if dialog}}'{{dialog}}'{{else}}null{{/if}}, static: {{#if static}}true{{else}}false{{/if}} })" x-id="['modal-title', 'modal-desc']"{{#if class}} class="{{class}}"{{/if}}>
+  {{#if trigger}}<button type="button" class="btn btn-{{#if triggerVariant}}{{triggerVariant}}{{else}}secondary{{/if}}{{#if triggerSize}} btn-{{triggerSize}}{{/if}}" @click="show">{{#if triggerIcon}}{{icon triggerIcon}}{{/if}}<span>{{trigger}}</span></button>{{/if}}
+  <template x-teleport="body">
+    <div x-show="open" @keydown.escape.prevent.stop="dismiss()">
+      <div class="scrim" x-show="open" @click="dismiss()"
+           x-transition:enter="ds-enter" x-transition:enter-start="ds-fade" x-transition:enter-end="ds-shown"
+           x-transition:leave="ds-leave" x-transition:leave-start="ds-shown" x-transition:leave-end="ds-fade"></div>
+      <div class="modal-wrap{{#if (eq position 'top')}} is-top{{/if}}{{#if (eq scroll 'page')}} is-page-scroll{{/if}}" @click.self="dismiss()">
+        <div class="modal{{#if size}} modal-{{size}}{{/if}}" :class="flinch && 'is-flinching'" role="{{#if (eq tone 'danger')}}alertdialog{{else}}dialog{{/if}}" aria-modal="true"
+             :aria-labelledby="$id('modal-title')"{{#if desc}} :aria-describedby="$id('modal-desc')"{{/if}}
+             x-show="open" x-trap.inert.noscroll="open"
+             x-transition:enter="ds-enter" x-transition:enter-start="ds-zoom" x-transition:enter-end="ds-shown"
+             x-transition:leave="ds-leave" x-transition:leave-start="ds-shown" x-transition:leave-end="ds-zoom">
+          <div class="modal-header">
+            {{#if (eq tone 'danger')}}<span class="modal-icon">{{icon "alert-octagon"}}</span>{{/if}}
+            <div style="min-width: 0">
+              <h2 class="modal-title" :id="$id('modal-title')">{{title}}</h2>
+              {{#if desc}}<p class="modal-desc" :id="$id('modal-desc')">{{desc}}</p>{{/if}}
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm btn-icon modal-close" @click="hide" aria-label="Close">{{icon "x"}}</button>
+          </div>
+          <div class="modal-body">
+            {{> @partial-block}}
+          </div>
+          {{#unless noFooter}}
+          <div class="modal-footer">
+            {{#if swapTo}}<button type="button" class="btn btn-link" style="margin-right: auto" @click="swap('{{swapTo}}')">{{swapLabel}}</button>{{/if}}
+            <button type="button" class="btn btn-secondary" @click="hide"{{#if (eq tone 'danger')}} x-ref="initial"{{/if}}>{{#if cancel}}{{cancel}}{{else}}Cancel{{/if}}</button>
+            {{#if confirm}}<button type="button" class="btn btn-{{#if confirmVariant}}{{confirmVariant}}{{else}}primary{{/if}}" @click="{{#if onConfirm}}{{{onConfirm}}}{{else}}$dispatch('confirm'){{/if}}; hide()">{{confirm}}</button>{{/if}}
+          </div>
+          {{/unless}}
+        </div>
+      </div>
+    </div>
+  </template>
+</div>

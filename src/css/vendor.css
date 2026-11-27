@@ -1,0 +1,9 @@
+/* ==========================================================================
+   Third-party base styles, placed in the `vendor` cascade layer so the BT24
+   theme (components layer, pickers.css / carousel.css) always wins.
+   Layer order is declared in app.css: theme, base, vendor, components, utilities.
+   ========================================================================== */
+@import "select2/dist/css/select2.css" layer(vendor);
+@import "flatpickr/dist/flatpickr.css" layer(vendor);
+@import "@melloware/coloris/dist/coloris.css" layer(vendor);
+@import "swiper/swiper-bundle.css" layer(vendor);

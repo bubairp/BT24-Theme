@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>BT24 People · Employees</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+html,body{width:1440px;height:900px;overflow:hidden;margin:0}
+*{box-sizing:border-box}
+:root{--bg:#F8FAFC;--s:#FFFFFF;--ink:#0F172A;--mut:#64748B;--faint:#94A3B8;--bd:#E2E8F0;--bd2:#F1F5F9;--ac:#4F46E5;--act:#EEF2FF;--acx:#4338CA}
+body{font:400 14px/20px Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);display:flex;-webkit-font-smoothing:antialiased;font-feature-settings:"cv11"}
+.num,td,.count,.meta{font-variant-numeric:tabular-nums}
+svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+aside{width:240px;height:900px;background:var(--s);border-right:1px solid var(--bd);display:flex;flex-direction:column;padding:12px}
+.brand{display:flex;align-items:center;gap:10px;padding:6px 8px 16px}
+.logo{width:28px;height:28px;border-radius:7px;background:var(--ink);color:#fff;font-weight:600;font-size:12px;display:grid;place-items:center}
+.brand b{font-weight:600;font-size:14px;display:block;line-height:16px}.brand span{color:var(--mut);font-size:12px;line-height:16px}
+.sec{font-size:11px;font-weight:500;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;padding:8px 8px 6px}
+nav a{display:flex;align-items:center;gap:10px;height:34px;padding:0 8px;border-radius:6px;color:#334155;font-weight:500;text-decoration:none;margin-bottom:1px}
+nav a svg{color:var(--faint)}
+nav a .count{margin-left:auto;font-size:12px;color:var(--mut);background:var(--bd2);border-radius:5px;padding:0 6px;line-height:20px}
+nav a.on{background:var(--act);color:var(--acx)}nav a.on svg{color:var(--acx)}nav a.on .count{background:#E0E7FF;color:var(--acx)}
+.foot{margin-top:auto;border-top:1px solid var(--bd);padding-top:8px}
+.me{display:flex;align-items:center;gap:10px;padding:8px}.me b{font-weight:500;display:block;font-size:13px;line-height:18px}.me span{font-size:12px;color:var(--mut);line-height:16px}
+main{flex:1;display:flex;flex-direction:column;min-width:0}
+header{height:56px;background:var(--s);border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:16px;padding:0 24px}
+.crumb{color:var(--mut);font-weight:500}.crumb i{font-style:normal;color:#CBD5E1;margin:0 6px}.crumb b{color:var(--ink);font-weight:500}
+.search{margin-left:auto;width:360px;height:34px;border:1px solid var(--bd);border-radius:7px;display:flex;align-items:center;gap:8px;padding:0 6px 0 10px;color:var(--faint);background:var(--bg)}
+.search input{border:0;background:none;font:inherit;font-size:13px;flex:1;outline:0;color:var(--ink)}.search input::placeholder{color:var(--faint)}
+kbd{font:500 11px/18px Inter;color:var(--mut);border:1px solid var(--bd);border-bottom-width:2px;border-radius:4px;padding:0 6px;background:var(--s)}
+.icon{width:34px;height:34px;border-radius:7px;display:grid;place-items:center;color:var(--mut);position:relative;border:0;background:none}
+.icon .dot{position:absolute;top:8px;right:9px;width:7px;height:7px;border-radius:50%;background:var(--ac);border:1.5px solid #fff}
+.av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:600;flex:none}
+.page{padding:24px 28px 0}
+.ph{display:flex;align-items:flex-end;justify-content:space-between}
+h1{font-size:22px;line-height:30px;font-weight:600;letter-spacing:-.015em;margin:0}.meta{color:var(--mut);margin-top:2px;font-size:13px}
+.btns{display:flex;gap:8px}
+.btn{height:34px;padding:0 12px;border-radius:7px;font:500 13px Inter;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--bd);background:var(--s);color:var(--ink);box-shadow:0 1px 2px rgba(15,23,42,.05)}
+.btn.p{background:var(--ac);border-color:var(--ac);color:#fff;box-shadow:0 1px 2px rgba(79,70,229,.3),inset 0 1px 0 rgba(255,255,255,.12)}
+.tabs{display:flex;gap:24px;border-bottom:1px solid var(--bd);margin-top:18px}
+.tabs a{padding:10px 0;font-weight:500;color:var(--mut);text-decoration:none;border-bottom:2px solid transparent;margin-bottom:-1px;display:flex;gap:6px;align-items:center}
+.tabs a span{font-size:12px;color:var(--faint)}.tabs a.on{color:var(--ink);border-color:var(--ac)}.tabs a.on span{color:var(--acx)}
+.fl{display:flex;gap:8px;align-items:center;margin:14px 0}
+.chip{height:30px;padding:0 10px;border:1px dashed #CBD5E1;border-radius:7px;background:var(--s);font:500 13px Inter;color:#475569;display:inline-flex;align-items:center;gap:6px}
+.chip svg{width:14px;height:14px;color:var(--faint)}
+.fl .r{margin-left:auto;color:var(--mut);font-size:13px;display:flex;gap:6px;align-items:center}
+.card{background:var(--s);border:1px solid var(--bd);border-radius:8px;box-shadow:0 1px 2px rgba(15,23,42,.05);overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{height:38px;text-align:left;font-weight:500;font-size:12px;color:var(--mut);background:#FBFCFD;border-bottom:1px solid var(--bd);padding:0 12px;white-space:nowrap}
+td{height:44px;padding:0 12px;border-bottom:1px solid var(--bd2);white-space:nowrap;color:#334155}
+tr:last-child td{border-bottom:0}
+th:first-child,td:first-child{width:44px;padding-left:16px;padding-right:0}
+.r{text-align:right}th.r,td.r{padding-right:20px}
+input[type=checkbox]{width:15px;height:15px;margin:0;accent-color:var(--ac);vertical-align:middle}
+.emp{display:flex;align-items:center;gap:10px}.emp b{font-weight:500;color:var(--ink);display:block;line-height:17px}.emp span{color:var(--mut);font-size:12px;line-height:16px}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:12px;color:var(--mut)}
+.pill{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:500}
+.pill:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.g{background:#ECFDF5;color:#047857}.b{background:#EFF6FF;color:#1D4ED8}.a{background:#FFFBEB;color:#B45309}.x{background:#FEF2F2;color:#B91C1C}
+.days{font-weight:500;color:var(--ink)}.days small{color:var(--faint);font-weight:400;font-size:12px;margin-left:3px}.zero{color:var(--faint)}
+.tf{display:flex;align-items:center;justify-content:space-between;height:48px;padding:0 16px;border-top:1px solid var(--bd);color:var(--mut);font-size:13px}
+.tf .btn{height:30px}
+</style></head><body>
+<aside>
+<div class="brand"><div class="logo">B</div><div><b>BT24</b><span>People</span></div></div>
+<div class="sec">Workspace</div>
+<nav>
+<a href="#"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Overview</a>
+<a href="#" class="on"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .7 3.2 2.5 3.6 5.2"/></svg>Employees<span class="count">248</span></a>
+<a href="#"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Leave requests<span class="count">12</span></a>
+<a href="#"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Attendance</a>
+<a href="#"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>Payroll</a>
+<a href="#"><svg viewBox="0 0 24 24"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M16 9h2a2 2 0 0 1 2 2v10M2 21h20M8 7h4M8 11h4M8 15h4"/></svg>Departments</a>
+<a href="#"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Reports</a>
+</nav>
+<div class="foot">
+<nav><a href="#"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3.1 14H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3.1V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>Settings</a></nav>
+<div class="me"><div class="av" style="background:#E0E7FF;color:#4338CA">NJ</div><div><b>Nusrat Jahan</b><span>HR manager</span></div></div>
+</div>
+</aside>
+<main>
+<header>
+<div class="crumb">People<i>/</i><b>Employees</b></div>
+<label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input placeholder="Search people, IDs, departments…"><kbd>/</kbd></label>
+<button class="icon" aria-label="Notifications"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span class="dot"></span></button>
+<div class="av" style="background:#E0E7FF;color:#4338CA">NJ</div>
+</header>
+<div class="page">
+<div class="ph"><div><h1>Employees</h1><div class="meta">248 people · 9 departments · updated 2 min ago</div></div>
+<div class="btns"><button class="btn"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M4 20h16"/></svg>Export CSV</button><button class="btn p"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New employee</button></div></div>
+<div class="tabs"><a href="#" class="on">All <span class="num">248</span></a><a href="#">Active <span class="num">231</span></a><a href="#">On leave <span class="num">9</span></a><a href="#">Probation <span class="num">6</span></a><a href="#">Offboarding <span class="num">2</span></a></div>
+<div class="fl">
+<button class="chip"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Department</button><button class="chip"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Location</button><button class="chip"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Status</button><button class="chip"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Start date</button>
+<div class="r"><svg viewBox="0 0 24 24"><path d="M3 6h18M6 12h12M10 18h4"/></svg>Sorted by Ref</div>
+</div>
+<div class="card"><table>
+<thead><tr><th><input type="checkbox" aria-label="Select all"></th><th>Employee</th><th>Ref</th><th>Department</th><th>Role</th><th>Location</th><th>Status</th><th>Start date</th><th class="r">Leave left</th></tr></thead>
+<tbody>
+<tr><td><input type="checkbox"></td><td><div class="emp"><div class="av" style="background:#E0E7FF;color:#4338CA">TA</div><div><b>Tanvir Ahmed</b><span>tanvir.ahmed@bt24.co</span></div></div></td><td class="mono">EMP-0142</td><td>Engineering</td><td>Backend engineer</td><td>Dhaka</td><td><span class="pill g">Active</span></td><td>12 Mar 2021</td><td class="r days">14.5<small>days</small></td></tr>
+<tr><td><input type="checkbox"></td><td><div class="emp"><div class="av" style="background:#FCE7F3;color:#BE185D">FA</div><div><b>Farhana Akter</b><span>farhana.akter@bt24.co</span></div></div></td><td class="mono">EMP-0187</td><td>Finance</td><td>Payroll lead</td><td>Dhaka</td><td><span class="pill b">On leave</span></td><td>03 Aug 2020</td><td class="r days">2.0<small>days</small></td></tr>
+<tr><td><input type="checkbox"></td><td><div class="emp"><div class="av" style="background:#DCFCE7;color:#15803D">RI</div><div><b>Rafiq Islam</b><span>rafiq.islam@bt24.co</span></div></div></td><td class="mono">EMP-0203</td><td>Operations</td><td>Field technician</td><td>Chattogram</td><td><span class="pill g">Active</span></td><td>19 Jan 2022</td><td class="r days">9.0<small>days</small></td></tr>
+<tr><td><input type="checkbox"></td><td><div class="emp"><div class="av" style="background:#FEF3C7;color:#B45309">SR</div><div><b>Sadia Rahman</b><span>sadia.rahman@bt24.co</span></div></div></td><td class="mono">EMP-0219</td><td>Design</td><td>Product designer</td><td>Remote</td><td><span class="pill a">Probation</span></td><td>01 Sep 2025</td><td class="r days">6.5<small>days</small></td></tr>
+<tr><td><input type="checkbox"></td><td><div class="emp"><div class="av" style="background:#E0F2FE;color:#0369A1">IH</div><div><b>Imran Hossain</b><span>imran.hossain@bt24.co</span></div></div></td><td class="mono">EMP-0224</td><td>Sales</td><td>Account manager</td><td>Sylhet</td><td><span class="pill g">Active</span></td><td>27 Feb 2023</td><td class="r days">11.0<small>days</small></td></tr>
+<tr><td><input type="checkbox"></td><td><div class="emp"><div class="av" style="background:#EDE9FE;color:#6D28D9">MH</div><div><b>Mehedi Hasan</b><span>mehedi.hasan@bt24.co</span></div></div></td><td class="mono">EMP-0231</td><td>Engineering</td><td>DevOps engineer</td><td>Dhaka</td><td><span class="pill g">Active</span></td><td>15 May 2023</td><td class="r days">8.5<small>days</small></td></tr>
+<tr><td><input type="checkbox"></td><td><div class="emp"><div class="av" style="background:#FFE4E6;color:#BE123C">SK</div><div><b>Sumaiya Khan</b><span>sumaiya.khan@bt24.co</span></div></div></td><td class="mono">EMP-0238</td><td>People</td><td>Recruiter</td><td>Dhaka</td><td><span class="pill g">Active</span></td><td>02 Oct 2023</td><td class="r days">13.0<small>days</small></td></tr>
+<tr><td><input type="checkbox"></td><td><div class="emp"><div class="av" style="background:#F1F5F9;color:#475569">AC</div><div><b>Arif Chowdhury</b><span>arif.chowdhury@bt24.co</span></div></div></td><td class="mono">EMP-0246</td><td>Operations</td><td>Site supervisor</td><td>Khulna</td><td><span class="pill x">Offboarding</span></td><td>11 Jun 2019</td><td class="r days zero">0.0<small>days</small></td></tr>
+<tr><td><input type="checkbox"></td><td><div class="emp"><div class="av" style="background:#CCFBF1;color:#0F766E">LB</div><div><b>Laila Begum</b><span>laila.begum@bt24.co</span></div></div></td><td class="mono">EMP-0251</td><td>Finance</td><td>Accountant</td><td>Dhaka</td><td><span class="pill g">Active</span></td><td>08 Jan 2024</td><td class="r days">15.0<small>days</small></td></tr>
+<tr><td><input type="checkbox"></td><td><div class="emp"><div class="av" style="background:#FFEDD5;color:#C2410C">KH</div><div><b>Kamrul Hasan</b><span>kamrul.hasan@bt24.co</span></div></div></td><td class="mono">EMP-0259</td><td>Engineering</td><td>QA engineer</td><td>Remote</td><td><span class="pill a">Probation</span></td><td>18 Aug 2025</td><td class="r days">4.0<small>days</small></td></tr>
+</tbody></table>
+<div class="tf"><span class="num">1–10 of 248</span><div class="btns"><button class="btn" disabled style="color:var(--faint)"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>Previous</button><button class="btn">Next<svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button></div></div>
+</div>
+</div>
+</main>
+</body></html>

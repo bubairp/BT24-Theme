@@ -1,0 +1,43 @@
+{{!--
+  Page header (title block): what this page is, how fresh it is, its key figures and what you can do.
+    {{#> patterns/page-header title="Employees" desc="Everyone on the payroll." updated="Updated 2 min ago" ref="HR-EMP"
+          primary="Add employee" primaryIcon="plus" secondary="Import" secondaryIcon="upload" cells="2"}}
+      {{> patterns/header-cell label="Headcount" value="1,284"}}
+      {{> patterns/header-cell label="Joined this month" value="18" note="+4 vs Oct"}}
+    {{/patterns/page-header}}
+
+  title (required) · desc · ref (record or page ID, mono) · status + statusTone (badge next to the title, e.g. "Active" / success)
+  updated   freshness line: "Updated 2 min ago" · owner: "Owner: Nusrat Jahan"
+  changes   "3 changed since your last visit" (shows a revision mark; pair with the table's revision rows)
+  primary · primaryIcon · primaryAction (raw JS) · secondary · secondaryIcon · secondaryAction
+  cells     how many header-cell items the block holds (1–4). Without it the block is ignored and there are no cells.
+  plain=true  no sheet, for list pages that go straight into a table
+  id        heading id (default page-title) · level  heading level (default 1; examples inside docs use 3)
+  Record tabs: put components/tabs right after, or inside a wrapper, as the page needs.
+--}}
+<section class="page-header{{#if plain}} page-header-plain{{/if}}{{#if class}} {{class}}{{/if}}" aria-labelledby="{{#if id}}{{id}}{{else}}page-title{{/if}}"{{#if cells}} style="--cells: {{cells}}"{{/if}}>
+  <div class="page-header-main">
+    <div class="page-header-text">
+      <div class="page-header-title">
+        <{{#if level}}h{{level}}{{else}}h1{{/if}} id="{{#if id}}{{id}}{{else}}page-title{{/if}}">{{title}}</{{#if level}}h{{level}}{{else}}h1{{/if}}>
+        {{#if ref}}<span class="type-id text-ink-3">{{ref}}</span>{{/if}}
+        {{#if status}}{{> components/badge label=status tone=statusTone dot=statusDot}}{{/if}}
+      </div>
+      {{#if desc}}<p class="page-header-desc">{{desc}}</p>{{/if}}
+      {{#if (or updated owner changes)}}
+      <p class="page-header-meta">
+        {{#if updated}}<span>{{icon "clock"}}{{updated}}</span>{{/if}}
+        {{#if owner}}<span>{{icon "user"}}{{owner}}</span>{{/if}}
+        {{#if changes}}<span class="text-accent-ink">{{> components/revision-mark label="Revision"}}{{changes}}</span>{{/if}}
+      </p>
+      {{/if}}
+    </div>
+    {{#if (or primary secondary)}}
+    <div class="page-header-actions">
+      {{#if secondary}}<button type="button" class="btn btn-secondary"{{#if secondaryAction}} @click="{{{secondaryAction}}}"{{/if}}>{{#if secondaryIcon}}{{icon secondaryIcon}}{{/if}}<span>{{secondary}}</span></button>{{/if}}
+      {{#if primary}}<button type="button" class="btn btn-primary"{{#if primaryAction}} @click="{{{primaryAction}}}"{{/if}}>{{#if primaryIcon}}{{icon primaryIcon}}{{/if}}<span>{{primary}}</span></button>{{/if}}
+    </div>
+    {{/if}}
+  </div>
+  {{#if cells}}<dl class="page-header-cells">{{> @partial-block}}</dl>{{/if}}
+</section>

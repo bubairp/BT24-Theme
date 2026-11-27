@@ -1,0 +1,27 @@
+{{!-- Illustrative employee rows for the pattern examples. `_changed` = fields changed since the viewer's last visit (old values). --}}
+<script type="application/json">{
+  "columns": [
+    { "key": "name", "label": "Name", "type": "person", "sub": "email" },
+    { "key": "id", "label": "ID", "type": "id" },
+    { "key": "team", "label": "Team", "filter": true },
+    { "key": "role", "label": "Role" },
+    { "key": "status", "label": "Status", "type": "status", "filter": true, "statuses": {
+      "active": { "label": "Active", "tone": "success" }, "leave": { "label": "On leave", "tone": "warning" },
+      "probation": { "label": "Probation", "tone": "info" }, "notice": { "label": "Notice period", "tone": "danger" } } },
+    { "key": "joined", "label": "Joined", "type": "date" }
+  ],
+  "rows": [
+    { "id": "EMP-0142", "name": "Farhana Akter", "email": "farhana.akter@example.com", "team": "Operations", "role": "Shift lead", "status": "leave", "joined": "2019-03-11", "manager": "Kamrul Hasan", "location": "Gazipur depot", "phone": "+880 1711-000142", "leaveBalance": 6, "_changed": { "status": "Active", "leaveBalance": "8" } },
+    { "id": "EMP-0218", "name": "Mehedi Hasan", "email": "mehedi.hasan@example.com", "team": "Engineering", "role": "Backend engineer", "status": "active", "joined": "2021-07-01", "manager": "Tanvir Ahmed", "location": "Dhaka HQ", "phone": "+880 1711-000218", "leaveBalance": 14 },
+    { "id": "EMP-0305", "name": "Sadia Rahman", "email": "sadia.rahman@example.com", "team": "People", "role": "HR generalist", "status": "active", "joined": "2022-01-17", "manager": "Nusrat Jahan", "location": "Dhaka HQ", "phone": "+880 1711-000305", "leaveBalance": 11, "_changed": { "role": "HR associate" } },
+    { "id": "EMP-0311", "name": "Kamrul Hasan", "email": "kamrul.hasan@example.com", "team": "Operations", "role": "Operations manager", "status": "active", "joined": "2017-09-04", "manager": "Nusrat Jahan", "location": "Gazipur depot", "phone": "+880 1711-000311", "leaveBalance": 9 },
+    { "id": "EMP-0427", "name": "Tanvir Ahmed", "email": "tanvir.ahmed@example.com", "team": "Engineering", "role": "Engineering lead", "status": "active", "joined": "2018-02-12", "manager": "Nusrat Jahan", "location": "Dhaka HQ", "phone": "+880 1711-000427", "leaveBalance": 17 },
+    { "id": "EMP-0533", "name": "Nadia Islam", "email": "nadia.islam@example.com", "team": "Sales", "role": "Account executive", "status": "probation", "joined": "2026-09-01", "manager": "Rafiq Islam", "location": "Chattogram", "phone": "+880 1711-000533", "leaveBalance": 3 },
+    { "id": "EMP-0561", "name": "Rafiq Islam", "email": "rafiq.islam@example.com", "team": "Sales", "role": "Sales manager", "status": "notice", "joined": "2016-05-23", "manager": "Nusrat Jahan", "location": "Chattogram", "phone": "+880 1711-000561", "leaveBalance": 4, "_changed": { "status": "Active", "team": "Field sales" } },
+    { "id": "EMP-0602", "name": "Arif Chowdhury", "email": "arif.chowdhury@example.com", "team": "Finance", "role": "Accountant", "status": "active", "joined": "2020-11-09", "manager": "Nusrat Jahan", "location": "Dhaka HQ", "phone": "+880 1711-000602", "leaveBalance": 12 },
+    { "id": "EMP-0648", "name": "Tasnim Ferdous", "email": "tasnim.ferdous@example.com", "team": "Engineering", "role": "QA engineer", "status": "active", "joined": "2023-04-03", "manager": "Tanvir Ahmed", "location": "Dhaka HQ", "phone": "+880 1711-000648", "leaveBalance": 15 },
+    { "id": "EMP-0701", "name": "Jahid Hossain", "email": "jahid.hossain@example.com", "team": "Operations", "role": "Driver", "status": "active", "joined": "2024-06-15", "manager": "Kamrul Hasan", "location": "Gazipur depot", "phone": "+880 1711-000701", "leaveBalance": 10 },
+    { "id": "EMP-0719", "name": "Mitu Akhter", "email": "mitu.akhter@example.com", "team": "People", "role": "Recruiter", "status": "probation", "joined": "2026-10-06", "manager": "Nusrat Jahan", "location": "Dhaka HQ", "phone": "+880 1711-000719", "leaveBalance": 2 },
+    { "id": "EMP-0733", "name": "Shakil Ahmed", "email": "shakil.ahmed@example.com", "team": "Finance", "role": "Payroll officer", "status": "active", "joined": "2021-12-01", "manager": "Arif Chowdhury", "location": "Dhaka HQ", "phone": "+880 1711-000733", "leaveBalance": 13 }
+  ]
+}</script>

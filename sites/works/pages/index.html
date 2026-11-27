@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en" data-module-fixed="tasks">
+<head>
+  {{> layouts/head title="Dashboard · BT24 Works"}}
+</head>
+<body class="app" x-data="appShell" :data-rail="rail" :data-nav="navOpen && 'open'">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:px-3 focus:py-2 focus:rounded-sm">Skip to content</a>
+  {{!-- Works · Dashboard. Structure from the live Works app; people, projects and numbers are illustrative. --}}
+  {{> works/rail}}
+  <div class="app-main">
+    <div class="app-header">{{> works/topbar}}</div>
+    <main id="main" class="app-content" tabindex="-1">
+      {{> works/crumbs page="Dashboard"}}
+      {{> patterns/page-header title="Welcome, Arjun" plain=true desc="Friday, 27 November 2026 · Web team · November W4, day 4 of 7"}}
+
+      <section aria-labelledby="h-today" class="mb-6">
+        <h2 id="h-today" class="sr-only">Today</h2>
+        <dl class="today">
+          <div data-tone="success">{{icon "users-group" class="today-icon"}}<dt class="type-label">Daily scrum</dt><dd>Submitted <small>at 10:23 AM</small></dd><p class="today-status">{{icon "circle-check"}}<span>3 people · 5 tasks · 22.25 h</span></p></div>
+          <div>{{icon "clock-plus" class="today-icon"}}<dt class="type-label">You logged today</dt><dd>8:30 <small>h on 2 tasks</small></dd><p class="today-status"><a class="link" href="log-work.html">See your log</a></p></div>
+          <div data-tone="accent">{{icon "list-check" class="today-icon"}}<dt class="type-label">Your open tasks</dt><dd>12 <small>3 in progress</small></dd><p class="today-status"><a class="link" href="sprint-board.html">Sprint board</a></p></div>
+          <div data-tone="danger">{{icon "alert-triangle" class="today-icon"}}<dt class="type-label">Impediments</dt><dd>1 <small>open</small></dd><p class="today-status">{{icon "alert-octagon"}}<span>Critical · since 29 Jan</span></p></div>
+        </dl>
+      </section>
+
+      <div class="dash-grid">
+        {{#> patterns/dash-section id="d-burn" title="November W4" caption="Remaining hours, planned against actual" link="Sprint board" href="sprint-board.html" span="8"}}
+          {{#> components/chart kind="line" title="Sprint burndown" caption="Remaining hours by day · 24 – 30 Nov" opts="unit: 'h'"}}
+            <script type="application/json">{ "categories": ["Tue 24","Wed 25","Thu 26","Fri 27","Sat 28","Sun 29","Mon 30"], "xName": "Day",
+              "series": [{ "name": "Planned", "data": [343, 286, 229, 172, 114, 57, 0], "slot": "other" },
+                         { "name": "Actual", "data": [343, 291, 248, 211.5, null, null, null], "slot": 1 }] }</script>
+          {{/components/chart}}
+        {{/patterns/dash-section}}
+
+        {{#> patterns/dash-section id="d-mine" title="In progress for you" caption="3 tasks" link="All tasks" href="all-tasks.html" span="4" panel=true}}
+          <ul class="list-group">
+            <li><a class="list-item" href="task.html"><span class="list-item-text"><span><b class="type-id text-accent-ink">INT-26</b> Per-site context and data model</span><span class="meta">AI assistant · 18.71 h left</span></span>{{> components/badge label="In progress" tone="accent"}}</a></li>
+            <li><a class="list-item" href="task.html"><span class="list-item-text"><span><b class="type-id text-accent-ink">INT-25</b> Spec, UX flow and modal design</span><span class="meta">AI assistant · 0.41 h left</span></span>{{> components/badge label="QA" tone="info"}}</a></li>
+            <li><a class="list-item" href="task.html"><span class="list-item-text"><span><b class="type-id text-accent-ink">WEB-24</b> November: scrum and discussion</span><span class="meta">0.10 h over</span></span>{{> components/badge label="Ongoing" tone="accent"}}</a></li>
+          </ul>
+        {{/patterns/dash-section}}
+
+        {{#> patterns/dash-section id="d-ms" title="Milestones due soon" caption="Next 60 days" link="Milestones" href="milestones.html" span="6" panel=true}}
+          <ul class="list-group">
+            <li><a class="list-item" href="milestones.html"><span class="list-item-text"><span><b class="type-id">MS-01</b> Intake AI upgrade</span><span class="meta">Due 31 Dec · 251 h left</span></span>{{> components/badge label="In progress" tone="accent"}}</a></li>
+            <li><a class="list-item" href="milestones.html"><span class="list-item-text"><span><b class="type-id">MS-06</b> Website content sign-off</span><span class="meta">Due 24 Jan · 27.5 h left</span></span>{{> components/badge label="To-do"}}</a></li>
+            <li><a class="list-item" href="milestones.html"><span class="list-item-text"><span><b class="type-id">MS-02</b> Fast design-to-development workflow</span><span class="meta text-danger-ink">Was due 23 Nov · 4 days late</span></span>{{> components/badge label="Paused" tone="warning"}}</a></li>
+          </ul>
+        {{/patterns/dash-section}}
+
+        {{#> patterns/dash-section id="d-imp" title="Open impediments" caption="1 open" link="Impediments" href="impediments.html" span="6" panel=true}}
+          <ul class="list-group">
+            <li><a class="list-item" href="impediments.html"><span class="sev sev-critical" aria-hidden="true"></span><span class="list-item-text"><span>Data model task waiting for a developer</span><span class="meta">Project Intake · reported by Sourav Ghosh · 29 Jan</span></span>{{> components/badge label="Critical" tone="danger"}}</a></li>
+          </ul>
+        {{/patterns/dash-section}}
+      </div>
+    </main>
+  </div>
+  {{> works/create-task}}
+  {{> components/toast-region}}
+</body>
+</html>

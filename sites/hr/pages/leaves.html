@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en" data-module-fixed="hr">
+<head>
+  {{> layouts/head title="Leaves · BT24 HR"}}
+</head>
+<body class="app" x-data="appShell" :data-rail="rail" :data-nav="navOpen && 'open'">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:px-3 focus:py-2 focus:rounded-sm">Skip to content</a>
+  {{!-- HR · My leaves. Structure from the live HR app; balances and history are illustrative. --}}
+  {{> hr/rail current="leaves"}}
+  <div class="app-main">
+    <div class="app-header">{{> hr/topbar}}</div>
+
+    <main id="main" class="app-content" tabindex="-1">
+      {{> hr/crumbs page="Leaves" parent="My requests" parentHref="requests.html"}}
+      {{> patterns/page-header title="Leaves" desc="Your balance, what's waiting for approval, and everything you've taken this year."
+            updated="Balances reconciled on 3 Nov 2026" primary="Apply for leave" primaryIcon="plus" primaryAction="$dispatch('dialog:open', 'apply-leave')"}}
+
+      <div class="dash">
+        {{!-- Balances --}}
+        <section aria-labelledby="h-bal" class="grid gap-3">
+          <h2 id="h-bal" class="sr-only">Balance</h2>
+          <dl class="balances">
+            <div data-tone="warning"><dt>Casual (CL)</dt><dd>1</dd><small><span class="tone-note">Low</span> · reconciled 3 Nov</small></div>
+            <div><dt>Sick</dt><dd>4</dd><small>Reconciled 1 Oct</small></div>
+            <div data-tone="warning"><dt>Special (SPL)</dt><dd>1</dd><small><span class="tone-note">Low</span> · reconciled 3 Nov</small></div>
+            <div><dt>Unpaid</dt><dd>0</dd><small>Not reconciled yet</small></div>
+            <div><dt>Sick, carried over</dt><dd>4.5</dd><small>Reconciled 30 Jul</small></div>
+            <div class="is-total"><dt>Available</dt><dd>10.5 <small>days</small></dd><small>0 waiting for approval</small></div>
+          </dl>
+        </section>
+
+        {{!-- Waiting for approval --}}
+        {{#> patterns/dash-section id="h-applied" title="Waiting for approval" caption="Applications your approvers haven't decided yet" panel=true}}
+          {{> patterns/state kind="done" size="sm" title="Nothing waiting" text="Leave you apply for shows here until all three approvers have decided." action="Apply for leave" actionIcon="plus" actionVariant="secondary" actionAction="$dispatch('dialog:open', 'apply-leave')"}}
+        {{/patterns/dash-section}}
+
+        {{!-- History --}}
+        {{#> components/datatable id="leave-history" title="Leave history" caption="2026 · newest first" noun="leave,leaves"
+              opts="pageSize: 10, sort: 'from', dir: 'desc', exports: ['csv'], emptyTitle: 'No leave taken this year', actions: [{ action: 'view', label: 'View application' }, { action: 'docs', label: 'Add documents' }]"}}
+          <script type="application/json">{
+            "columns": [
+              { "key": "from", "label": "From", "type": "date" },
+              { "key": "to", "label": "To", "type": "date", "priority": 4 },
+              { "key": "days", "label": "Days", "type": "number", "format": { "decimals": 1 } },
+              { "key": "type", "label": "Type", "filter": true },
+              { "key": "purpose", "label": "Purpose", "priority": 6 },
+              { "key": "applied", "label": "Applied", "type": "date", "priority": 7 },
+              { "key": "approvals", "label": "Approvals", "priority": 5 },
+              { "key": "status", "label": "Status", "type": "status", "filter": true, "statuses": {
+                "approved": { "label": "Approved", "tone": "success" }, "rejected": { "label": "Not approved", "tone": "danger" },
+                "auto": { "label": "Without pay", "tone": "danger" }, "cancelled": { "label": "Cancelled", "tone": "neutral" } } }
+            ],
+            "rows": [
+              { "id": "LV-221", "from": "2026-11-21", "to": "2026-11-21", "days": 1, "type": "Leave without pay", "purpose": "Recorded automatically: no attendance and no leave applied", "applied": "2026-11-21", "approvals": "–", "status": "auto" },
+              { "id": "LV-214", "from": "2026-11-11", "to": "2026-11-11", "days": 1, "type": "Casual", "purpose": "Family function", "applied": "2026-11-03", "approvals": "3 of 3", "status": "approved" },
+              { "id": "LV-198", "from": "2026-10-31", "to": "2026-10-31", "days": 1, "type": "Leave without pay", "purpose": "Recorded automatically; redeemed against SPL on 3 Nov", "applied": "2026-10-31", "approvals": "–", "status": "auto" },
+              { "id": "LV-166", "from": "2026-10-17", "to": "2026-10-17", "days": 1, "type": "Leave without pay", "purpose": "Recorded automatically; redeemed against CL on 3 Nov", "applied": "2026-10-17", "approvals": "–", "status": "auto" },
+              { "id": "LV-151", "from": "2026-09-19", "to": "2026-09-19", "days": 1, "type": "Leave without pay", "purpose": "Recorded automatically: no attendance and no leave applied", "applied": "2026-09-19", "approvals": "–", "status": "auto" },
+              { "id": "LV-133", "from": "2026-08-31", "to": "2026-09-01", "days": 2, "type": "Casual", "purpose": "Family trip", "applied": "2026-08-18", "approvals": "3 of 3", "status": "approved" },
+              { "id": "LV-129", "from": "2026-08-17", "to": "2026-08-17", "days": 1, "type": "Casual", "purpose": "Personal work at home", "applied": "2026-08-05", "approvals": "1 of 3", "status": "cancelled" },
+              { "id": "LV-102", "from": "2026-06-22", "to": "2026-06-24", "days": 3, "type": "Sick", "purpose": "Fever; certificate attached", "applied": "2026-06-22", "approvals": "3 of 3", "status": "approved" },
+              { "id": "LV-087", "from": "2026-05-04", "to": "2026-05-04", "days": 0.5, "type": "Casual", "purpose": "Bank work, afternoon", "applied": "2026-04-28", "approvals": "2 of 3", "status": "rejected" }
+            ]
+          }</script>
+        {{/components/datatable}}
+
+        {{!-- Balance statement --}}
+        {{#> components/datatable id="leave-stock" title="Balance statement" caption="Every day added to or taken from your balance" noun="entry,entries"
+              opts="pageSize: 10, sort: 'date', dir: 'desc', exports: ['csv'], compact: true"}}
+          <script type="application/json">{
+            "columns": [
+              { "key": "date", "label": "Date", "type": "date" },
+              { "key": "type", "label": "Leave type", "filter": true },
+              { "key": "change", "label": "Change", "align": "num" },
+              { "key": "balance", "label": "Balance after", "type": "number", "format": { "decimals": 1 } },
+              { "key": "note", "label": "Why" }
+            ],
+            "rows": [
+              { "id": "S-9", "date": "2026-11-11", "type": "CL", "change": "−1", "balance": 1, "note": "Leave LV-214 (11 Nov)" },
+              { "id": "S-8", "date": "2026-11-03", "type": "SPL", "change": "−1", "balance": 1, "note": "Redeemed against LV-198 (31 Oct)" },
+              { "id": "S-7", "date": "2026-11-03", "type": "CL", "change": "−1", "balance": 2, "note": "Redeemed against LV-166 (17 Oct)" },
+              { "id": "S-6", "date": "2026-11-03", "type": "SPL", "change": "+1", "balance": 2, "note": "1 SPL earned for October" },
+              { "id": "S-5", "date": "2026-11-03", "type": "CL", "change": "+1", "balance": 3, "note": "1 CL earned for October" },
+              { "id": "S-4", "date": "2026-10-01", "type": "Sick", "change": "+1", "balance": 4, "note": "1 sick day earned for September" },
+              { "id": "S-3", "date": "2026-09-01", "type": "CL", "change": "−2", "balance": 2, "note": "Leave LV-133 (31 Aug – 1 Sep)" },
+              { "id": "S-2", "date": "2026-07-30", "type": "Sick, carried", "change": "+4.5", "balance": 4.5, "note": "Carried over from 2025" }
+            ]
+          }</script>
+        {{/components/datatable}}
+      </div>
+
+      {{!-- Apply: a short required input, so a modal --}}
+      {{#> components/modal dialog="apply-leave" title="Apply for leave" desc="Your three approvers are told at once. You'll hear when each one decides." size="lg" noFooter=true}}
+        <form class="grid gap-4" novalidate
+              x-data="formValidation({ onSubmit(data) { $dispatch('dialog:close', 'apply-leave'); toast({ title: 'Leave applied', message: `${data.type} · waiting for 3 approvers`, tone: 'success' }) } })">
+          {{> components/datepicker id="al-dates" name="dates" label="Dates" range=true required=true disabledWeekdays="0" holidays="2026-12-25" start="2026-12-07" end="2026-12-08" hint="Sundays, 2nd and 4th Saturdays and holidays don't count."}}
+          <div class="grid gap-4 sm:grid-cols-2">
+            {{#> components/select id="al-type" name="type" label="Leave type" required=true}}
+              <option value="">Choose a type</option>
+              <option value="Casual">Casual (CL) · 1 day left</option>
+              <option value="Sick">Sick · 4 days left</option>
+              <option value="Sick, carried">Sick, carried over · 4.5 days left</option>
+              <option value="Special">Special (SPL) · 1 day left</option>
+              <option value="Unpaid">Unpaid</option>
+            {{/components/select}}
+            {{#> components/select id="al-part" name="part" label="Length"}}<option>Full days</option><option>Half day, morning</option><option>Half day, afternoon</option>{{/components/select}}
+          </div>
+          {{> components/textarea id="al-purpose" name="purpose" label="Purpose" required=true rows="3" maxlength="300" hint="Your approvers see this."}}
+          <div class="field">
+            <label class="label" for="al-docs">Supporting documents <span class="opt">(optional)</span></label>
+            <input class="input" id="al-docs" name="docs" type="file" multiple accept=".pdf,.jpg,.jpeg,.png" />
+            <p class="hint">Sick leave of more than 2 days needs a doctor's certificate. PDF or photo, up to 5 MB each.</p>
+          </div>
+          <div class="flex flex-wrap justify-end gap-2 pt-2">
+            <button type="button" class="btn btn-secondary" @click="$dispatch('dialog:close', 'apply-leave')">Cancel</button>
+            <button type="submit" class="btn btn-primary">Apply for leave</button>
+          </div>
+        </form>
+      {{/components/modal}}
+    </main>
+  </div>
+  {{> components/toast-region}}
+</body>
+</html>

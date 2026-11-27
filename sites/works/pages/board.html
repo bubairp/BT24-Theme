@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en" data-module-fixed="tasks">
+<head>
+  {{> layouts/head title="Board · November W4 · BT24 Works"}}
+</head>
+<body class="app" x-data="appShell" :data-rail="rail" :data-nav="navOpen && 'open'">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:px-3 focus:py-2 focus:rounded-sm">Skip to content</a>
+  {{!-- Works · Board · November W4. Structure from the live Works app; people, projects and numbers are illustrative. --}}
+  {{> works/rail}}
+  <div class="app-main">
+    <div class="app-header">{{> works/topbar}}</div>
+    <main id="main" class="app-content" tabindex="-1">
+      {{> works/crumbs page="Board" parent="Sprint board" parentHref="sprint-board.html"}}
+      {{#> patterns/page-header title="November W4" ref="SPR-W4" status="Active" statusTone="success" statusDot="ok"
+            desc="Web team · board view of the current sprint" updated="Updated 4 min ago"
+            primary="Complete sprint" primaryIcon="flag" primaryAction="location.href = 'sprints.html'"
+            secondary="List view" secondaryIcon="layout-list" secondaryAction="location.href = 'sprint-board.html'" cells="4"}}
+        {{> patterns/header-cell label="Dates" value="24 – 30 Nov" note="day 4 of 7"}}
+        {{> patterns/header-cell label="Done" value="3 of 22" note="14%"}}
+        {{> patterns/header-cell label="Remaining" value="211.53 h" note="of 343 h"}}
+        {{> patterns/header-cell label="Over estimate" value="4 tasks" tone="warning" note="spent more than planned"}}
+      {{/patterns/page-header}}
+
+      <div @card-move="toast({ title: `${$event.detail.card.id} moved`, message: { todo: 'To-do', doing: 'In progress', review: 'QA', done: 'Done' }[$event.detail.to], tone: 'success' })"
+           @card-open="location.href = 'task.html'"
+           @card-add="$dispatch('dialog:open', 'new-task')">
+        {{#> patterns/kanban id="sprint-w4" label="November W4 board" filters=true opts="today: '2026-11-27'" style="--kanban-h: max(28rem, calc(100dvh - 24rem))"}}
+          {{> works/board-data}}
+        {{/patterns/kanban}}
+      </div>
+    </main>
+  </div>
+  {{> works/create-task}}
+  {{> components/toast-region}}
+</body>
+</html>

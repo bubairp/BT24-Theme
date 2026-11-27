@@ -1,0 +1,50 @@
+{{!--
+  Detail panel: the record opened beside its list. Docked when there is room, a drawer when there isn't.
+    <div class="detail-split" x-data="detailPanel({ list: 'people' })" :data-open="open" :data-docked="docked">
+      {{#> components/datatable id="people" … opts="rowClick: 'view', changed: true, …"}}…{{/components/datatable}}
+      {{#> patterns/detail-panel title="record.name" sub="record.id" avatar=true primary="Edit employee"}}
+        {{#> patterns/detail-section title="Job"}}
+          {{> patterns/detail-field label="Team" key="team"}}
+        {{/patterns/detail-section}}
+      {{/patterns/detail-panel}}
+    </div>
+  detailPanel config: list (the data table's id: row clicks and the "view" action open rows, ↑/↓ step through them) ·
+                      key (row id field, default "id") · dockAt (px, default 896) · action (default "view")
+  Open from anything: $dispatch('detail:open', { id: 'EMP-0142', name: 'Farhana Akter', … })
+
+  title · sub   JS expressions for the heading and the line under it (they read `record`)
+  avatar=true   initials avatar from the title       status  expression for a status badge text   statusTone expression → tone
+  href          expression for "Open full record" (e.g. "`/hr/employees/${record.id}`")
+  primary · primaryAction (raw JS, e.g. "$dispatch('edit', record)") · secondary · secondaryAction
+  primaryShow · secondaryShow   expressions that decide when each button appears (e.g. "record.status === 'pending'")
+  The block holds detail-section items.
+--}}
+<div class="detail-scrim" x-show="open && !docked" x-cloak @click="close()" x-transition.opacity></div>
+<aside class="detail-panel" x-show="open" x-cloak :role="docked ? 'region' : 'dialog'" :aria-modal="docked ? null : 'true'" aria-labelledby="{{#if id}}{{id}}{{else}}detail{{/if}}-title"
+       x-trap="open && !docked" @keydown.escape.stop="close()" @keydown="keys($event)"
+       x-transition:enter="ds-enter" x-transition:enter-start="ds-slide" x-transition:enter-end="ds-shown">
+  <div class="detail-bar">
+    <button type="button" class="btn btn-ghost btn-icon btn-sm" @click="step(-1)" :disabled="index <= 0" aria-label="Previous record" aria-keyshortcuts="ArrowUp">{{icon "chevron-up"}}</button>
+    <button type="button" class="btn btn-ghost btn-icon btn-sm" @click="step(1)" :disabled="index < 0 || index >= total - 1" aria-label="Next record" aria-keyshortcuts="ArrowDown">{{icon "chevron-down"}}</button>
+    <span class="num" x-text="position" aria-live="polite"></span>
+    {{#if href}}<a class="btn btn-ghost btn-icon btn-sm" :href="{{href}}" aria-label="Open full record">{{icon "arrows-diagonal"}}</a>{{/if}}
+    <button type="button" class="btn btn-ghost btn-icon btn-sm" @click="close()" aria-label="Close details">{{icon "x"}}</button>
+  </div>
+  <div class="detail-head">
+    {{#if avatar}}<span class="avatar avatar-lg" aria-hidden="true"><span x-text="({{title}} || '').split(' ').map((w) => w[0]).slice(0, 2).join('')"></span></span>{{/if}}
+    <div class="min-w-0">
+      <h2 id="{{#if id}}{{id}}{{else}}detail{{/if}}-title" x-ref="heading" tabindex="-1" x-text="{{title}}"></h2>
+      {{#if sub}}<p class="type-id" x-text="{{sub}}"></p>{{/if}}
+      {{#if status}}<p class="mt-2"><span class="badge" :class="`badge-${ {{#if statusTone}}{{statusTone}}{{else}}'neutral'{{/if}} }`" x-text="{{status}}"></span></p>{{/if}}
+    </div>
+  </div>
+  <div class="detail-body">
+    {{> @partial-block}}
+  </div>
+  {{#if (or primary secondary)}}
+  <div class="detail-foot">
+    {{#if secondary}}<button type="button" class="btn btn-secondary"{{#if secondaryShow}} x-show="{{secondaryShow}}"{{/if}}{{#if secondaryAction}} @click="{{{secondaryAction}}}"{{/if}}>{{secondary}}</button>{{/if}}
+    {{#if primary}}<button type="button" class="btn btn-primary"{{#if primaryShow}} x-show="{{primaryShow}}"{{/if}}{{#if primaryAction}} @click="{{{primaryAction}}}"{{/if}}>{{primary}}</button>{{/if}}
+  </div>
+  {{/if}}
+</aside>

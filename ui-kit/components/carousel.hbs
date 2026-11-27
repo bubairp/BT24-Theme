@@ -1,0 +1,34 @@
+{{!--
+  Carousel / slider, powered by Swiper. Slides go inside as <div class="swiper-slide">…</div>.
+    {{#> components/carousel label="Announcements" loop=true}}
+      <div class="swiper-slide">…</div>
+      <div class="swiper-slide">…</div>
+    {{/components/carousel}}
+
+  label (required: names the region) · perView (1) · gap (16) · loop · centered
+  breakpoints  raw JS object: "{ 640: { slidesPerView: 2 }, 1024: { slidesPerView: 3 } }"
+  effect       fade                autoplay   ms per slide (adds a Pause/Play button)
+  pagination   bullets | fraction | progressbar      noDots    hide pagination
+  freeMode     momentum scrolling  scrollbar  draggable scrollbar      overlay  controls over the slide (heroes)
+  noNav        hide Previous/Next buttons
+  Thumbnails: see the "Thumbnails" example on pages/carousel.html (x-ref="thumbs").
+--}}
+<div class="carousel{{#if overlay}} carousel-overlay{{/if}}{{#if class}} {{class}}{{/if}}" role="region" aria-roledescription="carousel" aria-label="{{label}}"
+     x-data="carousel({ perView: {{#if perView}}{{perView}}{{else}}1{{/if}}, gap: {{#if gap}}{{gap}}{{else}}16{{/if}}{{#if loop}}, loop: true{{/if}}{{#if centered}}, centered: true{{/if}}{{#if breakpoints}}, breakpoints: {{{breakpoints}}}{{/if}}{{#if effect}}, effect: '{{effect}}'{{/if}}{{#if autoplay}}, autoplay: {{autoplay}}{{/if}}{{#if pagination}}, pagination: '{{pagination}}'{{/if}}{{#if freeMode}}, freeMode: true{{/if}}{{#if scrollbar}}, scrollbar: true{{/if}} })">
+  <div class="swiper" x-ref="swiper">
+    <div class="swiper-wrapper">
+      {{> @partial-block}}
+    </div>
+  </div>
+  {{#if scrollbar}}<div class="swiper-scrollbar" x-ref="scrollbar"></div>{{/if}}
+  <div class="carousel-bar">
+    {{#unless noDots}}<div class="carousel-dots" x-ref="pagination"></div>{{/unless}}
+    <div class="carousel-nav">
+      {{#if autoplay}}<button type="button" class="btn btn-{{#if overlay}}secondary{{else}}ghost{{/if}} btn-sm btn-icon" @click="toggleAutoplay()" :aria-label="playing ? 'Pause slideshow' : 'Play slideshow'"><span x-show="playing" style="display:flex">{{icon "player-pause"}}</span><span x-show="!playing" x-cloak style="display:flex">{{icon "player-play"}}</span></button>{{/if}}
+      {{#unless noNav}}
+      <button type="button" class="btn btn-secondary btn-sm btn-icon" x-ref="prev">{{icon "chevron-left"}}</button>
+      <button type="button" class="btn btn-secondary btn-sm btn-icon" x-ref="next">{{icon "chevron-right"}}</button>
+      {{/unless}}
+    </div>
+  </div>
+</div>

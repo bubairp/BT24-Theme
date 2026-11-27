@@ -1,0 +1,23 @@
+{{!-- Illustrative sprint board for the pattern examples. --}}
+<script type="application/json">{
+  "columns": [
+    { "id": "backlog", "title": "Backlog" },
+    { "id": "todo", "title": "To do", "wip": 6 },
+    { "id": "doing", "title": "In progress", "wip": 3 },
+    { "id": "review", "title": "Review", "wip": 3 },
+    { "id": "done", "title": "Done" }
+  ],
+  "cards": [
+    { "id": "TSK-2231", "col": "backlog", "title": "Export leave balances to payroll", "priority": "medium", "tags": ["HR"], "assignee": { "name": "Shakil Ahmed", "initials": "SA" } },
+    { "id": "TSK-2240", "col": "backlog", "title": "Archive devices retired before 2024", "priority": "low", "tags": ["Telemetry"] },
+    { "id": "TSK-2207", "col": "todo", "title": "Draft the 2027 leave policy", "priority": "high", "due": "2026-11-28", "tags": ["Policy"], "comments": 3, "assignee": { "name": "Sadia Rahman", "initials": "SR" } },
+    { "id": "TSK-2219", "col": "todo", "title": "Add holiday calendar for Chattogram", "priority": "medium", "due": "2026-12-02", "tags": ["HR"], "assignee": { "name": "Mitu Akhter", "initials": "MA" } },
+    { "id": "TSK-2198", "col": "doing", "title": "Alert when a cold-chain sensor stops reporting", "priority": "urgent", "due": "2026-11-25", "tags": ["Telemetry"], "comments": 8, "assignee": { "name": "Mehedi Hasan", "initials": "MH" }, "changed": "Priority raised to urgent by Tanvir" },
+    { "id": "TSK-2202", "col": "doing", "title": "Payslip PDF: show overtime separately", "priority": "high", "due": "2026-11-29", "tags": ["Payroll"], "comments": 2, "assignee": { "name": "Arif Chowdhury", "initials": "AC" } },
+    { "id": "TSK-2203", "col": "doing", "title": "Bulk approve leave from the list", "priority": "medium", "due": "2026-12-04", "tags": ["HR"], "assignee": { "name": "Tasnim Ferdous", "initials": "TF" } },
+    { "id": "TSK-2189", "col": "doing", "title": "Device detail: battery history chart", "priority": "medium", "due": "2026-12-01", "tags": ["Telemetry"], "assignee": { "name": "Mehedi Hasan", "initials": "MH" }, "changed": "Moved to In progress by Mehedi" },
+    { "id": "TSK-2177", "col": "review", "title": "Shift swap requests on mobile", "priority": "high", "due": "2026-11-27", "tags": ["HR", "Mobile"], "comments": 5, "assignee": { "name": "Tasnim Ferdous", "initials": "TF" } },
+    { "id": "TSK-2160", "col": "done", "title": "Single sign-on for the Watch app", "priority": "medium", "tags": ["Account"], "assignee": { "name": "Tanvir Ahmed", "initials": "TA" } },
+    { "id": "TSK-2158", "col": "done", "title": "Fix duplicate attendance on night shifts", "priority": "high", "tags": ["HR"], "comments": 4, "assignee": { "name": "Mehedi Hasan", "initials": "MH" } }
+  ]
+}</script>

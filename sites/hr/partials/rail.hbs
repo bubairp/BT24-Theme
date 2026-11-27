@@ -1,0 +1,20 @@
+{{!--
+  HR navigation rail.   {{> hr/rail}}
+  Mirrors the live HR app's menu: Dashboard · My space (attendance, profile) · My requests (requests, leaves, time-offs),
+  plus Manage for HR managers. Groups are accordions; the current page is marked from the page address.
+--}}
+{{#> patterns/rail product="HR" app="hr" suiteHref="../../{app}/pages/index.html" note="Day shift · 10:00 AM–7:00 PM"}}
+  {{> patterns/rail-link href="index.html" icon="layout-dashboard" label="Dashboard"}}
+  {{#> patterns/rail-section id="hr-my-space" label="My space" icon="user-circle"}}
+    {{> patterns/rail-link href="attendance.html" icon="clock-hour-4" label="My attendance"}}
+    {{> patterns/rail-link href="my-space.html" icon="id-badge-2" label="My profile"}}
+  {{/patterns/rail-section}}
+  {{#> patterns/rail-section id="hr-my-requests" label="My requests" icon="list-check" count="7"}}
+    {{> patterns/rail-link href="requests.html" icon="list-details" label="All requests" count="7"}}
+    {{> patterns/rail-link href="leaves.html" icon="calendar-event" label="Leaves"}}
+    {{> patterns/rail-link href="time-off.html" icon="hourglass" label="Time-offs"}}
+  {{/patterns/rail-section}}
+  {{#> patterns/rail-section id="hr-manage" label="Manage" icon="users-group"}}
+    {{> patterns/rail-link href="employees.html" icon="users" label="Employees"}}
+  {{/patterns/rail-section}}
+{{/patterns/rail}}

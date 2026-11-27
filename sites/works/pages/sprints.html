@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en" data-module-fixed="tasks">
+<head>
+  {{> layouts/head title="Sprints · BT24 Works"}}
+</head>
+<body class="app" x-data="appShell" :data-rail="rail" :data-nav="navOpen && 'open'">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:px-3 focus:py-2 focus:rounded-sm">Skip to content</a>
+  {{!-- Works · Sprints. Structure from the live Works app; people, projects and numbers are illustrative. --}}
+  {{> works/rail}}
+  <div class="app-main">
+    <div class="app-header">{{> works/topbar}}</div>
+    <main id="main" class="app-content" tabindex="-1">
+      {{> works/crumbs page="Sprints" parent="Web team" parentHref="index.html"}}
+      {{> patterns/page-header title="Sprints" plain=true desc="Plan the next sprint, run the current one, look back on the ones before."
+            primary="New sprint" primaryIcon="plus" primaryAction="toast({ title: 'New sprint', message: 'December W1 created as a draft', tone: 'success' })"}}
+
+      <div class="dash">
+        <dl class="balances">
+          <div><dt>Drafts</dt><dd>1</dd><small>December W1</small></div>
+          <div><dt>Ready to start</dt><dd>0</dd><small>nothing waiting</small></div>
+          <div data-tone="accent" class="is-total"><dt>Active</dt><dd>1</dd><small>November W4 · day 4 of 7</small></div>
+          <div><dt>Closed</dt><dd>64</dd><small>since Jan 2025</small></div>
+        </dl>
+
+        {{#> patterns/dash-section id="s-active" title="Active" caption="One sprint at a time"}}
+          <section class="card sprint-active" aria-labelledby="h-active-sprint">
+            <div class="card-body sprint-row">
+              <div class="min-w-0"><h3 id="h-active-sprint"><a class="sprint-name" href="sprint-board.html">November W4</a></h3><p class="type-caption text-ink-3">Owner: Arjun Mitra · Web team</p></div>
+              {{> components/progress id="sp-active" label="3 of 22 done" value=3 max=22 valueText="14%"}}
+              <p class="num type-small text-ink-2">24 – 30 Nov 2026 {{> components/badge label="Day 4 of 7"}}</p>
+              <div class="flex items-center gap-1"><a class="btn btn-ghost btn-sm" href="#">Planned vs actual</a><button type="button" class="btn btn-primary btn-sm" @click="toast({ title: '19 tasks still open', message: 'Move them to December W1 or the backlog first', tone: 'warning' })">{{icon "flag"}}<span>Complete sprint</span></button></div>
+            </div>
+          </section>
+        {{/patterns/dash-section}}
+
+        {{#> patterns/dash-section id="s-drafts" title="Drafts and ready to start" caption="1 draft"}}
+          <ul class="list-group">
+            <li class="list-item"><span class="list-item-text"><span>December W1 <span class="badge">Draft</span></span><span class="meta">1 – 7 Dec 2026 · 0 tasks planned yet</span></span><a class="btn btn-secondary btn-sm" href="backlog.html">Plan from backlog</a></li>
+          </ul>
+        {{/patterns/dash-section}}
+
+        {{#> patterns/dash-section id="s-closed" title="Closed" caption="64 sprints · the last 6"}}
+          <ul class="sprint-list card">
+            <li class="sprint-row">
+              <div class="min-w-0"><a class="sprint-name" href="sprint-board.html">November W3</a><p class="type-caption text-ink-3">Owner: Arjun Mitra</p></div>
+              {{> components/progress id="sp-november-w3" label="18 of 24 done" value=18 max=24 valueText="75%" tone="warning" size="sm"}}
+              <p class="num type-small text-ink-2">17 – 23 Nov 2026</p>
+              <div class="flex items-center gap-1"><a class="btn btn-ghost btn-sm" href="#">Planned vs actual</a><button type="button" class="btn btn-secondary btn-sm" @click="toast({ title: 'Retrospective: November W3', message: 'Opens the retrospective notes', tone: 'info' })">Retrospective</button></div>
+            </li>
+            <li class="sprint-row">
+              <div class="min-w-0"><a class="sprint-name" href="sprint-board.html">November W2</a><p class="type-caption text-ink-3">Owner: Arjun Mitra</p></div>
+              {{> components/progress id="sp-november-w2" label="21 of 26 done" value=21 max=26 valueText="81%" tone="success" size="sm"}}
+              <p class="num type-small text-ink-2">10 – 16 Nov 2026</p>
+              <div class="flex items-center gap-1"><a class="btn btn-ghost btn-sm" href="#">Planned vs actual</a><button type="button" class="btn btn-secondary btn-sm" @click="toast({ title: 'Retrospective: November W2', message: 'Opens the retrospective notes', tone: 'info' })">Retrospective</button></div>
+            </li>
+            <li class="sprint-row">
+              <div class="min-w-0"><a class="sprint-name" href="sprint-board.html">November W1</a><p class="type-caption text-ink-3">Owner: Arjun Mitra</p></div>
+              {{> components/progress id="sp-november-w1" label="19 of 23 done" value=19 max=23 valueText="83%" tone="success" size="sm"}}
+              <p class="num type-small text-ink-2">2 – 9 Nov 2026</p>
+              <div class="flex items-center gap-1"><a class="btn btn-ghost btn-sm" href="#">Planned vs actual</a><button type="button" class="btn btn-secondary btn-sm" @click="toast({ title: 'Retrospective: November W1', message: 'Opens the retrospective notes', tone: 'info' })">Retrospective</button></div>
+            </li>
+            <li class="sprint-row">
+              <div class="min-w-0"><a class="sprint-name" href="sprint-board.html">October W4</a><p class="type-caption text-ink-3">Owner: Arjun Mitra</p></div>
+              {{> components/progress id="sp-october-w4" label="15 of 22 done" value=15 max=22 valueText="68%" tone="warning" size="sm"}}
+              <p class="num type-small text-ink-2">26 – 31 Oct 2026</p>
+              <div class="flex items-center gap-1"><a class="btn btn-ghost btn-sm" href="#">Planned vs actual</a><button type="button" class="btn btn-secondary btn-sm" @click="toast({ title: 'Retrospective: October W4', message: 'Opens the retrospective notes', tone: 'info' })">Retrospective</button></div>
+            </li>
+            <li class="sprint-row">
+              <div class="min-w-0"><a class="sprint-name" href="sprint-board.html">October W3</a><p class="type-caption text-ink-3">Owner: Arjun Mitra</p></div>
+              {{> components/progress id="sp-october-w3" label="20 of 21 done" value=20 max=21 valueText="95%" tone="success" size="sm"}}
+              <p class="num type-small text-ink-2">19 – 26 Oct 2026</p>
+              <div class="flex items-center gap-1"><a class="btn btn-ghost btn-sm" href="#">Planned vs actual</a><button type="button" class="btn btn-secondary btn-sm" @click="toast({ title: 'Retrospective: October W3', message: 'Opens the retrospective notes', tone: 'info' })">Retrospective</button></div>
+            </li>
+            <li class="sprint-row">
+              <div class="min-w-0"><a class="sprint-name" href="sprint-board.html">October W2</a><p class="type-caption text-ink-3">Owner: Arjun Mitra</p></div>
+              {{> components/progress id="sp-october-w2" label="17 of 25 done" value=17 max=25 valueText="68%" tone="warning" size="sm"}}
+              <p class="num type-small text-ink-2">12 – 19 Oct 2026</p>
+              <div class="flex items-center gap-1"><a class="btn btn-ghost btn-sm" href="#">Planned vs actual</a><button type="button" class="btn btn-secondary btn-sm" @click="toast({ title: 'Retrospective: October W2', message: 'Opens the retrospective notes', tone: 'info' })">Retrospective</button></div>
+            </li>
+          </ul>
+        {{/patterns/dash-section}}
+      </div>
+    </main>
+  </div>
+  {{> works/create-task}}
+  {{> components/toast-region}}
+</body>
+</html>

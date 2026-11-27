@@ -1,0 +1,8 @@
+{{!--
+  HR topbar: quick links to the other suite apps (as in the live app), notifications, theme, and the signed-in employee.
+    {{> hr/topbar}}
+  The breadcrumb sits at the top of the page body: {{> hr/crumbs page="Leaves" parent="My requests" parentHref="requests.html"}}
+  The person is illustrative; a backend renders the signed-in user here.
+--}}
+{{> patterns/topbar user="Arjun Mitra" initials="AM" role="Software engineer" notifications="2" showName=true
+    links="Account|../../account/pages/index.html|user-circle;Works|../../works/pages/index.html|clipboard-list;Watch|../../watch/pages/index.html|device-desktop"}}

@@ -1,0 +1,45 @@
+{{!--
+  Pagination
+    {{> components/pagination total=248 pageSize=10}}
+  total · pageSize (10) · current (page to start on, 1) · label (accessible name, default "Pagination")
+  size     sm | lg
+  simple   true → "Page 3 of 25" with Previous / Next only (logs, mobile-first lists)
+  jump     true → adds a "Go to page" field
+  noSizes  true → hides "Rows per page"          center  true → centred, no summary
+  Emits `page-change` { page, pageSize, from, to }:  <div @page-change="load($event.detail)">…</div>
+--}}
+<nav class="pagination{{#if size}} pagination-{{size}}{{/if}}{{#if center}} pagination-center{{/if}}{{#if class}} {{class}}{{/if}}" aria-label="{{#if label}}{{label}}{{else}}Pagination{{/if}}"
+     x-data="pagination({ total: {{total}}, pageSize: {{#if pageSize}}{{pageSize}}{{else}}10{{/if}}, page: {{#if current}}{{current}}{{else}}1{{/if}} })">
+  {{#unless center}}<p class="num" aria-live="polite" x-text="{{#if simple}}`Page ${page} of ${pages}`{{else}}summary{{/if}}"></p>{{/unless}}
+  <div class="pagination-controls">
+    {{#unless (or noSizes simple center)}}
+    <label class="page-size">
+      <span>Rows per page</span>
+      <select class="select" @change="setSize($event.target.value)">
+        <template x-for="s in sizes" :key="s"><option :value="s" :selected="s === pageSize" x-text="s"></option></template>
+      </select>
+    </label>
+    {{/unless}}
+    {{#if jump}}
+    <label class="page-jump" x-data="{ to: '' }">
+      <span>Go to page</span>
+      <input class="input num" type="number" min="1" :max="pages" x-model="to" @keydown.enter.prevent="go(Number(to)); to = ''" :aria-describedby="null" />
+    </label>
+    {{/if}}
+    <div class="pagination-pages">
+      {{#if simple}}
+      <button class="page-btn page-btn-text" type="button" :disabled="page === 1" @click="go(page - 1)">{{icon "chevron-left"}}<span>Previous</span></button>
+      <button class="page-btn page-btn-text" type="button" :disabled="page === pages" @click="go(page + 1)"><span>Next</span>{{icon "chevron-right"}}</button>
+      {{else}}
+      <button class="page-btn" type="button" :disabled="page === 1" @click="go(page - 1)" aria-label="Previous page">{{icon "chevron-left"}}</button>
+      <template x-for="it in items" :key="it.key">
+        <span style="display: contents">
+          <span class="page-gap" x-show="it.gap" aria-hidden="true">…</span>
+          <button class="page-btn page-num" type="button" x-show="!it.gap" :aria-current="it.n === page ? 'page' : null" @click="go(it.n)" :aria-label="`Page ${it.n}`" x-text="it.n"></button>
+        </span>
+      </template>
+      <button class="page-btn" type="button" :disabled="page === pages" @click="go(page + 1)" aria-label="Next page">{{icon "chevron-right"}}</button>
+      {{/if}}
+    </div>
+  </div>
+</nav>

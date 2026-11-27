@@ -1,0 +1,59 @@
+{{!--
+  App shell · navigation rail (the module-coloured column on the left). Put rail-group and rail-link inside.
+  Links: patterns/rail-link · accordion groups: patterns/rail-section (block) · plain labels: patterns/rail-group.
+  The page around it:
+    <body class="app" x-data="appShell" :data-rail="rail" :data-nav="navOpen && 'open'">
+      {{#> patterns/rail product="People" app="hr" suiteHref="/{app}/"}}
+        {{> patterns/rail-link href="/hr/employees" icon="users" label="Employees" current=true}}
+      {{/patterns/rail}}
+      <div class="app-main">
+        <div class="app-header">{{#> patterns/topbar}}…breadcrumb items…{{/patterns/topbar}} {{> patterns/incident-bar}}</div>
+        <main id="main" class="app-content" tabindex="-1">…page…</main>
+      </div>
+    </body>
+
+  product    the app's name in the rail ("People")      suite  the suite name above it (default "BT24")
+  logo       2–3 letters in the logo box (default "B24")
+  app        the current app key, marked in the suite switcher: account · watch · hr · telemetry · talk · reports · works
+  suiteHref  link pattern for the switcher, {app} is replaced: "/{app}/" (no switcher without it)
+  note       one line in the rail footer, e.g. "Synced 2 min ago"
+  The rail colour comes from data-module on <html> (or data-module-fixed). ≥ 1024px it collapses to icons;
+  below that it opens from the topbar's menu button.
+--}}
+<div class="app-scrim" @click="closeNav()" aria-hidden="true"></div>
+<aside class="app-rail" aria-label="{{#if product}}{{product}}{{else}}App{{/if}} navigation" @keydown.escape="closeNav()" x-trap.noscroll="navOpen">
+  <div class="app-brand">
+    {{#if suiteHref}}
+    <div class="dropdown flex-1 min-w-0" x-data="dropdown">
+      <button type="button" class="app-switch" x-bind="trigger" aria-label="Switch app. Current: {{product}}">
+        <span class="app-logo" aria-hidden="true">{{#if logo}}{{logo}}{{else}}B24{{/if}}</span>
+        <span class="app-product"><b>{{product}}</b><small>{{#if suite}}{{suite}}{{else}}BT24{{/if}}</small></span>
+        {{icon "selector"}}
+      </button>
+      <div class="menu" x-bind="menu" x-cloak>
+        <p class="menu-label type-label" aria-hidden="true">{{#if suite}}{{suite}}{{else}}BT24{{/if}} apps</p>
+        <a class="menu-item" role="menuitem" href="{{replace suiteHref "{app}" "account"}}"{{#if (eq app "account")}} aria-current="page"{{/if}}>{{icon "user-circle"}} Account</a>
+        <a class="menu-item" role="menuitem" href="{{replace suiteHref "{app}" "watch"}}"{{#if (eq app "watch")}} aria-current="page"{{/if}}>{{icon "eye"}} Watch</a>
+        <a class="menu-item" role="menuitem" href="{{replace suiteHref "{app}" "hr"}}"{{#if (eq app "hr")}} aria-current="page"{{/if}}>{{icon "users"}} HR</a>
+        <a class="menu-item" role="menuitem" href="{{replace suiteHref "{app}" "telemetry"}}"{{#if (eq app "telemetry")}} aria-current="page"{{/if}}>{{icon "activity"}} Telemetry</a>
+        <a class="menu-item" role="menuitem" href="{{replace suiteHref "{app}" "talk"}}"{{#if (eq app "talk")}} aria-current="page"{{/if}}>{{icon "messages"}} Talk</a>
+        <a class="menu-item" role="menuitem" href="{{replace suiteHref "{app}" "reports"}}"{{#if (eq app "reports")}} aria-current="page"{{/if}}>{{icon "report-analytics"}} Reports</a>
+        <a class="menu-item" role="menuitem" href="{{replace suiteHref "{app}" "works"}}"{{#if (eq app "works")}} aria-current="page"{{/if}}>{{icon "briefcase"}} Works</a>
+      </div>
+    </div>
+    {{else}}
+    <span class="app-switch" style="cursor: default">
+      <span class="app-logo" aria-hidden="true">{{#if logo}}{{logo}}{{else}}B24{{/if}}</span>
+      <span class="app-product"><b>{{product}}</b><small>{{#if suite}}{{suite}}{{else}}BT24{{/if}}</small></span>
+    </span>
+    {{/if}}
+    <button type="button" class="app-rail-btn app-rail-close" @click="closeNav()" aria-label="Close navigation">{{icon "x"}}</button>
+  </div>
+  <nav class="app-nav" aria-label="{{#if product}}{{product}}{{else}}Main{{/if}}">
+    {{> @partial-block}}
+  </nav>
+  <div class="app-rail-foot">
+    {{#if note}}<p class="app-rail-note">{{note}}</p>{{/if}}
+    <button type="button" class="app-rail-btn app-rail-collapse" @click="toggleRail()" :aria-label="rail === 'collapsed' ? 'Expand navigation' : 'Collapse navigation'" aria-keyshortcuts="Control+B" :title="rail === 'collapsed' ? 'Expand (Ctrl B)' : 'Collapse (Ctrl B)'" :aria-pressed="(rail === 'collapsed').toString()">{{icon "layout-sidebar-left-collapse"}}</button>
+  </div>
+</aside>

@@ -1,0 +1,87 @@
+<!doctype html>
+<!--
+  BT24 UI kit: plain-HTML example. This is exactly what a backend template looks like:
+  two kit files, a module on <html>, and component classes. No build step.
+-->
+<html lang="en" data-module="tasks" data-theme-default="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kit example · BT24 Tasks</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..700&family=JetBrains+Mono:wght@400;500&display=swap" />
+  <link rel="stylesheet" href="./bt24-ui.css" />
+  <script defer src="./bt24-ui.iife.js"></script>
+</head>
+<body class="p-4 md:p-8">
+  <main class="mx-auto max-w-3xl grid gap-6">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="#">Tasks</a></li>
+        <li><a href="#">Sprint 46</a></li>
+        <li><span aria-current="page">TSK-2207</span></li>
+      </ol>
+    </nav>
+
+    <section class="bg-surface border border-line rounded-md">
+      <div class="flex flex-wrap items-center gap-3 p-5 border-b border-line">
+        <div class="min-w-0">
+          <h1 class="type-title">Migrate payroll export</h1>
+          <p class="type-small text-ink-2"><span class="type-id">TSK-2207</span> · Due 4 Dec · Assigned to Mehedi Hasan</p>
+        </div>
+        <div class="ml-auto flex gap-2">
+          <div class="dropdown" x-data="dropdown">
+            <button class="btn btn-secondary" x-bind="trigger">More</button>
+            <div class="menu menu-end" x-bind="menu" x-cloak>
+              <button class="menu-item" role="menuitem" type="button">Duplicate task</button>
+              <button class="menu-item" role="menuitem" type="button">Move to Sprint 47</button>
+              <div class="menu-sep" role="separator"></div>
+              <button class="menu-item is-danger" role="menuitem" type="button">Archive task</button>
+            </div>
+          </div>
+          <button class="btn btn-primary" type="button" onclick="toast({ title: 'Task marked as done', message: 'TSK-2207', tone: 'success' })">Mark as done</button>
+        </div>
+      </div>
+
+      <div class="grid gap-4 p-5 md:grid-cols-2">
+        <div class="field">
+          <label class="label" for="est">Estimate</label>
+          <div class="input-group"><input class="input" id="est" value="6" /><span class="trail">hours</span></div>
+        </div>
+        <div class="field">
+          <label class="label" for="status">Status</label>
+          <select class="select" id="status"><option>In progress</option><option>In review</option><option>Done</option></select>
+        </div>
+        <div class="field md:col-span-2">
+          <label class="label" for="notes">Notes</label>
+          <textarea class="textarea" id="notes" rows="3">Payroll CSV needs the new cost-centre column before Finance signs off.</textarea>
+        </div>
+        <div class="switch-row md:col-span-2" x-data="toggle(true)">
+          <button class="switch" x-bind="control" id="watch"></button>
+          <span class="check-text"><label for="watch">Notify me about changes</label><span class="check-desc">Comments, status and due date</span></span>
+        </div>
+      </div>
+
+      <div class="p-5 border-t border-line grid gap-3">
+        <div class="progress-field">
+          <div class="progress-head"><span id="sub-l">Subtasks</span><span class="value">3 of 5</span></div>
+          <div class="progress" role="progressbar" aria-labelledby="sub-l" aria-valuemin="0" aria-valuemax="5" aria-valuenow="3"><span style="--value: 60%"></span></div>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <span class="badge badge-warning"><span class="sev sev-warning"></span>Due soon</span>
+          <span class="badge badge-accent">Finance</span>
+          <span class="badge">Backend</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast-region" x-data role="region" aria-label="Notifications" aria-live="polite">
+    <template x-for="t in $store.toasts.items" :key="t.id">
+      <div class="toast" :data-tone="t.tone" role="status">
+        <div class="toast-body"><p class="toast-title" x-text="t.title"></p><p class="toast-msg" x-show="t.message" x-text="t.message"></p></div>
+        <button type="button" class="toast-close" @click="$store.toasts.dismiss(t.id)" aria-label="Dismiss notification"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
+    </template>
+  </div>
+</body>
+</html>

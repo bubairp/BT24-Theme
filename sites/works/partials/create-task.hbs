@@ -1,0 +1,32 @@
+{{!--
+  Create task dialog (the topbar's "Create task" opens it: dialog "new-task"). Fields follow the live Works app.
+    {{> works/create-task}}
+--}}
+{{#> components/modal dialog="new-task" title="Create task" size="lg" noFooter=true}}
+  <form class="grid gap-4" novalidate x-data="formValidation({ onSubmit(data) {
+      $dispatch('dialog:close', 'new-task')
+      toast({ title: 'Task created', message: `${data.project} · ${data.summary}`, tone: 'success', action: { label: 'Open', run: () => { location.href = 'task.html' } } })
+      if (!$refs.another.checked) $el.reset()
+    } })">
+    <div class="grid gap-4 sm:grid-cols-2">
+      {{#> components/select id="ct-project" name="project" label="Project" required=true}}<option value="">Choose a project</option><option>Company Website</option><option>CMS Core</option><option>Studio Plugin</option><option>Project Intake</option><option>Laravel Support</option>{{/components/select}}
+      {{#> components/select id="ct-sprint" name="sprint" label="Sprint"}}<option value="">Backlog (no sprint)</option><option selected>November W4 · current</option><option>December W1 · draft</option>{{/components/select}}
+    </div>
+    <div class="grid gap-4 sm:grid-cols-2">
+      {{#> components/select id="ct-type" name="type" label="Type" required=true}}<option value="">Choose a type</option><option>Task</option><option>Story</option><option>Bug</option><option>Sub-task</option>{{/components/select}}
+      {{#> components/select id="ct-priority" name="priority" label="Priority"}}<option>Highest</option><option>High</option><option selected>Medium</option><option>Low</option>{{/components/select}}
+    </div>
+    {{> components/field id="ct-summary" name="summary" label="Summary" required=true placeholder="What needs doing?"}}
+    {{> components/textarea id="ct-desc" name="description" label="Description" rows="4" optional=true}}
+    <div class="grid gap-4 sm:grid-cols-3">
+      {{#> components/select id="ct-assignee" name="assignee" label="Assignee"}}<option value="">Unassigned</option><option>Arjun Mitra</option><option>Sourav Ghosh</option><option>Priya Das</option><option>Ishita Roy</option>{{/components/select}}
+      {{> components/field id="ct-estimate" name="estimate" type="number" label="Estimate" suffix="h" placeholder="0"}}
+      {{> components/datepicker id="ct-due" name="due" label="Due date"}}
+    </div>
+    <div class="flex flex-wrap items-center gap-2 pt-2">
+      <div class="mr-auto">{{> components/checkbox id="ct-another" name="another" label="Create another" attrs='x-ref="another" data-form-ignore'}}</div>
+      <button type="button" class="btn btn-secondary" @click="$dispatch('dialog:close', 'new-task')">Cancel</button>
+      <button type="submit" class="btn btn-primary">Create task</button>
+    </div>
+  </form>
+{{/components/modal}}

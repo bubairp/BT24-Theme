@@ -1,0 +1,2 @@
+{{!-- One tab. id · label · count (badge) · icon · disabled. Use inside components/tablist. --}}
+<button class="tab" role="tab" x-bind="tab('{{id}}')"{{#if disabled}} disabled{{/if}}>{{#if this.icon}}{{icon this.icon}}{{/if}}<span>{{label}}</span>{{#if count}}<span class="badge badge-count">{{count}}</span>{{/if}}</button>

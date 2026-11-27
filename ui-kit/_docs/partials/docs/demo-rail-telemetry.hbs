@@ -1,0 +1,13 @@
+{{!-- Example rail for the Telemetry app (pattern examples only). --}}
+{{#> patterns/rail product="Telemetry" app="telemetry" suiteHref="#{app}" note="Live · 4,812 devices"}}
+  {{> patterns/rail-group label="Monitor"}}
+  {{> patterns/rail-link href="dashboard.html" icon="layout-dashboard" label="Overview" current=true}}
+  {{> patterns/rail-link href="#" icon="router" label="Devices"}}
+  {{> patterns/rail-link href="#" icon="bell" label="Alerts" count="3" alert=true}}
+  {{> patterns/rail-link href="#" icon="flame" label="Incidents" count="1" alert=true}}
+  {{> patterns/rail-link href="#" icon="chart-line" label="Metrics"}}
+  {{> patterns/rail-link href="#" icon="file-text" label="Logs"}}
+  {{> patterns/rail-group label="Configure"}}
+  {{> patterns/rail-link href="#" icon="map-pin" label="Sites"}}
+  {{> patterns/rail-link href="#" icon="adjustments" label="Alert rules"}}
+{{/patterns/rail}}

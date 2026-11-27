@@ -1,0 +1,19 @@
+{{!--
+  Alert: a message in the page flow (not a toast). Status colours pair with a status icon.
+    {{#> components/alert tone="warning" title="Payroll closes on Thursday"}}
+      Submit expense claims before 17:00 on 26 Nov.
+    {{/components/alert}}
+  tone        info (default) | success | warning | danger | accent
+  title       bold first line · dismissible=true adds a close button · banner=true (full width, square)
+  actions     raw HTML for buttons under the text
+  role        set role="alert" only for urgent messages that appear after load
+--}}
+<div class="alert alert-{{#if tone}}{{tone}}{{else}}info{{/if}}{{#if banner}} alert-banner{{/if}}{{#if class}} {{class}}{{/if}}"{{#if role}} role="{{role}}"{{/if}}{{#if dismissible}} x-data="{ shown: true }" x-show="shown" x-transition.opacity{{/if}}>
+  {{#if (eq tone 'success')}}{{icon "circle-check"}}{{else if (eq tone 'warning')}}{{icon "alert-circle"}}{{else if (eq tone 'danger')}}{{icon "alert-octagon"}}{{else}}{{icon "info-circle"}}{{/if}}
+  <div class="alert-body">
+    {{#if title}}<p class="alert-title">{{title}}</p>{{/if}}
+    <div>{{> @partial-block}}</div>
+    {{#if actions}}<div class="alert-actions">{{{actions}}}</div>{{/if}}
+  </div>
+  {{#if dismissible}}<button type="button" class="btn-close" @click="shown = false" aria-label="Dismiss">{{icon "x"}}</button>{{/if}}
+</div>

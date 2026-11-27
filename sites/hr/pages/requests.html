@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en" data-module-fixed="hr">
+<head>
+  {{> layouts/head title="All requests · BT24 HR"}}
+</head>
+<body class="app" x-data="appShell" :data-rail="rail" :data-nav="navOpen && 'open'">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:px-3 focus:py-2 focus:rounded-sm">Skip to content</a>
+  {{!-- HR · My requests. Structure from the live HR app; requests are illustrative. --}}
+  {{> hr/rail current="requests"}}
+  <div class="app-main">
+    <div class="app-header">{{> hr/topbar}}</div>
+
+    <main id="main" class="app-content" tabindex="-1"
+          @row-action.window="$event.detail.action === 'cancel' && toast({ title: 'Request withdrawn', message: `${$event.detail.row.type} · ${$event.detail.row.id}`, tone: 'info' })">
+      {{> hr/crumbs page="All requests" parent="My requests" parentHref="requests.html"}}
+      {{#> patterns/page-header title="All requests" desc="Everything you've filed (leave, time-off, extra time and reclassified time), where each one is now, and who decided."
+            primary="New request" primaryIcon="plus" primaryAction="$dispatch('dialog:open', 'new-request')" cells="3"}}
+        {{> patterns/header-cell label="Waiting" value="7" dot="warning" note="oldest 10 Nov"}}
+        {{> patterns/header-cell label="Decided this month" value="3"}}
+        {{> patterns/header-cell label="Time asked back" value="8:46" note="idle and untracked"}}
+      {{/patterns/page-header}}
+
+      <div class="detail-split" x-data="detailPanel({ list: 'requests' })" :data-open="open" :data-docked="docked">
+        {{#> components/datatable id="requests" title="Requests" caption="November 2026 · newest first" noun="request,requests"
+              opts="pageSize: 10, rowClick: 'view', sort: 'date', dir: 'desc', exports: ['csv'], searchLabel: 'Search requests',
+                    actions: [{ action: 'view', label: 'View details' }, { action: 'cancel', label: 'Withdraw request', danger: true }]"}}
+          <script type="application/json">{
+            "columns": [
+              { "key": "type", "label": "Type", "filter": true, "filterLabel": "All request types" },
+              { "key": "detail", "label": "Details" },
+              { "key": "date", "label": "For", "type": "date" },
+              { "key": "applied", "label": "Applied", "type": "date", "priority": 8 },
+              { "key": "step", "label": "Now with", "priority": 5 },
+              { "key": "status", "label": "Status", "type": "status", "filter": true, "statuses": {
+                "pending": { "label": "Waiting", "tone": "warning" }, "approved": { "label": "Approved", "tone": "success" },
+                "decided": { "label": "Decided", "tone": "info" }, "rejected": { "label": "Not approved", "tone": "danger" }, "cancelled": { "label": "Withdrawn", "tone": "neutral" } } }
+            ],
+            "rows": [
+              { "id": "RQ-1093", "type": "Idle to working time", "detail": "7 min asked", "date": "2026-11-25", "applied": "2026-11-25", "step": "Attendance approver", "status": "pending",
+                "note": "Code review on paper, away from the keyboard.", "history": [{ "who": "You", "what": "Applied", "when": "25 Nov, 7:42 PM", "state": "done" }, { "who": "Attendance approver", "what": "Not decided yet", "when": "", "state": "now" }] },
+              { "id": "RQ-1088", "type": "Idle to working time", "detail": "20 min asked", "date": "2026-11-24", "applied": "2026-11-24", "step": "Attendance approver", "status": "pending",
+                "note": "Design discussion at the whiteboard.", "history": [{ "who": "You", "what": "Applied", "when": "24 Nov, 8:05 PM", "state": "done" }, { "who": "Attendance approver", "what": "Not decided yet", "when": "", "state": "now" }] },
+              { "id": "RQ-1081", "type": "Idle to working time", "detail": "9 min asked", "date": "2026-11-23", "applied": "2026-11-23", "step": "Attendance approver", "status": "pending",
+                "note": "Phone call with a client.", "history": [{ "who": "You", "what": "Applied", "when": "23 Nov, 7:58 PM", "state": "done" }, { "who": "Attendance approver", "what": "Not decided yet", "when": "", "state": "now" }] },
+              { "id": "RQ-1076", "type": "Leave", "detail": "1 day · without pay", "date": "2026-11-21", "applied": "2026-11-21", "step": "–", "status": "decided",
+                "note": "Recorded automatically: no attendance and no leave applied.", "history": [{ "who": "HR system", "what": "Recorded as leave without pay", "when": "21 Nov, 11:59 PM", "state": "no" }] },
+              { "id": "RQ-1071", "type": "Untracked to working time", "detail": "168 min asked · 168 min credited", "date": "2026-11-20", "applied": "2026-11-20", "step": "–", "status": "approved",
+                "note": "Watch app wasn't running after a laptop update.", "history": [{ "who": "You", "what": "Applied", "when": "20 Nov, 7:40 PM", "state": "done" }, { "who": "Priya Das, attendance approver", "what": "Approved: 168 min credited", "when": "21 Nov, 10:15 AM", "state": "done" }] },
+              { "id": "RQ-1066", "type": "Idle to working time", "detail": "12 min asked", "date": "2026-11-20", "applied": "2026-11-20", "step": "Attendance approver", "status": "pending",
+                "note": "Team stand-up ran long.", "history": [{ "who": "You", "what": "Applied", "when": "20 Nov, 7:41 PM", "state": "done" }, { "who": "Attendance approver", "what": "Not decided yet", "when": "", "state": "now" }] },
+              { "id": "RQ-1058", "type": "Idle to working time", "detail": "108 min asked", "date": "2026-11-18", "applied": "2026-11-18", "step": "Attendance approver", "status": "pending",
+                "note": "Interview panel.", "history": [{ "who": "You", "what": "Applied", "when": "18 Nov, 8:20 PM", "state": "done" }, { "who": "Attendance approver", "what": "Not decided yet", "when": "", "state": "now" }] },
+              { "id": "RQ-1049", "type": "Idle to working time", "detail": "70 min asked", "date": "2026-11-17", "applied": "2026-11-17", "step": "Attendance approver", "status": "pending",
+                "note": "Workshop in the meeting room.", "history": [{ "who": "You", "what": "Applied", "when": "17 Nov, 7:50 PM", "state": "done" }, { "who": "Attendance approver", "what": "Not decided yet", "when": "", "state": "now" }] },
+              { "id": "RQ-1032", "type": "Leave", "detail": "1 day · casual", "date": "2026-11-11", "applied": "2026-11-03", "step": "–", "status": "approved",
+                "note": "Family function.", "history": [{ "who": "You", "what": "Applied", "when": "3 Nov, 11:02 AM", "state": "done" }, { "who": "Sourav Ghosh, team lead", "what": "Approved", "when": "3 Nov, 12:40 PM", "state": "done" }, { "who": "Priya Das, attendance approver", "what": "Approved", "when": "4 Nov, 10:05 AM", "state": "done" }, { "who": "HR", "what": "Approved", "when": "4 Nov, 3:30 PM", "state": "done" }] },
+              { "id": "RQ-1019", "type": "Idle to working time", "detail": "132 min asked", "date": "2026-11-10", "applied": "2026-11-10", "step": "Attendance approver", "status": "pending",
+                "note": "Off-site client meeting.", "history": [{ "who": "You", "what": "Applied", "when": "10 Nov, 8:12 PM", "state": "done" }, { "who": "Attendance approver", "what": "Not decided yet", "when": "", "state": "now" }] }
+            ]
+          }</script>
+        {{/components/datatable}}
+
+        {{#> patterns/detail-panel id="rq" title="record.type" sub="`${record.id} · ${record.detail}`"
+              secondary="Withdraw" secondaryShow="record.status === 'pending'" secondaryAction="$dispatch('row-action', { action: 'cancel', row: record })"}}
+          {{#> patterns/detail-section title="Request"}}
+            {{> patterns/detail-field label="For" key="date" format="date"}}
+            {{> patterns/detail-field label="Applied" key="applied" format="date"}}
+            {{> patterns/detail-field label="Now with" key="step"}}
+            {{> patterns/detail-field label="Your note" key="note"}}
+          {{/patterns/detail-section}}
+          <section class="detail-section">
+            <h3 class="type-label">Decisions</h3>
+            <ol class="timeline">
+              <template x-for="(h, i) in record.history ?? []" :key="i">
+                <li>
+                  <span class="timeline-dot" :class="{ 'is-done': h.state === 'done', 'is-no': h.state === 'no', 'is-now': h.state === 'now' }" aria-hidden="true">
+                    <span x-show="h.state === 'done'">{{icon "check"}}</span><span x-show="h.state === 'no'">{{icon "x"}}</span><span x-show="h.state === 'now'">{{icon "hourglass"}}</span>
+                  </span>
+                  <div><p><b x-text="h.who"></b>: <span x-text="h.what"></span></p><p class="meta" x-text="h.when || 'Waiting'"></p></div>
+                </li>
+              </template>
+            </ol>
+          </section>
+        {{/patterns/detail-panel}}
+      </div>
+
+      {{#> components/modal dialog="new-request" title="What do you want to ask for?" noFooter=true}}
+        <div class="list-group">
+          <a class="list-item" href="leaves.html">{{icon "calendar-event" class="ti-lg text-accent"}}<span class="list-item-text"><span>Leave</span><span class="meta">One or more days off</span></span>{{icon "chevron-right"}}</a>
+          <a class="list-item" href="time-off.html">{{icon "hourglass" class="ti-lg text-accent"}}<span class="list-item-text"><span>Time-off</span><span class="meta">Late in, early out, or a break</span></span>{{icon "chevron-right"}}</a>
+          <button type="button" class="list-item" @click="$dispatch('dialog:close', 'new-request'); toast({ title: 'Extra time form', message: 'Opens the form', tone: 'info' })">{{icon "clock-plus" class="ti-lg text-accent"}}<span class="list-item-text"><span>Extra time outside your shift</span><span class="meta">Work you did before or after hours</span></span>{{icon "chevron-right"}}</button>
+          <button type="button" class="list-item" @click="$dispatch('dialog:close', 'new-request'); toast({ title: 'Reclassify time', message: 'Opens the form', tone: 'info' })">{{icon "arrows-exchange" class="ti-lg text-accent"}}<span class="list-item-text"><span>Count idle or untracked time as work</span><span class="meta">Meetings, calls, or when the Watch app wasn't running</span></span>{{icon "chevron-right"}}</button>
+        </div>
+      {{/components/modal}}
+    </main>
+  </div>
+  {{> components/toast-region}}
+</body>
+</html>

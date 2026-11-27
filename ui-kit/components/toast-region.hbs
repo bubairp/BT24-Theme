@@ -1,0 +1,46 @@
+{{!--
+  Toast regions: include once per page, just before </body>.
+    {{> components/toast-region}}
+  Raise toasts from anywhere (see src/js/stores/toasts.js for every option):
+    toast({ title: 'Leave approved', message: 'Farhana Akter · 28–29 Nov', tone: 'success' })
+    toast({ title: 'Task archived', action: { label: 'Undo', run: () => restore() } })
+    toast({ title: 'Saved', position: 'top-center', timer: true })
+    toast({ title: 'Mehedi Hasan assigned you TSK-2207', avatar: 'MH',
+            actions: [{ label: 'View task', primary: true, run: () => go() }, { label: 'Later' }] })
+  Danger toasts stay until dismissed and are announced as alerts.
+--}}
+<div x-data style="display: contents">
+<template x-for="pos in $store.toasts.positions" :key="pos">
+  <div class="toast-region" :data-position="pos" aria-live="polite">
+    <template x-for="t in $store.toasts.at(pos)" :key="t.id">
+      <div class="toast" :role="t.tone === 'danger' ? 'alert' : 'status'" :data-tone="t.tone" :class="t.paused && 'is-paused'"
+           @mouseenter="$store.toasts.pause(t.id)" @mouseleave="$store.toasts.resume(t.id)"
+           @focusin="$store.toasts.pause(t.id)" @focusout="$store.toasts.resume(t.id)"
+           x-transition:enter="ds-enter" x-transition:enter-start="ds-rise" x-transition:enter-end="ds-shown"
+           x-transition:leave="ds-leave" x-transition:leave-start="ds-shown" x-transition:leave-end="ds-fade">
+        <template x-if="t.avatar"><span class="avatar avatar-sm" aria-hidden="true" x-text="t.avatar"></span></template>
+        <span class="toast-icon" aria-hidden="true" x-show="!t.avatar">
+          <span x-show="t.tone === 'success'">{{icon "circle-check"}}</span>
+          <span x-show="t.tone === 'warning'">{{icon "alert-circle"}}</span>
+          <span x-show="t.tone === 'danger'">{{icon "alert-octagon"}}</span>
+          <span x-show="t.tone === 'info'">{{icon "info-circle"}}</span>
+        </span>
+        <div class="toast-body">
+          <p class="toast-title" x-text="t.title"></p>
+          <p class="toast-msg" x-show="t.message" x-text="t.message"></p>
+          <template x-if="t.actions">
+            <div class="toast-actions">
+              <template x-for="a in t.actions" :key="a.label">
+                <button type="button" class="toast-btn" :class="a.primary && 'is-primary'" @click="$store.toasts.runAction(t, a)" x-text="a.label"></button>
+              </template>
+            </div>
+          </template>
+        </div>
+        <template x-if="t.action"><button type="button" class="toast-action" @click="$store.toasts.runAction(t)" x-text="t.action.label"></button></template>
+        <button type="button" class="toast-close" @click="$store.toasts.dismiss(t.id)" aria-label="Dismiss notification">{{icon "x"}}</button>
+        <template x-if="t.timer"><span class="toast-timer" aria-hidden="true" :style="`animation-duration: ${t.ms}ms`"></span></template>
+      </div>
+    </template>
+  </div>
+</template>
+</div>

@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+  {{> layouts/head title="Navigation · BT24 UI" script="/ui-kit/_docs/js/styleguide.js"}}
+</head>
+<body class="sg" x-data>
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:px-3 focus:py-2 focus:rounded-sm">Skip to content</a>
+  {{> docs/rail}}
+  <div class="sg-main">
+    {{> docs/topbar crumb="Components · Navigation"}}
+    <main id="main" class="sg-content" tabindex="-1">
+      <div class="sg-grid-overlay" x-show="$store.sg.grid" x-cloak aria-hidden="true"><div class="sg-grid-cols"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div></div>
+
+      <section class="sg-titleblock" aria-labelledby="page-title">
+        <div class="sg-titleblock-main">
+          <h1 id="page-title" class="type-title">Navigation</h1>
+          <p class="text-ink-2 mt-1 max-w-[65ch]">Tabs, breadcrumbs, pagination and dropdown menus, with every variant a BT24 screen needs. Each variant is an option on the same partial, not a new component.</p>
+        </div>
+        <dl class="sg-titleblock-cells">
+          <div><dt class="type-label">Ref</dt><dd class="type-id">DS-CMP-03c</dd></div>
+          <div><dt class="type-label">Owner</dt><dd>Design system team</dd></div>
+          <div><dt class="type-label">Status</dt><dd class="flex items-center gap-2"><span class="sev sev-warning"></span>In review</dd></div>
+          <div><dt class="type-label">Last changed</dt><dd>26 Nov 2026</dd></div>
+        </dl>
+      </section>
+
+      <!-- ── Tabs ───────────────────────────────────────────────────────── -->
+      <section id="tabs" class="sg-section" aria-labelledby="h-tabs">
+        <header>
+          <h2 id="h-tabs" class="type-heading">Tabs</h2>
+          <p>Tabs switch between views of one record or one list. Arrow keys move between tabs; Tab moves into the panel. Pick one style per screen.</p>
+        </header>
+        <div class="sg-panel">
+          <div class="sg-demo block">
+            <p class="type-label text-ink-3 mb-2">Underline, with icons and counts</p>
+            {{#> components/tabs active="profile"}}
+              {{#> components/tablist label="Employee record"}}
+                {{> components/tab id="profile" label="Profile" icon="user"}}
+                {{> components/tab id="leave" label="Leave" icon="beach" count="2"}}
+                {{> components/tab id="attendance" label="Attendance" icon="clock-hour-4"}}
+                {{> components/tab id="payroll" label="Payroll" icon="cash"}}
+                {{> components/tab id="docs" label="Documents" icon="file-text" disabled=true}}
+              {{/components/tablist}}
+              {{#> components/tabpanel id="profile" class="pt-4 text-ink-2"}}Backend engineer in Engineering, Dhaka. Reports to Nusrat Jahan.{{/components/tabpanel}}
+              {{#> components/tabpanel id="leave" class="pt-4 text-ink-2"}}2 requests waiting for approval: 28–29 Nov and 24 Dec.{{/components/tabpanel}}
+              {{#> components/tabpanel id="attendance" class="pt-4 text-ink-2"}}On time 21 of 22 working days this month.{{/components/tabpanel}}
+              {{#> components/tabpanel id="payroll" class="pt-4 text-ink-2"}}Next payslip on 25 Dec 2026.{{/components/tabpanel}}
+            {{/components/tabs}}
+          </div>
+          <div class="sg-demo block">
+            <p class="type-label text-ink-3 mb-2">Pills</p>
+            {{#> components/tabs active="open"}}
+              {{#> components/tablist label="Task filter" variant="pills"}}
+                {{> components/tab id="open" label="Open" count="18"}}
+                {{> components/tab id="mine" label="Assigned to me" count="6"}}
+                {{> components/tab id="review" label="In review" count="3"}}
+                {{> components/tab id="done" label="Done"}}
+              {{/components/tablist}}
+            {{/components/tabs}}
+          </div>
+          <div class="sg-demo block">
+            <p class="type-label text-ink-3 mb-2">Fill (equal widths) · good for 2–4 tabs in a drawer or card</p>
+            {{#> components/tabs active="details"}}
+              {{#> components/tablist label="Device" fill=true}}
+                {{> components/tab id="details" label="Details"}}
+                {{> components/tab id="metrics" label="Metrics"}}
+                {{> components/tab id="alerts" label="Alerts" count="1"}}
+              {{/components/tablist}}
+            {{/components/tabs}}
+          </div>
+          <div class="sg-demo block">
+            <p class="type-label text-ink-3 mb-2">Centred</p>
+            {{#> components/tabs active="week"}}
+              {{#> components/tablist label="Timesheet range" center=true}}
+                {{> components/tab id="day" label="Day"}}
+                {{> components/tab id="week" label="Week"}}
+                {{> components/tab id="month" label="Month"}}
+              {{/components/tablist}}
+            {{/components/tabs}}
+          </div>
+          <div class="sg-demo block">
+            <p class="type-label text-ink-3 mb-2">Vertical · settings pages with many sections (Up/Down keys)</p>
+            {{#> components/tabs active="general" class="tabs-layout-vertical"}}
+              {{#> components/tablist label="Settings" vertical=true}}
+                {{> components/tab id="general" label="General" icon="settings"}}
+                {{> components/tab id="notifications" label="Notifications" icon="bell"}}
+                {{> components/tab id="security" label="Security" icon="lock"}}
+                {{> components/tab id="integrations" label="Integrations" icon="plug-connected"}}
+                {{> components/tab id="billing" label="Billing" icon="receipt"}}
+              {{/components/tablist}}
+              {{#> components/tabpanel id="general" class="text-ink-2"}}<h3 class="type-subheading text-ink mb-1">General</h3>Workspace name, time zone (Asia/Dhaka) and the working week (Sunday–Thursday).{{/components/tabpanel}}
+              {{#> components/tabpanel id="notifications" class="text-ink-2"}}<h3 class="type-subheading text-ink mb-1">Notifications</h3>Choose which leave, task and device events reach you by email.{{/components/tabpanel}}
+              {{#> components/tabpanel id="security" class="text-ink-2"}}<h3 class="type-subheading text-ink mb-1">Security</h3>Two-step sign-in is required for HR and Finance roles.{{/components/tabpanel}}
+              {{#> components/tabpanel id="integrations" class="text-ink-2"}}<h3 class="type-subheading text-ink mb-1">Integrations</h3>Payroll export, Slack and the MQTT telemetry bridge.{{/components/tabpanel}}
+              {{#> components/tabpanel id="billing" class="text-ink-2"}}<h3 class="type-subheading text-ink mb-1">Billing</h3>248 seats on the annual plan, renewing 1 Mar 2027.{{/components/tabpanel}}
+            {{/components/tabs}}
+          </div>
+          <div class="sg-demo block">
+            <p class="type-label text-ink-3 mb-2">Overflow · scrolls sideways on narrow screens instead of wrapping</p>
+            {{#> components/tabs active="all"}}
+              {{#> components/tablist label="Departments"}}
+                {{> components/tab id="all" label="All" count="248"}}
+                {{> components/tab id="eng" label="Engineering" count="62"}}
+                {{> components/tab id="fin" label="Finance" count="28"}}
+                {{> components/tab id="ops" label="Operations" count="54"}}
+                {{> components/tab id="des" label="Design" count="18"}}
+                {{> components/tab id="sal" label="Sales" count="36"}}
+                {{> components/tab id="ppl" label="People" count="14"}}
+                {{> components/tab id="leg" label="Legal" count="6"}}
+                {{> components/tab id="sup" label="Support" count="30"}}
+              {{/components/tablist}}
+            {{/components/tabs}}
+          </div>
+          <div class="sg-demo" x-data="{ range: 'week' }">
+            <div class="segmented" role="group" aria-label="Chart range">
+              <button type="button" :aria-pressed="range === 'day'" @click="range = 'day'">24 h</button>
+              <button type="button" :aria-pressed="range === 'week'" @click="range = 'week'">7 days</button>
+              <button type="button" :aria-pressed="range === 'month'" @click="range = 'month'">30 days</button>
+            </div>
+            <span class="type-caption text-ink-3">Segmented control: switches a mode inside one view (a chart's range), not a whole view.</span>
+          </div>
+          <code class="sg-code">\{{#> components/tablist label="Task filter" variant="pills"}} … \{{/components/tablist}}
+\{{#> components/tablist label="Device" fill=true}} … \{{/components/tablist}}
+\{{#> components/tablist label="Range" center=true}} … \{{/components/tablist}}
+\{{#> components/tabs active="general" class="tabs-layout-vertical"}}
+  \{{#> components/tablist label="Settings" vertical=true}} … \{{/components/tablist}}
+  \{{#> components/tabpanel id="general"}} … \{{/components/tabpanel}}
+\{{/components/tabs}}</code>
+        </div>
+      </section>
+
+      <!-- ── Breadcrumb ─────────────────────────────────────────────────── -->
+      <section id="breadcrumb" class="sg-section" aria-labelledby="h-breadcrumb">
+        <header>
+          <h2 id="h-breadcrumb" class="type-heading">Breadcrumb</h2>
+          <p>Shows where a record sits. The last item is the current page and is not a link. On phones only the parent and the current page show.</p>
+        </header>
+        <div class="sg-panel">
+          <div class="sg-demo block">
+            <p class="type-label text-ink-3 mb-2">Chevron (default)</p>
+            {{#> components/breadcrumb}}
+              <li><a href="#breadcrumb">HR</a></li>
+              <li><a href="#breadcrumb">Employees</a></li>
+              <li><span aria-current="page">Farhana Akter</span></li>
+            {{/components/breadcrumb}}
+          </div>
+          <div class="sg-demo block">
+            <p class="type-label text-ink-3 mb-2">Slash divider</p>
+            {{#> components/breadcrumb divider="slash"}}
+              <li><a href="#breadcrumb">Tasks</a></li>
+              <li><a href="#breadcrumb">Sprint 46</a></li>
+              <li><span aria-current="page">TSK-2207</span></li>
+            {{/components/breadcrumb}}
+          </div>
+          <div class="sg-demo block">
+            <p class="type-label text-ink-3 mb-2">With a home icon</p>
+            {{#> components/breadcrumb}}
+              <li><a href="#breadcrumb">{{icon "home"}}<span class="sr-only">Home</span></a></li>
+              <li><a href="#breadcrumb">{{icon "cpu"}}Telemetry</a></li>
+              <li><a href="#breadcrumb">Devices</a></li>
+              <li><span aria-current="page">DEV-0419</span></li>
+            {{/components/breadcrumb}}
+          </div>
+          <div class="sg-demo block" x-data="{ expanded: false }">
+            <p class="type-label text-ink-3 mb-2">Collapsed middle · long trails show the first and last two</p>
+            {{#> components/breadcrumb}}
+              <li><a href="#breadcrumb">Telemetry</a></li>
+              <li x-show="!expanded"><button type="button" class="breadcrumb-collapse" @click="expanded = true" aria-label="Show 3 more levels">…</button></li>
+              <li x-show="expanded" x-cloak><a href="#breadcrumb">Sites</a></li>
+              <li x-show="expanded" x-cloak><a href="#breadcrumb">Dhaka</a></li>
+              <li x-show="expanded" x-cloak><a href="#breadcrumb">Plant 2</a></li>
+              <li><a href="#breadcrumb">Pump room</a></li>
+              <li><span aria-current="page">DEV-0433</span></li>
+            {{/components/breadcrumb}}
+          </div>
+          <code class="sg-code">\{{#> components/breadcrumb divider="slash"}}
+  &lt;li&gt;&lt;a href="/tasks"&gt;Tasks&lt;/a&gt;&lt;/li&gt;
+  &lt;li&gt;&lt;span aria-current="page"&gt;TSK-2207&lt;/span&gt;&lt;/li&gt;
+\{{/components/breadcrumb}}</code>
+        </div>
+      </section>
+
+      <!-- ── Pagination ─────────────────────────────────────────────────── -->
+      <section id="pagination" class="sg-section" aria-labelledby="h-pagination">
+        <header>
+          <h2 id="h-pagination" class="type-heading">Pagination</h2>
+          <p>Below paged tables and lists. The summary is announced when the page changes. Use "Load more" for feeds and logs that people read top to bottom.</p>
+        </header>
+        <div class="sg-panel">
+          <div class="sg-demo block"><p class="type-label text-ink-3 mb-3">Full (default)</p>{{> components/pagination total=248 pageSize=10 label="Employees pages"}}</div>
+          <div class="sg-demo block"><p class="type-label text-ink-3 mb-3">With "Go to page" · long lists</p>{{> components/pagination total=1934 pageSize=25 current=12 jump=true noSizes=true label="Device log pages"}}</div>
+          <div class="sg-demo block"><p class="type-label text-ink-3 mb-3">Simple · "Page 3 of 25", Previous / Next</p>{{> components/pagination total=248 pageSize=10 current=3 simple=true label="Audit log pages"}}</div>
+          <div class="sg-demo block"><p class="type-label text-ink-3 mb-3">Small · inside cards and drawers</p>{{> components/pagination total=42 pageSize=6 size="sm" noSizes=true label="Recent activity pages"}}</div>
+          <div class="sg-demo block"><p class="type-label text-ink-3 mb-3">Large, centred · touch screens and kiosks</p>{{> components/pagination total=60 pageSize=10 size="lg" center=true label="Gallery pages"}}</div>
+          <div class="sg-demo block" x-data="{ shown: 25, total: 312 }">
+            <p class="type-label text-ink-3 mb-3">Load more</p>
+            <div class="load-more">
+              <p class="num" aria-live="polite" x-text="`Showing ${shown} of ${total} log lines`"></p>
+              <button type="button" class="btn btn-secondary btn-sm" x-show="shown < total" @click="shown = Math.min(total, shown + 25)">Load 25 more</button>
+            </div>
+          </div>
+          <code class="sg-code">\{{> components/pagination total=248 pageSize=10}}
+\{{> components/pagination total=1934 pageSize=25 jump=true noSizes=true}}
+\{{> components/pagination total=248 simple=true}}
+\{{> components/pagination total=42 pageSize=6 size="sm" noSizes=true}}
+\{{> components/pagination total=60 size="lg" center=true}}</code>
+        </div>
+      </section>
+
+      <!-- ── Dropdown ───────────────────────────────────────────────────── -->
+      <section id="dropdown" class="sg-section" aria-labelledby="h-dropdown">
+        <header>
+          <h2 id="h-dropdown" class="type-heading">Dropdown</h2>
+          <p>A menu of actions or choices. Open with Enter, Space or Down; arrows move; Esc closes and returns focus. Destructive actions go last, after a separator.</p>
+        </header>
+        <div class="sg-panel">
+          <div class="sg-states sg-states-wide" style="min-height: 22rem">
+            <div>
+              <p class="type-label">Actions, header, shortcut, disabled</p>
+              {{#> components/dropdown label="Actions"}}
+                <p class="menu-label type-label" aria-hidden="true">Farhana Akter</p>
+                <button class="menu-item" role="menuitem" type="button">{{icon "pencil"}} Edit record <span class="kbd">E</span></button>
+                <button class="menu-item" role="menuitem" type="button">{{icon "calendar-event"}} Add leave</button>
+                <button class="menu-item" role="menuitem" type="button">{{icon "download"}} Export as PDF</button>
+                <button class="menu-item" role="menuitem" type="button" disabled>{{icon "cash"}} Run payroll <span class="type-caption" style="margin-left:auto">Locked</span></button>
+                <div class="menu-sep" role="separator"></div>
+                <button class="menu-item is-danger" role="menuitem" type="button">{{icon "trash"}} Delete employee</button>
+              {{/components/dropdown}}
+            </div>
+            <div>
+              <p class="type-label">Split button</p>
+              {{#> components/dropdown split="Save changes" label="More save options" variant="primary" splitAction="toast({ title: 'Changes saved', tone: 'success' })"}}
+                <button class="menu-item" role="menuitem" type="button" @click="toast({ title: 'Saved as draft', tone: 'info' })">{{icon "file-text"}} Save as draft</button>
+                <button class="menu-item" role="menuitem" type="button">{{icon "copy"}} Save and duplicate</button>
+                <button class="menu-item" role="menuitem" type="button">{{icon "clock-hour-4"}} Schedule…</button>
+              {{/components/dropdown}}
+            </div>
+            <div x-data="{ cols: { ref: true, dept: true, role: true, location: false, start: true, leave: true } }">
+              <p class="type-label">Checkable items · column visibility</p>
+              {{#> components/dropdown label="Columns" icon="columns-3"}}
+                <p class="menu-label type-label" aria-hidden="true">Show columns</p>
+                <template x-for="[key, name] in [['ref','Ref'],['dept','Department'],['role','Role'],['location','Location'],['start','Start date'],['leave','Leave left']]" :key="key">
+                  <button class="menu-item" role="menuitemcheckbox" type="button" :aria-checked="cols[key] ? 'true' : 'false'" @click="cols[key] = !cols[key]"><span class="menu-check">{{icon "check"}}</span><span x-text="name"></span></button>
+                </template>
+              {{/components/dropdown}}
+            </div>
+            <div x-data="{ sort: 'name' }">
+              <p class="type-label">Radio items · sort order</p>
+              {{#> components/dropdown label="Sort" icon="arrows-sort"}}
+                <template x-for="[key, name] in [['name','Name A–Z'],['start','Newest first'],['leave','Most leave left'],['dept','Department']]" :key="key">
+                  <button class="menu-item" role="menuitemradio" type="button" :aria-checked="sort === key ? 'true' : 'false'" @click="sort = key; close(true)"><span class="menu-check">{{icon "check"}}</span><span x-text="name"></span></button>
+                </template>
+                <div class="menu-sep" role="separator"></div>
+                <p class="menu-text">Sort applies to this list only and is remembered on this device.</p>
+              {{/components/dropdown}}
+            </div>
+            <div x-data="{ q: '', list: ['Engineering','Finance','Operations','Design','Sales','People','Legal','Support','Procurement','Facilities'] }">
+              <p class="type-label">With search · long lists</p>
+              {{#> components/dropdown label="Move to department"}}
+                <div class="menu-search"><input class="input" type="search" x-model="q" placeholder="Filter departments" aria-label="Filter departments" @keydown.home.stop @keydown.end.stop /></div>
+                <div class="menu-scroll">
+                  <template x-for="d in list.filter(d => d.toLowerCase().includes(q.toLowerCase()))" :key="d">
+                    <button class="menu-item" role="menuitem" type="button" x-text="d" @click="toast({ title: `Moved to ${d}`, tone: 'success' }); close(true)"></button>
+                  </template>
+                  <p class="menu-text" x-show="!list.some(d => d.toLowerCase().includes(q.toLowerCase()))">No department matches.</p>
+                </div>
+              {{/components/dropdown}}
+            </div>
+            <div>
+              <p class="type-label">Active item · navigation menu</p>
+              {{#> components/dropdown label="Switch module" icon="apps"}}
+                <a class="menu-item" role="menuitem" href="#dropdown" aria-current="page">{{icon "users"}} HR</a>
+                <a class="menu-item" role="menuitem" href="#dropdown">{{icon "layout-kanban"}} Tasks</a>
+                <a class="menu-item" role="menuitem" href="#dropdown">{{icon "cpu"}} Telemetry</a>
+              {{/components/dropdown}}
+            </div>
+          </div>
+          <div class="sg-states border-t border-line" style="min-height: 14rem">
+            <div style="align-content: end; min-height: 12rem">
+              <p class="type-label">Drop up</p>
+              {{#> components/dropdown label="Drop up" direction="up"}}
+                <button class="menu-item" role="menuitem" type="button">Copy link</button>
+                <button class="menu-item" role="menuitem" type="button">Share by email</button>
+              {{/components/dropdown}}
+            </div>
+            <div>
+              <p class="type-label">Drop right</p>
+              {{#> components/dropdown label="Drop right" direction="right"}}
+                <button class="menu-item" role="menuitem" type="button">Copy link</button>
+                <button class="menu-item" role="menuitem" type="button">Share by email</button>
+              {{/components/dropdown}}
+            </div>
+            <div style="justify-items: end">
+              <p class="type-label">Drop left</p>
+              {{#> components/dropdown label="Drop left" direction="left"}}
+                <button class="menu-item" role="menuitem" type="button">Copy link</button>
+                <button class="menu-item" role="menuitem" type="button">Share by email</button>
+              {{/components/dropdown}}
+            </div>
+            <div style="justify-items: end">
+              <p class="type-label">Aligned to end · row actions</p>
+              {{#> components/dropdown label="Row actions" icon="dots" iconOnly=true variant="ghost" align="end"}}
+                <button class="menu-item" role="menuitem" type="button">{{icon "eye"}} View details</button>
+                <button class="menu-item" role="menuitem" type="button">{{icon "user-check"}} Reassign</button>
+              {{/components/dropdown}}
+            </div>
+          </div>
+          <code class="sg-code">\{{#> components/dropdown label="Actions" align="end" direction="up"}} … \{{/components/dropdown}}
+\{{#> components/dropdown split="Save changes" label="More save options" variant="primary"}} … \{{/components/dropdown}}
+&lt;button class="menu-item" role="menuitemcheckbox" aria-checked="true"&gt;&lt;span class="menu-check"&gt;\{{icon "check"}}&lt;/span&gt;Ref&lt;/button&gt;
+&lt;button class="menu-item" role="menuitemradio" aria-checked="false"&gt;…&lt;/button&gt;
+&lt;a class="menu-item" role="menuitem" aria-current="page" href="/hr"&gt;HR&lt;/a&gt;</code>
+        </div>
+        <div class="grid gap-3 mt-4 md:grid-cols-2 type-small">
+          <p class="sg-do"><strong>Do</strong> use a popover instead when the panel holds a form (quick filters, a date). Menus are for actions and choices.</p>
+          <p class="sg-dont"><strong>Don't</strong> hide the only way to do a common action in a menu. If people do it daily, give it a button.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+  {{> components/toast-region}}
+</body>
+</html>

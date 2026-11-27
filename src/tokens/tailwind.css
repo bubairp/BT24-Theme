@@ -1,0 +1,82 @@
+/* ==========================================================================
+   BT24 tokens → Tailwind v4 theme (bg-surface, text-ink-2, type scale, breakpoints).
+   Plain CSS variables live in tokens.css; this file maps them for Tailwind.
+   ========================================================================== */
+@theme inline {
+  --color-canvas: var(--ds-canvas);
+  --color-surface: var(--ds-surface);
+  --color-surface-2: var(--ds-surface-2);
+  --color-surface-3: var(--ds-surface-3);
+  --color-line: var(--ds-line);
+  --color-line-strong: var(--ds-line-strong);
+  --color-line-input: var(--ds-line-input);
+  --color-ink: var(--ds-ink);
+  --color-ink-2: var(--ds-ink-2);
+  --color-ink-3: var(--ds-ink-3);
+
+  --color-rail: var(--ds-rail);
+  --color-rail-2: var(--ds-rail-2);
+  --color-rail-ink: var(--ds-rail-ink);
+  --color-rail-ink-2: var(--ds-rail-ink-2);
+  --color-rail-line: var(--ds-rail-line);
+
+  --color-accent: var(--ds-accent);
+  --color-accent-hover: var(--ds-accent-hover);
+  --color-accent-fg: var(--ds-accent-fg);
+  --color-accent-soft: var(--ds-accent-soft);
+  --color-accent-ink: var(--ds-accent-ink);
+
+  --color-success: var(--ds-success);
+  --color-success-soft: var(--ds-success-soft);
+  --color-success-ink: var(--ds-success-ink);
+  --color-warning: var(--ds-warning);
+  --color-warning-soft: var(--ds-warning-soft);
+  --color-warning-ink: var(--ds-warning-ink);
+  --color-danger: var(--ds-danger);
+  --color-danger-soft: var(--ds-danger-soft);
+  --color-danger-ink: var(--ds-danger-ink);
+  --color-info: var(--ds-info);
+  --color-info-soft: var(--ds-info-soft);
+  --color-info-ink: var(--ds-info-ink);
+
+  --color-chart-1: var(--ds-chart-1);
+  --color-chart-2: var(--ds-chart-2);
+  --color-chart-3: var(--ds-chart-3);
+  --color-chart-4: var(--ds-chart-4);
+  --color-chart-5: var(--ds-chart-5);
+  --color-chart-6: var(--ds-chart-6);
+  --color-chart-other: var(--ds-chart-other);
+  --color-chart-accent: var(--ds-chart-accent);
+
+  --radius-xs: var(--ds-radius-xs);
+  --radius-sm: var(--ds-radius-sm);
+  --radius-md: var(--ds-radius-md);
+  --radius-lg: var(--ds-radius-lg);
+
+  --shadow-1: var(--ds-shadow-1);
+  --shadow-2: var(--ds-shadow-2);
+  --shadow-3: var(--ds-shadow-3);
+
+  --ease-out: var(--ds-ease-out);
+  --ease-in: var(--ds-ease-in);
+}
+
+@theme {
+  --font-sans: "Archivo", ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+
+  /* Type scale: 14px UI base, 12px floor */
+  --text-caption: 0.75rem;     --text-caption--line-height: 1rem;      /* 12/16 */
+  --text-small: 0.8125rem;     --text-small--line-height: 1.125rem;    /* 13/18 */
+  --text-body: 0.875rem;       --text-body--line-height: 1.25rem;      /* 14/20 */
+  --text-subheading: 1rem;     --text-subheading--line-height: 1.375rem; /* 16/22 */
+  --text-heading: 1.125rem;    --text-heading--line-height: 1.5rem;    /* 18/24 */
+  --text-title: 1.5rem;        --text-title--line-height: 2rem;        /* 24/32 */
+  --text-display: 1.75rem;     --text-display--line-height: 2.25rem;   /* 28/36 */
+
+  --breakpoint-sm: 40rem;   /* 640  two-column forms */
+  --breakpoint-md: 48rem;   /* 768  inline filters */
+  --breakpoint-lg: 64rem;   /* 1024 rail docks */
+  --breakpoint-xl: 80rem;   /* 1280 side panel beside lists */
+  --breakpoint-2xl: 96rem;  /* 1536 content capped at 1440 */
+}

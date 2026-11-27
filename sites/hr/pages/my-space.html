@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en" data-module-fixed="hr">
+<head>
+  {{> layouts/head title="My profile · BT24 HR"}}
+</head>
+<body class="app" x-data="appShell" :data-rail="rail" :data-nav="navOpen && 'open'">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:px-3 focus:py-2 focus:rounded-sm">Skip to content</a>
+  {{!-- HR · My space (profile). Structure from the live HR app; the person and company are illustrative. --}}
+  {{> hr/rail current="profile"}}
+  <div class="app-main">
+    <div class="app-header">{{> hr/topbar}}</div>
+
+    <main id="main" class="app-content" tabindex="-1">
+      {{> hr/crumbs page="My profile" parent="My space" parentHref="my-space.html"}}
+      {{#> patterns/page-header title="Arjun Mitra" ref="EMP-0412" status="Active" statusTone="success" statusDot="ok"
+            desc="Software engineer · Example Technologies Pvt. Ltd. · Kolkata office"
+            updated="Profile last changed 14 Aug 2026" primary="Edit profile" primaryIcon="pencil" primaryAction="toast({ title: 'Edit profile', message: 'Opens your details form', tone: 'info' })" cells="4"}}
+        {{> patterns/header-cell label="Supervisor" value="Sourav Ghosh"}}
+        {{> patterns/header-cell label="Shift" value="Day shift" note="10 AM–7 PM"}}
+        {{> patterns/header-cell label="Work mode" value="Office"}}
+        {{> patterns/header-cell label="Employment" value="Permanent"}}
+      {{/patterns/page-header}}
+
+      {{#> components/alert tone="info" title="Your profile is missing a few things"}}
+        Add an emergency contact, your date of birth and your address. HR needs them for insurance and payroll.
+        <div class="alert-actions"><button type="button" class="btn btn-secondary btn-sm" onclick="window.dispatchEvent(new CustomEvent('tabs:select', { detail: 'personal' }))">Complete my details</button></div>
+      {{/components/alert}}
+
+      <div class="mt-6">
+        {{#> components/tabs active="employment"}}
+          {{#> components/tablist label="My profile"}}
+            {{> components/tab id="employment" label="Employment"}}
+            {{> components/tab id="shifts" label="Shift history"}}
+            {{> components/tab id="assets" label="Assets"}}
+            {{> components/tab id="personal" label="Personal details" icon="alert-circle"}}
+          {{/components/tablist}}
+
+          {{#> components/tabpanel id="employment" class="pt-6"}}
+            <div class="grid gap-4 lg:grid-cols-2">
+              <section class="card" aria-labelledby="c-emp">
+                <div class="card-header"><h2 id="c-emp" class="card-title">Employment</h2></div>
+                <dl class="detail-list card-body">
+                  <div><dt>Employee code</dt><dd class="type-id">EMP-0412</dd></div>
+                  <div><dt>Company</dt><dd>Example Technologies Pvt. Ltd.</dd></div>
+                  <div><dt>Department</dt><dd>Engineering</dd></div>
+                  <div><dt>Type</dt><dd>Permanent, full-time</dd></div>
+                  <div><dt>Status</dt><dd>{{> components/badge label="Active" tone="success" dot="ok"}}</dd></div>
+                  <div><dt>Joined</dt><dd>22 Aug 2024 <span class="text-ink-3">· 2 years 3 months</span></dd></div>
+                  <div><dt>Joined through</dt><dd>Referral</dd></div>
+                  <div><dt>Notice period</dt><dd>60 days</dd></div>
+                </dl>
+              </section>
+              <section class="card" aria-labelledby="c-job">
+                <div class="card-header"><h2 id="c-job" class="card-title">Job</h2></div>
+                <dl class="detail-list card-body">
+                  <div><dt>Designation</dt><dd>Software engineer</dd></div>
+                  <div><dt>Supervisor</dt><dd>{{> components/avatar name="Sourav Ghosh" initials="SG" size="xs"}} Sourav Ghosh</dd></div>
+                  <div><dt>Work mode</dt><dd>Office</dd></div>
+                  <div><dt>Shift</dt><dd>Day shift · 10:00 AM to 7:00 PM</dd></div>
+                  <div><dt>Attendance</dt><dd>Tracked by the Watch app</dd></div>
+                </dl>
+              </section>
+            </div>
+          {{/components/tabpanel}}
+
+          {{#> components/tabpanel id="shifts" class="pt-6"}}
+            <div class="table-wrap">
+              <table class="table">
+                <caption class="sr-only">Shift history</caption>
+                <thead><tr><th scope="col">Shift</th><th scope="col">From</th><th scope="col">To</th><th scope="col">Status</th></tr></thead>
+                <tbody>
+                  <tr><td>Day shift · 10:00 AM to 7:00 PM</td><td>13 Aug 2026</td><td class="text-ink-3">Now</td><td>{{> components/badge label="Current" tone="success" dot="ok"}}</td></tr>
+                  <tr><td>Day shift · 11:20 AM to 8:20 PM</td><td>13 Aug 2026</td><td>13 Aug 2026</td><td>{{> components/badge label="Ended"}}</td></tr>
+                  <tr><td>Day shift · 10:00 AM to 7:00 PM</td><td>22 Aug 2024</td><td>13 Aug 2026</td><td>{{> components/badge label="Ended"}}</td></tr>
+                </tbody>
+              </table>
+            </div>
+          {{/components/tabpanel}}
+
+          {{#> components/tabpanel id="assets" class="pt-6"}}
+            <div class="card">
+              {{> patterns/state kind="empty" icon="device-laptop" title="No assets assigned" text="Laptops, ID cards and other equipment your manager gives you are listed here, so you know what to return when you leave."}}
+            </div>
+          {{/components/tabpanel}}
+
+          {{#> components/tabpanel id="personal" class="pt-6"}}
+            <div class="grid gap-4 lg:grid-cols-2">
+              <section class="card" aria-labelledby="c-user">
+                <div class="card-header"><h2 id="c-user" class="card-title">Contact</h2></div>
+                <dl class="detail-list card-body">
+                  <div><dt>Name</dt><dd>Arjun Mitra</dd></div>
+                  <div><dt>Work email</dt><dd>arjun.mitra@example.com</dd></div>
+                  <div><dt>Mobile</dt><dd>+91 90000 00412</dd></div>
+                  <div><dt>Personal email</dt><dd>arjun.m@example.net</dd></div>
+                </dl>
+              </section>
+              <section class="card" aria-labelledby="c-emer">
+                <div class="card-header"><h2 id="c-emer" class="card-title">Emergency contact</h2>{{> components/badge label="Missing" tone="warning" dot="warning"}}</div>
+                <div class="card-body">
+                  {{> patterns/state kind="empty" size="sm" icon="phone-call" title="No emergency contact" text="Who should HR call if something happens at work?" action="Add a contact" actionVariant="secondary" actionAction="toast({ title: 'Add emergency contact', message: 'Opens the form', tone: 'info' })"}}
+                </div>
+              </section>
+              <section class="card" aria-labelledby="c-pers">
+                <div class="card-header"><h2 id="c-pers" class="card-title">Personal</h2></div>
+                <dl class="detail-list card-body">
+                  <div><dt>Date of birth</dt><dd class="text-ink-3">Not added</dd></div>
+                  <div><dt>Gender</dt><dd>Male</dd></div>
+                  <div><dt>Blood group</dt><dd class="text-ink-3">Not added</dd></div>
+                  <div><dt>Marital status</dt><dd>Married</dd></div>
+                  <div><dt>Nationality</dt><dd>Indian</dd></div>
+                </dl>
+              </section>
+              <section class="card" aria-labelledby="c-addr">
+                <div class="card-header"><h2 id="c-addr" class="card-title">Address</h2>{{> components/badge label="Missing" tone="warning" dot="warning"}}</div>
+                <div class="card-body">
+                  {{> patterns/state kind="empty" size="sm" icon="home" title="No address yet" text="Your current and permanent address go on your offer letter and tax forms." action="Add address" actionVariant="secondary" actionAction="toast({ title: 'Add address', message: 'Opens the form', tone: 'info' })"}}
+                </div>
+              </section>
+            </div>
+          {{/components/tabpanel}}
+        {{/components/tabs}}
+      </div>
+    </main>
+  </div>
+  {{> components/toast-region}}
+</body>
+</html>
