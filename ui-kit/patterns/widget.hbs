@@ -15,7 +15,13 @@
 --}}
 <section class="widget" data-widget="{{id}}" data-title="{{title}}" data-desc="{{desc}}" data-span="{{#if span}}{{span}}{{else}}6{{/if}}"{{#if configure}} data-configure="{{configure}}"{{/if}}{{#if view}} data-view='{{{view}}}'{{/if}}
          x-show="has('{{id}}')" x-cloak :style="place('{{id}}')"
-         :class="{ 'is-dragging': dragId === '{{id}}', 'is-resizing': resizing?.id === '{{id}}' }"
+         :class="{ 'is-dragging': dragId === '{{id}}', 'is-resizing': resizing?.id === '{{id}}', 'is-selected': editing && selected === '{{id}}' }"
+         :data-surface="design('{{id}}').surface || null" :data-accent="design('{{id}}').tone || null" :data-align="design('{{id}}').align || null"
+         :data-body-align="design('{{id}}').bodyAlign || null" :data-title-size="design('{{id}}').titleSize || null" :data-pad="design('{{id}}').pad || null"
+         :data-caption="design('{{id}}').caption === false ? 'off' : null" :data-fixed-h="design('{{id}}').height ? '' : null"
+         :data-head="design('{{id}}').head || null" :data-striped="design('{{id}}').striped ? '' : null"
+         :data-sel-col="editing && selected === '{{id}}' ? selCol : null"
+         @click.capture="editClick('{{id}}', $event)" @pointerdown.capture="colPointer('{{id}}', $event)"
          :data-drop="drop?.id === '{{id}}' ? drop.side : null"
          :draggable="(grab === '{{id}}').toString()" @dragstart="dragStart('{{id}}', $event)" @dragover="dragOver('{{id}}', $event)"
          @dragleave="drop?.id === '{{id}}' && !$el.contains($event.relatedTarget) && (drop = null)" @drop.prevent="dropOn()" @dragend="dragEnd()"
@@ -46,8 +52,8 @@
           </button>
         </template>
         <div class="menu-sep" role="separator"></div>
-        <button type="button" class="menu-item" role="menuitem" :disabled="index('{{id}}') === 0" @click="move('{{id}}', -1)">{{icon "arrow-bar-to-left"}} Move earlier</button>
-        <button type="button" class="menu-item" role="menuitem" :disabled="index('{{id}}') === layout.length - 1" @click="move('{{id}}', 1)">{{icon "arrow-bar-to-right"}} Move later</button>
+        <button type="button" class="menu-item" role="menuitem" :disabled="index('{{id}}') === 0" @click="moveWidget('{{id}}', -1)">{{icon "arrow-bar-to-left"}} Move earlier</button>
+        <button type="button" class="menu-item" role="menuitem" :disabled="index('{{id}}') === layout.length - 1" @click="moveWidget('{{id}}', 1)">{{icon "arrow-bar-to-right"}} Move later</button>
         <button type="button" class="menu-item" role="menuitem" @click="openAdd(index('{{id}}') + 1)">{{icon "row-insert-bottom"}} Add widget after</button>
         <div class="menu-sep" role="separator"></div>
         <button type="button" class="menu-item is-danger" role="menuitem" @click="remove('{{id}}')">{{icon "trash"}} Remove widget</button>

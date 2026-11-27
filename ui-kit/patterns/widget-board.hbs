@@ -8,12 +8,14 @@
   Bar: widget count · "Add widget" · "Reset". Between widgets: an "Add widget" slot at the end, and each widget's
   menu → "Add widget after". Dialogs: {id}-add (catalogue with search), {id}-configure (task-table view), {id}-reset.
   The layout is saved in this browser only (says so in the bar).
+  designer=true  adds "Edit design" and the inspector (patterns/widget-inspector) plus Export / import ({id}-io).
 --}}
-<div class="widget-board{{#if class}} {{class}}{{/if}}" id="{{id}}" x-data="widgetBoard({ store: '{{store}}', layout: '{{layout}}' })">
+<div class="widget-board{{#if class}} {{class}}{{/if}}" id="{{id}}" x-data="widgetBoard({ store: '{{store}}', layout: '{{layout}}', designer: {{#if designer}}true{{else}}false{{/if}} })" :class="editing && 'is-editing'">
   <div class="widget-board-bar">
     <p class="widget-board-note">{{icon "layout-grid"}}<span><b class="num" x-text="layout.length"></b> <span x-text="layout.length === 1 ? 'widget' : 'widgets'"></span><span class="widget-board-hint"> · drag the grips to move and resize</span> · saved in this browser</span></p>
     <button type="button" class="btn btn-ghost btn-sm" @click="$dispatch('dialog:open', '{{id}}-reset')">{{icon "restore"}}<span>Reset</span></button>
     <button type="button" class="btn btn-soft btn-sm" @click="openAdd()">{{icon "layout-grid-add"}}<span>Add widget</span></button>
+    {{#if designer}}<button type="button" class="btn btn-sm" :class="editing ? 'btn-primary' : 'btn-secondary'" :aria-pressed="editing.toString()" @click="toggleEdit()">{{icon "brush"}}<span x-text="editing ? 'Editing design' : 'Edit design'"></span></button>{{/if}}
   </div>
 
   <div class="widgets" @drop.prevent="dropOn()" @dragover.prevent>
@@ -71,6 +73,23 @@
       </div>
     </form>
   {{/components/modal}}
+
+  {{#if designer}}
+  {{> patterns/widget-inspector id=id}}
+
+  {{!-- Export / import the design --}}
+  {{#> components/modal dialog=(replace "{id}-io" "{id}" id) title="Export or import the design" desc="This JSON holds the page theme and every widget's place, size, title, view and design. Copy it to share or keep; paste one here and import to apply it." size="lg" noFooter=true}}
+    <div class="grid gap-3">
+      <label class="sr-only" :for="`${boardId}-io`">Design JSON</label>
+      <textarea class="textarea font-mono text-xs" rows="14" spellcheck="false" :id="`${boardId}-io`" x-model="io"></textarea>
+      <p class="type-small text-danger-ink" x-show="ioError" x-text="ioError" role="alert"></p>
+      <div class="flex flex-wrap justify-end gap-2">
+        <button type="button" class="btn btn-secondary" @click="copyIo()">{{icon "copy"}}<span>Copy JSON</span></button>
+        <button type="button" class="btn btn-primary" @click="importIo()">{{icon "file-import"}}<span>Import</span></button>
+      </div>
+    </div>
+  {{/components/modal}}
+  {{/if}}
 
   {{!-- Reset --}}
   {{#> components/modal dialog=(replace "{id}-reset" "{id}" id) title="Reset this page?" desc="Your widgets, their order, sizes, titles and views go back to the default set." confirm="Reset page" onConfirm="reset()"}}{{/components/modal}}

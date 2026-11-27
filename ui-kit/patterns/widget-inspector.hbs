@@ -1,0 +1,172 @@
+{{!--
+  Widget inspector: the "Edit design" panel of a widget board (patterns/widget-board designer=true). Internal.
+    {{> patterns/widget-inspector id=id}}
+  Page tab: accent hue · corner radius · row density · widget gap.
+  Widget tab (click a widget): title · width · height · style · accent · alignment · title size · padding · caption ·
+  table (row height, header, stripes, columns: show · width · alignment). Footer: Export / Import · Reset.
+--}}
+<aside class="dz" x-show="editing" x-cloak aria-labelledby="{{id}}-dz-title"
+       x-transition:enter="ds-enter-fast" x-transition:enter-start="ds-fade" x-transition:enter-end="ds-shown">
+  <div class="dz-head">
+    <h2 id="{{id}}-dz-title">{{icon "brush"}}<span>Design</span></h2>
+    <button type="button" class="btn btn-primary btn-sm" @click="toggleEdit()">{{icon "check"}}<span>Done</span></button>
+  </div>
+  <div class="dz-tabs segmented segmented-sm" role="group" aria-label="What to edit">
+    <button type="button" :aria-pressed="(tab === 'page').toString()" @click="tab = 'page'">Page</button>
+    <button type="button" :aria-pressed="(tab === 'widget').toString()" @click="tab = 'widget'"><span x-text="selected ? titleOf(selected) : 'Widget'"></span></button>
+  </div>
+
+  <div class="dz-body">
+    {{!-- ── Page ── --}}
+    <template x-if="tab === 'page'">
+      <div class="dz-sections">
+        <section class="dz-sec">
+          <h3 class="dz-label">Accent colour</h3>
+          <div class="dz-swatches" role="group" aria-label="Accent colour">
+            <button type="button" class="dz-swatch dz-swatch-none" :aria-pressed="(theme.hue === null).toString()" @click="setTheme({ hue: null })" aria-label="Module default" title="Module default">{{icon "x"}}</button>
+            <template x-for="c in hues" :key="c.h">
+              <button type="button" class="dz-swatch" :style="{ background: `oklch(0.5 0.15 ${c.h})` }" :aria-pressed="(theme.hue === c.h).toString()" @click="setTheme({ hue: c.h })" :aria-label="c.label" :title="c.label"></button>
+            </template>
+          </div>
+          <div class="dz-range"><label class="sr-only" :for="`${boardId}-hue`">Hue</label>
+            <input type="range" class="range dz-hue" :id="`${boardId}-hue`" min="0" max="359" step="1" :value="theme.hue ?? 282" @input="setTheme({ hue: Number($event.target.value) })" />
+            <output class="num" x-text="theme.hue === null ? 'Default' : `${theme.hue}°`"></output></div>
+        </section>
+        <section class="dz-sec">
+          <div class="dz-row"><h3 class="dz-label"><label :for="`${boardId}-radius`">Corner radius</label></h3><output class="num" x-text="theme.radius === null ? 'Default' : `${theme.radius} px`"></output></div>
+          <input type="range" class="range" :id="`${boardId}-radius`" min="0" max="18" step="1" :value="theme.radius ?? 6" @input="setTheme({ radius: Number($event.target.value) })" />
+        </section>
+        <section class="dz-sec">
+          <h3 class="dz-label">Row density</h3>
+          <div class="segmented segmented-sm" role="group" aria-label="Row density">
+            <button type="button" :aria-pressed="(!theme.density).toString()" @click="setTheme({ density: '' })">Comfortable</button>
+            <button type="button" :aria-pressed="(theme.density === 'compact').toString()" @click="setTheme({ density: 'compact' })">Compact</button>
+          </div>
+        </section>
+        <section class="dz-sec">
+          <div class="dz-row"><h3 class="dz-label"><label :for="`${boardId}-gap`">Space between widgets</label></h3><output class="num" x-text="theme.gap === null ? 'Default' : `${theme.gap} rem`"></output></div>
+          <input type="range" class="range" :id="`${boardId}-gap`" min="0.5" max="3" step="0.25" :value="theme.gap ?? 1.5" @input="setTheme({ gap: Number($event.target.value) })" />
+        </section>
+        <button type="button" class="btn btn-ghost btn-sm justify-self-start" @click="resetTheme()">{{icon "restore"}}<span>Reset page design</span></button>
+      </div>
+    </template>
+
+    {{!-- ── Widget ── --}}
+    <template x-if="tab === 'widget' && !selected">
+      <div class="state state-sm"><span class="state-mark" aria-hidden="true">{{icon "pointer"}}</span><p class="state-title">Pick a widget</p><p class="state-text">Click any widget on the page to edit it. Click a table heading to edit that column.</p></div>
+    </template>
+    <template x-if="tab === 'widget' && selected">
+      <div class="dz-sections">
+        <section class="dz-sec">
+          <h3 class="dz-label"><label :for="`${boardId}-title`">Title</label></h3>
+          <input class="input input-sm" type="text" maxlength="60" :id="`${boardId}-title`" :value="titleOf(selected)" @change="setTitle(selected, $event.target.value)" />
+          <label class="check"><input type="checkbox" class="checkbox" :checked="design(selected).caption !== false" @change="setDesign(selected, { caption: $event.target.checked ? null : false })" /><span class="check-text">Show caption</span></label>
+        </section>
+
+        <section class="dz-sec">
+          <div class="dz-row"><h3 class="dz-label">Width</h3><output class="num" x-text="`${spanOf(selected)} of 12`"></output></div>
+          <div class="segmented segmented-sm" role="group" aria-label="Width">
+            <template x-for="s in sizes" :key="s.span"><button type="button" :aria-pressed="(spanOf(selected) === s.span).toString()" @click="setSpan(selected, s.span)" x-text="s.label"></button></template>
+          </div>
+          <input type="range" class="range" min="3" max="12" step="1" :value="spanOf(selected)" @input="setSpan(selected, Number($event.target.value))" aria-label="Width in columns" />
+        </section>
+
+        <section class="dz-sec">
+          <div class="dz-row"><h3 class="dz-label">Height</h3><output class="num" x-text="design(selected).height ? `${design(selected).height} rem` : 'Fits content'"></output></div>
+          <div class="segmented segmented-sm" role="group" aria-label="Height">
+            <button type="button" :aria-pressed="(!design(selected).height).toString()" @click="setDesign(selected, { height: null })">Fit content</button>
+            <button type="button" :aria-pressed="(!!design(selected).height).toString()" @click="setDesign(selected, { height: design(selected).height || 20 })">Fixed (scrolls)</button>
+          </div>
+          <input type="range" class="range" x-show="design(selected).height" min="8" max="48" step="1" :value="design(selected).height ?? 20" @input="setDesign(selected, { height: Number($event.target.value) })" aria-label="Height in rem" />
+        </section>
+
+        <section class="dz-sec">
+          <h3 class="dz-label">Style</h3>
+          <div class="segmented segmented-sm" role="group" aria-label="Style">
+            <template x-for="o in [['', 'Plain'], ['card', 'Card'], ['tint', 'Tinted'], ['raised', 'Raised']]" :key="o[0]">
+              <button type="button" :aria-pressed="((design(selected).surface ?? '') === o[0]).toString()" @click="setDesign(selected, { surface: o[0] })" x-text="o[1]"></button>
+            </template>
+          </div>
+          <h3 class="dz-label mt-2">Accent colour</h3>
+          <div class="dz-swatches" role="group" aria-label="Widget accent colour">
+            <button type="button" class="dz-swatch dz-swatch-none" :aria-pressed="(!design(selected).tone).toString()" @click="setDesign(selected, { tone: null })" aria-label="None" title="None">{{icon "x"}}</button>
+            <template x-for="t in tones" :key="t">
+              <button type="button" class="dz-swatch" :style="{ background: `var(--ds-chart-${t})` }" :aria-pressed="(design(selected).tone === t).toString()" @click="setDesign(selected, { tone: t })" :aria-label="`Colour ${t}`"></button>
+            </template>
+          </div>
+        </section>
+
+        <section class="dz-sec dz-grid">
+          <div>
+            <h3 class="dz-label">Header</h3>
+            <div class="segmented segmented-sm" role="group" aria-label="Header alignment">
+              <button type="button" :aria-pressed="(!design(selected).align).toString()" @click="setDesign(selected, { align: null })" aria-label="Left">{{icon "align-left"}}</button>
+              <button type="button" :aria-pressed="(design(selected).align === 'center').toString()" @click="setDesign(selected, { align: 'center' })" aria-label="Centre">{{icon "align-center"}}</button>
+            </div>
+          </div>
+          <div>
+            <h3 class="dz-label">Content</h3>
+            <div class="segmented segmented-sm" role="group" aria-label="Content alignment">
+              <button type="button" :aria-pressed="(!design(selected).bodyAlign).toString()" @click="setDesign(selected, { bodyAlign: null })" aria-label="Left">{{icon "align-left"}}</button>
+              <button type="button" :aria-pressed="(design(selected).bodyAlign === 'center').toString()" @click="setDesign(selected, { bodyAlign: 'center' })" aria-label="Centre">{{icon "align-center"}}</button>
+              <button type="button" :aria-pressed="(design(selected).bodyAlign === 'right').toString()" @click="setDesign(selected, { bodyAlign: 'right' })" aria-label="Right">{{icon "align-right"}}</button>
+            </div>
+          </div>
+          <div>
+            <h3 class="dz-label">Title size</h3>
+            <div class="segmented segmented-sm" role="group" aria-label="Title size">
+              <template x-for="o in [['sm', 'S'], ['', 'M'], ['lg', 'L']]" :key="o[0]"><button type="button" :aria-pressed="((design(selected).titleSize ?? '') === o[0]).toString()" @click="setDesign(selected, { titleSize: o[0] })" x-text="o[1]"></button></template>
+            </div>
+          </div>
+          <div>
+            <h3 class="dz-label">Padding</h3>
+            <div class="segmented segmented-sm" role="group" aria-label="Padding inside the widget">
+              <template x-for="o in [['', 'None'], ['sm', 'S'], ['md', 'M']]" :key="o[0]"><button type="button" :aria-pressed="((design(selected).pad ?? '') === o[0]).toString()" @click="setDesign(selected, { pad: o[0] })" x-text="o[1]"></button></template>
+            </div>
+          </div>
+        </section>
+
+        <template x-if="hasTable(selected)">
+          <section class="dz-sec">
+            <h3 class="dz-label">Table</h3>
+            <div class="segmented segmented-sm" role="group" aria-label="Row height">
+              <template x-for="o in [[2.125, 'Tight'], [null, 'Default'], [3.25, 'Roomy']]" :key="String(o[0])"><button type="button" :aria-pressed="((design(selected).rowH ?? null) === o[0]).toString()" @click="setDesign(selected, { rowH: o[0] })" x-text="o[1]"></button></template>
+            </div>
+            <div class="flex flex-wrap gap-x-4 gap-y-1">
+              <label class="check"><input type="checkbox" class="checkbox" :checked="design(selected).head === 'tint'" @change="setDesign(selected, { head: $event.target.checked ? 'tint' : null })" /><span class="check-text">Tinted header</span></label>
+              <label class="check"><input type="checkbox" class="checkbox" :checked="!!design(selected).striped" @change="setDesign(selected, { striped: $event.target.checked || null })" /><span class="check-text">Striped rows</span></label>
+            </div>
+            <h3 class="dz-label mt-2">Columns <span class="dz-hint">click a heading or drag its edge</span></h3>
+            <ul class="dz-cols">
+              <template x-for="c in cols" :key="c.key">
+                <li :id="`${boardId}-col-${c.key}`" :class="selCol === c.key && 'is-active'" @click="selCol = c.key">
+                  <label class="dz-col-name"><input type="checkbox" class="checkbox" :checked="colVisible(selected, c.key)" :disabled="!c.hide" @change="toggleColVisible(selected, c.key)" :aria-label="`Show ${c.label}`" /><span x-text="c.label"></span></label>
+                  <span class="dz-col-w">
+                    <template x-if="!c.fill"><input class="input input-sm num" type="number" min="2.5" max="30" step="0.25" :value="colOf(selected, c.key).w" @change="setCol(selected, c.key, { w: Number($event.target.value) || null })" :aria-label="`${c.label} width in rem`" /></template>
+                    <template x-if="c.fill"><span class="dz-hint">fills</span></template>
+                  </span>
+                  <span class="segmented segmented-sm" role="group" :aria-label="`${c.label} alignment`">
+                    <template x-for="a in ['left', 'center', 'right']" :key="a">
+                      <button type="button" :aria-pressed="(colOf(selected, c.key).align === a).toString()" @click.stop="setCol(selected, c.key, { align: a === (c.align ?? 'left') ? null : a })" :aria-label="a">
+                        <span x-show="a === 'left'">{{icon "align-left"}}</span><span x-show="a === 'center'">{{icon "align-center"}}</span><span x-show="a === 'right'">{{icon "align-right"}}</span>
+                      </button>
+                    </template>
+                  </span>
+                </li>
+              </template>
+            </ul>
+          </section>
+        </template>
+
+        <div class="flex flex-wrap gap-2">
+          <button type="button" class="btn btn-ghost btn-sm" @click="resetDesign(selected)">{{icon "restore"}}<span>Reset widget design</span></button>
+          <button type="button" class="btn btn-ghost btn-sm text-danger-ink" @click="remove(selected); selected = null">{{icon "trash"}}<span>Remove</span></button>
+        </div>
+      </div>
+    </template>
+  </div>
+
+  <div class="dz-foot">
+    <button type="button" class="btn btn-secondary btn-sm" @click="openExport()">{{icon "file-export"}}<span>Export / import</span></button>
+  </div>
+</aside>

@@ -14,7 +14,30 @@
  * Configure view…  task-table widgets: group by, sort, show finished tasks, columns (sent to patterns/task-list)
  * Remove   menu → Remove widget (a toast offers Undo)
  * Storage  localStorage[`bt24.${store}`]; unavailable storage just means the layout resets on reload.
+ *
+ * Designer (designer: true): "Edit design" opens an inspector. Click a widget to select it; click a table heading to
+ * select that column; drag a heading's right edge to resize the column.
+ *   Page    accent hue · corner radius · row density · widget gap                     (saved as `${store}:theme`)
+ *   Widget  width · height · style (plain/card/tinted/raised) · accent colour · header and content alignment ·
+ *           title size · padding · caption · table: row height, header tint, stripes, and per column
+ *           show/hide · width · alignment                                              (saved on the layout item)
+ *   Export / Import the whole design as JSON.
  */
+const COLS = [
+  { key: 'type', label: 'Type', hide: 'type', w: 5 },
+  { key: 'key', label: 'ID', w: 6 },
+  { key: 'title', label: 'Subject', fill: true },
+  { key: 'project', label: 'Project', hide: 'project', w: 11 },
+  { key: 'status', label: 'Status', w: 7.75 },
+  { key: 'assignee', label: 'Assignee', hide: 'assignee', w: 10.75 },
+  { key: 'prio', label: 'Priority', hide: 'priority', w: 6.75 },
+  { key: 'left', label: 'Hours left', hide: 'left', w: 5.5, align: 'right' },
+]
+const HUES = [
+  { h: 282, label: 'Indigo' }, { h: 250, label: 'Blue' }, { h: 200, label: 'Teal' },
+  { h: 150, label: 'Green' }, { h: 70, label: 'Amber' }, { h: 25, label: 'Red' }, { h: 340, label: 'Rose' },
+]
+const THEME = { hue: null, radius: null, density: '', gap: null }
 const SIZES = [
   { span: 4, label: 'Small', note: '⅓ width' },
   { span: 6, label: 'Medium', note: '½ width' },
@@ -46,6 +69,18 @@ export default (cfg = {}) => {
     configuring: null,
     view: { group: '', sort: '', showDone: false, cols: [] },
     boardId: '',
+    // Designer
+    designer: !!cfg.designer,
+    editing: false,
+    selected: null,
+    selCol: null,
+    tab: 'page',
+    theme: { ...THEME },
+    cols: COLS,
+    hues: HUES,
+    tones: [1, 2, 3, 4, 5, 6],
+    io: '',
+    ioError: '',
 
     init() {
       root = this.$root
@@ -67,6 +102,14 @@ export default (cfg = {}) => {
         saved = null
       }
       this.layout = (Array.isArray(saved) ? saved : fallback).filter((w) => ids.has(w.id))
+      if (this.designer) {
+        try {
+          this.theme = { ...THEME, ...(JSON.parse(localStorage.getItem(`${key}:theme`) ?? 'null') ?? {}) }
+        } catch {
+          this.theme = { ...THEME }
+        }
+        this.applyTheme()
+      }
       // Task widgets pick up their saved view once they have started
       this.$nextTick(() => this.layout.forEach((w) => w.view && this.sendView(w.id, w.view)))
     },
@@ -99,7 +142,21 @@ export default (cfg = {}) => {
     },
     // An object, not a string: a string :style replaces the whole attribute and wipes x-show's display: none
     place(id) {
-      return { order: this.index(id), '--span': this.spanOf(id) }
+      const d = this.item(id)?.design ?? {}
+      const st = {
+        order: this.index(id),
+        '--span': this.spanOf(id),
+        '--w-h': d.height ? `${d.height}rem` : '',
+        '--w-tone': d.tone ? `var(--ds-chart-${d.tone})` : '',
+        '--ds-row-h': d.rowH ? `${d.rowH}rem` : '',
+      }
+      // every key always present ('' removes it), so clearing a setting really clears it
+      COLS.forEach((c) => {
+        const cd = d.cols?.[c.key] ?? {}
+        st[`--col-${c.key}`] = cd.w && !c.fill ? `${cd.w}rem` : ''
+        st[`--al-${c.key}`] = cd.align ?? ''
+      })
+      return st
     },
     say(title, extra = {}) {
       window.toast?.({ title, tone: 'success', ...extra })
@@ -155,7 +212,7 @@ export default (cfg = {}) => {
     },
 
     /* ── Move ───────────────────────────────────────────────────────── */
-    move(id, delta) {
+    moveWidget(id, delta) {
       const from = this.index(id)
       const to = Math.max(0, Math.min(this.layout.length - 1, from + delta))
       if (from === to) return
@@ -285,6 +342,178 @@ export default (cfg = {}) => {
       this.$dispatch('dialog:close', `${root.id}-configure`)
       this.say(`${this.titleOf(id)} updated`)
     },
+    /* ── Designer ───────────────────────────────────────────────────── */
+    toggleEdit() {
+      this.editing = !this.editing
+      if (!this.editing) Object.assign(this, { selected: null, selCol: null, tab: 'page' })
+    },
+    design(id) {
+      return this.item(id)?.design ?? {}
+    },
+    setDesign(id, patch) {
+      const w = this.item(id)
+      if (!w) return
+      const d = { ...(w.design ?? {}), ...patch }
+      Object.keys(d).forEach((k) => (d[k] === '' || d[k] === null || d[k] === undefined) && delete d[k])
+      w.design = d
+      this.save()
+    },
+    colOf(id, col) {
+      const c = COLS.find((x) => x.key === col) ?? {}
+      const d = this.design(id).cols?.[col] ?? {}
+      return { w: d.w ?? c.w, align: d.align ?? c.align ?? 'left', custom: !!(d.w || d.align) }
+    },
+    setCol(id, col, patch) {
+      const cols = { ...(this.design(id).cols ?? {}) }
+      const next = { ...(cols[col] ?? {}), ...patch }
+      Object.keys(next).forEach((k) => next[k] == null && delete next[k])
+      if (Object.keys(next).length) cols[col] = next
+      else delete cols[col]
+      this.setDesign(id, { cols: Object.keys(cols).length ? cols : null })
+    },
+    colVisible(id, col) {
+      const c = COLS.find((x) => x.key === col)
+      if (!c?.hide) return true
+      return !(this.viewOf(id).hide ?? '').split(' ').includes(c.hide)
+    },
+    toggleColVisible(id, col) {
+      const c = COLS.find((x) => x.key === col)
+      if (!c?.hide) return
+      const v = this.viewOf(id)
+      const hidden = new Set((v.hide ?? '').split(' ').filter(Boolean))
+      hidden.has(c.hide) ? hidden.delete(c.hide) : hidden.add(c.hide)
+      const view = { ...v, hide: [...hidden].join(' ') }
+      const w = this.item(id)
+      if (w) w.view = view
+      this.save()
+      this.sendView(id, view)
+    },
+    hasTable(id) {
+      return !!root.querySelector(`[data-widget="${id}"] .tasks-table`)
+    },
+    selectWidget(id, col = null) {
+      this.selected = id
+      this.selCol = col
+      this.tab = 'widget'
+      if (col) this.$nextTick(() => document.getElementById(`${root.id}-col-${col}`)?.scrollIntoView({ block: 'nearest' }))
+    },
+    /** In edit mode a click selects instead of acting (heading menu, grips and handles still work). */
+    editClick(id, e) {
+      if (!this.editing) return
+      if (e.target.closest('.widget-head .dropdown, .widget-resize, .widget-grip, .col-resize, .widget-rename')) return
+      const th = e.target.closest('thead th[data-col]')
+      this.selectWidget(id, th?.dataset.col ?? null)
+      e.preventDefault()
+      e.stopPropagation()
+    },
+    /** Drag a table heading's right edge (edit mode) to set the column width, in rem. */
+    colPointer(id, e) {
+      const h = e.target.closest('.col-resize')
+      if (!this.editing || !h || e.button !== 0) return
+      e.preventDefault()
+      e.stopPropagation()
+      const th = h.closest('th')
+      const col = th.dataset.col
+      if (COLS.find((c) => c.key === col)?.fill) return
+      const x0 = e.clientX
+      const w0 = th.getBoundingClientRect().width
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
+      this.selectWidget(id, col)
+      const move = (ev) => {
+        const w = Math.max(2.5, Math.min(30, Math.round(((w0 + ev.clientX - x0) / rem) * 4) / 4))
+        this.setCol(id, col, { w })
+      }
+      const up = () => {
+        window.removeEventListener('pointermove', move)
+        window.removeEventListener('pointerup', up)
+      }
+      window.addEventListener('pointermove', move)
+      window.addEventListener('pointerup', up)
+    },
+
+    /* Page theme: applied to the whole document so dialogs and menus match */
+    setTheme(patch) {
+      this.theme = { ...this.theme, ...patch }
+      this.applyTheme()
+      try {
+        localStorage.setItem(`${key}:theme`, JSON.stringify(this.theme))
+      } catch {
+        /* storage unavailable */
+      }
+    },
+    applyTheme() {
+      const s = document.documentElement.style
+      const t = this.theme
+      const set = (k, v) => (v === null || v === '' || v === undefined ? s.removeProperty(k) : s.setProperty(k, v))
+      set('--module-h', t.hue)
+      if (t.radius === null) ['--ds-radius-xs', '--ds-radius-sm', '--ds-radius-md', '--ds-radius-lg'].forEach((k) => s.removeProperty(k))
+      else {
+        // keep the kit's ratios (2 · 4 · 6 · 8 px at the default 6)
+        set('--ds-radius-xs', `${Math.round(t.radius / 3)}px`)
+        set('--ds-radius-sm', `${Math.round((t.radius * 2) / 3)}px`)
+        set('--ds-radius-md', `${t.radius}px`)
+        set('--ds-radius-lg', `${Math.round((t.radius * 4) / 3)}px`)
+      }
+      if (t.density) document.documentElement.dataset.density = t.density
+      else delete document.documentElement.dataset.density
+      if (t.gap === null) root.style.removeProperty('--w-gap')
+      else root.style.setProperty('--w-gap', `${t.gap}rem`)
+    },
+    resetTheme() {
+      this.theme = { ...THEME }
+      this.applyTheme()
+      try {
+        localStorage.removeItem(`${key}:theme`)
+      } catch {
+        /* storage unavailable */
+      }
+    },
+    setTitle(id, t) {
+      const w = this.item(id)
+      if (!w) return
+      t = t.trim()
+      if (t && t !== this.meta(id).title) w.title = t
+      else delete w.title
+      this.save()
+    },
+    resetDesign(id) {
+      const w = this.item(id)
+      if (!w) return
+      delete w.design
+      this.save()
+      this.say(`${this.titleOf(id)}: design reset`)
+    },
+
+    /* Export / import: the whole design as JSON */
+    openExport() {
+      this.io = JSON.stringify({ theme: this.theme, layout: this.layout }, null, 2)
+      this.ioError = ''
+      this.$dispatch('dialog:open', `${root.id}-io`)
+    },
+    async copyIo() {
+      try {
+        await navigator.clipboard.writeText(this.io)
+        this.say('Design copied as JSON')
+      } catch {
+        this.ioError = 'Copy is blocked here. Select the text and copy it yourself.'
+      }
+    },
+    importIo() {
+      try {
+        const data = JSON.parse(this.io)
+        const ids = new Set(this.catalogue.map((w) => w.id))
+        if (!Array.isArray(data.layout)) throw new Error('there is no "layout" list')
+        this.layout = data.layout.filter((w) => w && ids.has(w.id))
+        this.save()
+        this.layout.forEach((w) => w.view && this.sendView(w.id, w.view))
+        if (data.theme) this.setTheme({ ...THEME, ...data.theme })
+        this.$dispatch('dialog:close', `${root.id}-io`)
+        this.say('Design imported')
+      } catch (err) {
+        this.ioError = `That isn't a design export: ${err.message}.`
+      }
+    },
+
     sendView(id, view) {
       const v = { ...this.meta(id).defaults, ...view }
       const list = root.querySelector(`[data-widget="${id}"] .tasks`)
