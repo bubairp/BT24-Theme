@@ -1,0 +1,65 @@
+{{!-- Daily scrum (illustrative). Newest day first; today in the sample is Fri 27 Nov 2026.
+     entries: the tasks on the scrum, with the hours planned (plan) and a note. Today starts as a draft
+     (submitted: null); add ?state=submitted to the page address to preview the submitted screen. log: the time entries behind the hours;
+     a task's "spent" for the day is the sum of its log entries. Titles, projects and statuses come from
+     works/tasks-data; past days fix their own "left". --}}
+<script type="application/json" data-scrum>{
+  "target": 8,
+  "team": ["AM", "SG", "PD", "IR"],
+  "days": [
+    { "date": "2026-11-27", "label": "Today, Fri 27 Nov", "submitted": null,
+      "entries": [
+        { "person": "AM", "key": "WEB-24", "plan": 0.5, "note": "Scrum and discussion" },
+        { "person": "AM", "key": "INT-26", "plan": 7.5, "note": "Context model done; starting the data layer" },
+        { "person": "SG", "key": "PLG-21", "plan": 5, "note": "Hero block variants" },
+        { "person": "SG", "key": "LS-4", "plan": 3, "note": "Mobile mock-ups for review" },
+        { "person": "PD", "key": "CMS-405", "plan": 6, "note": "Docs for the relation field" }
+      ],
+      "log": [
+        { "person": "AM", "key": "WEB-24", "at": "10:00", "spent": 0.5, "note": "Daily scrum" },
+        { "person": "AM", "key": "INT-26", "at": "10:45", "spent": 3.5, "note": "Context model review and fixes" },
+        { "person": "AM", "key": "INT-26", "at": "14:30", "spent": 4.5, "note": "Data layer: tables and migrations" },
+        { "person": "SG", "key": "PLG-21", "at": "09:45", "spent": 3.0, "note": "Hero block: image and video variants" },
+        { "person": "SG", "key": "PLG-21", "at": "13:30", "spent": 2.25, "note": "Hero block: spacing options" },
+        { "person": "SG", "key": "LS-4", "at": "16:00", "spent": 2.5, "note": "Mobile mock-ups" },
+        { "person": "PD", "key": "CMS-405", "at": "10:15", "spent": 2.5, "note": "Relation field docs" },
+        { "person": "PD", "key": "CMS-405", "at": "14:00", "spent": 3.5, "note": "Examples and screenshots" }
+      ] },
+    { "date": "2026-11-26", "label": "Thu 26 Nov", "submitted": "10:41 AM",
+      "entries": [
+        { "person": "AM", "key": "INT-26", "plan": 7.5, "left": 26.71, "note": "Context model: fields and relations" },
+        { "person": "AM", "key": "INT-25", "plan": 2, "left": 2.05, "note": "Review feedback on the modal flow" },
+        { "person": "AM", "key": "WEB-24", "plan": 0.5, "left": 0.4, "note": "Scrum and discussion" },
+        { "person": "SG", "key": "PLG-21", "plan": 5, "left": 12.25, "note": "Card block variants" },
+        { "person": "SG", "key": "PLG-22", "plan": 2, "left": 2.5, "note": "Reproduced the reload bug" },
+        { "person": "PD", "key": "CMS-405", "plan": 6, "left": 2.0, "note": "Field type tests" },
+        { "person": "IR", "key": "WEB-28", "plan": 2.5, "left": 2.5, "note": "Honeypot field and rate limit" }
+      ],
+      "log": [
+        { "person": "AM", "key": "INT-26", "at": "09:50", "spent": 1.39, "note": "Field list for the context model" },
+        { "person": "AM", "key": "WEB-24", "at": "10:00", "spent": 0.48, "note": "Daily scrum" },
+        { "person": "AM", "key": "INT-25", "at": "11:15", "spent": 1.64, "note": "Modal flow: review notes" },
+        { "person": "AM", "key": "INT-26", "at": "15:00", "spent": 2.5, "note": "Relations between sites and pages" },
+        { "person": "SG", "key": "PLG-21", "at": "09:30", "spent": 3.5, "note": "Card block: layout" },
+        { "person": "SG", "key": "PLG-22", "at": "13:00", "spent": 2.0, "note": "Reproduced the reload bug" },
+        { "person": "SG", "key": "PLG-21", "at": "15:30", "spent": 2.5, "note": "Card block: variants" },
+        { "person": "PD", "key": "CMS-405", "at": "10:00", "spent": 3.0, "note": "Field type tests" },
+        { "person": "PD", "key": "CMS-405", "at": "14:15", "spent": 3.0, "note": "Edge cases for empty values" },
+        { "person": "IR", "key": "WEB-28", "at": "11:00", "spent": 2.5, "note": "Honeypot field and rate limit" }
+      ] },
+    { "date": "2026-11-25", "label": "Wed 25 Nov", "submitted": "10:05 AM",
+      "entries": [
+        { "person": "AM", "key": "INT-26", "plan": 7.5, "left": 30.6, "note": "Read through the current intake data" },
+        { "person": "SG", "key": "PLG-21", "plan": 5, "left": 18.25, "note": "Card block layout" },
+        { "person": "PD", "key": "CMS-405", "plan": 6, "left": 8.0, "note": "Test plan for new field types" },
+        { "person": "IR", "key": "WEB-28", "plan": 2.5, "left": 5.0, "note": "Spam report review" }
+      ],
+      "log": [
+        { "person": "AM", "key": "INT-26", "at": "10:30", "spent": 4.4, "note": "Intake data walkthrough" },
+        { "person": "SG", "key": "PLG-21", "at": "09:45", "spent": 4.0, "note": "Card block layout" },
+        { "person": "SG", "key": "PLG-21", "at": "14:00", "spent": 3.25, "note": "Card block layout: tablet" },
+        { "person": "PD", "key": "CMS-405", "at": "10:20", "spent": 5.5, "note": "Test plan" },
+        { "person": "IR", "key": "WEB-28", "at": "15:10", "spent": 1.5, "note": "Spam report review" }
+      ] }
+  ]
+}</script>

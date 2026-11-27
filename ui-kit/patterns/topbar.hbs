@@ -12,7 +12,7 @@
   team · teams    a team switcher: team = current, teams = "Web team;Mobile team" (fires team-change { team })
   actions         app actions before the icons: "Create task|#dialog:new-task|plus;Log work|log-work.html|clock-plus".
                   The first is a soft button, the rest are ghost buttons. "#dialog:name" opens that dialog.
-  notifications   unread count (leave out for none)
+  notifications   unread count (leave out for none) · notificationsHref  makes the bell a link (an inbox page)
   user · initials · role   the signed-in person · showName=true  name and role next to the avatar (≥ 768px)
   Put it inside <div class="app-header"> so it stays at the top with the incident bar.
 --}}
@@ -46,7 +46,7 @@
       <span class="kbd" aria-hidden="true">Ctrl K</span>
     </form>
     {{/if}}
-    <button type="button" class="btn btn-ghost btn-icon app-icon-btn" aria-label="Notifications{{#if notifications}}, {{notifications}} unread{{/if}}">{{icon "bell"}}{{#if notifications}}<span class="app-dot" aria-hidden="true">{{notifications}}</span>{{/if}}</button>
+    {{#if notificationsHref}}<a class="btn btn-ghost btn-icon app-icon-btn" href="{{notificationsHref}}" aria-label="Notifications{{#if notifications}}, {{notifications}} unread{{/if}}">{{icon "bell"}}{{#if notifications}}<span class="app-dot" aria-hidden="true">{{notifications}}</span>{{/if}}</a>{{else}}<button type="button" class="btn btn-ghost btn-icon app-icon-btn" aria-label="Notifications{{#if notifications}}, {{notifications}} unread{{/if}}">{{icon "bell"}}{{#if notifications}}<span class="app-dot" aria-hidden="true">{{notifications}}</span>{{/if}}</button>{{/if}}
     <button type="button" class="btn btn-ghost btn-icon" @click="$store.ui.toggleTheme()" :aria-label="$store.ui.resolvedTheme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'">
       <span x-show="$store.ui.resolvedTheme !== 'dark'">{{icon "moon"}}</span><span x-show="$store.ui.resolvedTheme === 'dark'" x-cloak>{{icon "sun"}}</span>
     </button>

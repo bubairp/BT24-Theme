@@ -5,97 +5,385 @@
 </head>
 <body class="app" x-data="appShell" :data-rail="rail" :data-nav="navOpen && 'open'">
   <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:px-3 focus:py-2 focus:rounded-sm">Skip to content</a>
-  {{!-- Works · WEB-2 Page content for the new website. Structure from the live Works app; people, projects and numbers are illustrative. --}}
+  {{!-- Works · Task WEB-2 (OpenProject-style). Fields follow the live Works task view (status; project, sprint, milestone;
+        assignee, priority, reporter, parent task; estimate: remaining, spent, total, initial, overrun + add, justified,
+        due date; created / updated). Left: description, subtasks, properties. Right: Activity · Files · Work log ·
+        Relations. People, projects and numbers are illustrative. ?tab=files|log|relations opens a tab. --}}
   {{> works/rail}}
   <div class="app-main">
     <div class="app-header">{{> works/topbar}}</div>
     <main id="main" class="app-content" tabindex="-1">
-      {{> works/crumbs page="WEB-2" parent="Sprint board" parentHref="sprint-board.html"}}
-      {{#> patterns/page-header title="Page content for the new website" ref="WEB-2" status="To-do" statusTone="neutral"
-            desc="Story · Company Website · November W4" updated="Updated yesterday by Arjun Mitra"
-            primary="Log work" primaryIcon="clock-plus" primaryAction="$dispatch('dialog:open', 'log-work')"
-            secondary="Edit" secondaryIcon="pencil" secondaryAction="toast({ title: 'Edit WEB-2', message: 'Opens the editor', tone: 'info' })" cells="4"}}
-        {{> patterns/header-cell label="Estimate" value="40 h"}}
-        {{> patterns/header-cell label="Spent" value="12.48 h"}}
-        {{> patterns/header-cell label="Remaining" value="27.52 h"}}
-        {{> patterns/header-cell label="Due" value="12 Dec 2026" note="15 days"}}
-      {{/patterns/page-header}}
+      <div class="task-page" x-data="taskDetail" :style="{ '--task-panel-w': panelW ? `${panelW}px` : 'min(30rem, 42%)' }" :class="{ 'is-resizing': resizing, 'panel-open': panelOpen }" @keydown.escape.window="panelOpen && closePanel()">
+        <script type="application/json" data-task>{"key": "WEB-2", "estimate": 40, "description": "<p>Write all marketing and information content for the new website: clear messaging, structured sections and visuals for each main page (Home, Pricing, Product, AI assistant). The aim is one clear voice across every page.</p><h3>Acceptance criteria</h3><ul><li>Every main page has final copy approved by marketing</li><li>Headlines and calls to action follow the brand voice guide</li><li>Pricing copy matches the plans table (<a href=\"task.html\">WEB-27</a>)</li></ul>", "labels": {"status": "Status", "assignee": "Assignee", "priority": "Priority", "type": "Type", "sprint": "Sprint", "milestone": "Milestone", "epic": "Epic"}, "values": {"status": "todo", "assignee": "AM", "priority": "medium", "type": "story", "sprint": "w4", "milestone": "MS-06", "epic": "launch"}, "options": {"status": [{"value": "todo", "label": "To-do", "tone": "neutral"}, {"value": "inprogress", "label": "In progress", "tone": "accent"}, {"value": "ongoing", "label": "Ongoing", "tone": "accent"}, {"value": "paused", "label": "Paused", "tone": "warning"}, {"value": "qa", "label": "QA", "tone": "info"}, {"value": "done", "label": "Done", "tone": "success"}], "assignee": [{"value": "AM", "label": "Arjun Mitra", "initials": "AM"}, {"value": "SG", "label": "Sourav Ghosh", "initials": "SG"}, {"value": "PD", "label": "Priya Das", "initials": "PD"}, {"value": "IR", "label": "Ishita Roy", "initials": "IR"}, {"value": "", "label": "Unassigned", "initials": "–"}], "priority": [{"value": "highest", "label": "Highest"}, {"value": "high", "label": "High"}, {"value": "medium", "label": "Medium"}, {"value": "low", "label": "Low"}], "type": [{"value": "story", "label": "Story"}, {"value": "task", "label": "Task"}, {"value": "bug", "label": "Bug"}, {"value": "subtask", "label": "Sub-task"}], "sprint": [{"value": "w4", "label": "November W4", "note": "current"}, {"value": "w1", "label": "December W1", "note": "next"}, {"value": "", "label": "Backlog", "note": "no sprint"}], "milestone": [{"value": "MS-06", "label": "MS-06 Website content sign-off"}, {"value": "MS-02", "label": "MS-02 Fast design-to-development workflow"}, {"value": "", "label": "None"}], "epic": [{"value": "launch", "label": "Website launch"}, {"value": "pricing", "label": "Pricing refresh"}, {"value": "", "label": "None"}]}, "activity": [{"kind": "comment", "n": 8, "who": "Ishita Roy", "initials": "IR", "when": "27 Nov, 9:40 AM", "unread": true, "text": "@Arjun Mitra the hero copy reads well. Two notes:\n- shorten the second benefit line\n- link the **brand voice guide** from the outline", "reactions": {}}, {"kind": "change", "n": 7, "who": "Ishita Roy", "initials": "IR", "when": "27 Nov, 9:38 AM", "changes": [{"field": "Watcher", "to": "Ishita Roy"}]}, {"kind": "comment", "n": 6, "who": "Arjun Mitra", "initials": "AM", "when": "26 Nov, 6:02 PM", "mine": true, "text": "Pricing page draft is in. Home page sections next; @Ishita Roy can you review the hero copy? WEB-27 picks up the comparison table.", "reactions": {"👍": 1}}, {"kind": "change", "n": 5, "who": "Arjun Mitra", "initials": "AM", "when": "26 Nov, 5:58 PM", "changes": [{"field": "Spent time", "from": "8.98 h", "to": "12.48 h"}]}, {"kind": "comment", "n": 4, "who": "Ishita Roy", "initials": "IR", "when": "24 Nov, 4:10 PM", "text": "Visual references for the hero are in the outline (page 3). Happy to pair on the pricing table copy.", "reactions": {"👍": 2}}, {"kind": "change", "n": 3, "who": "Arjun Mitra", "initials": "AM", "when": "21 Nov, 11:20 AM", "changes": [{"field": "Milestone", "to": "MS-06 Website content sign-off"}, {"field": "Epic", "to": "Website launch"}]}, {"kind": "change", "n": 2, "who": "Arjun Mitra", "initials": "AM", "when": "20 Nov, 10:05 AM", "changes": [{"field": "Sprint", "from": "Backlog", "to": "November W4"}, {"field": "Priority", "from": "Low", "to": "Medium"}]}, {"kind": "change", "n": 1, "who": "Arjun Mitra", "initials": "AM", "when": "18 Nov, 11:44 AM", "changes": [{"text": "Created the task"}, {"field": "Estimate", "to": "40.00 h"}, {"field": "Assignee", "to": "Arjun Mitra"}]}], "watchers": [{"name": "Arjun Mitra", "initials": "AM"}, {"name": "Ishita Roy", "initials": "IR"}], "logs": [{"date": "26 Nov", "who": "Arjun Mitra", "initials": "AM", "hours": 3.5, "note": "Pricing page draft"}, {"date": "25 Nov", "who": "Arjun Mitra", "initials": "AM", "hours": 4.0, "note": "Home page sections"}, {"date": "24 Nov", "who": "Ishita Roy", "initials": "IR", "hours": 2.98, "note": "Visual references"}, {"date": "21 Nov", "who": "Arjun Mitra", "initials": "AM", "hours": 2.0, "note": "Content outline"}], "files": [{"name": "Website content outline v2.pdf", "size": "240 KB", "who": "Arjun Mitra", "when": "20 Nov"}], "docs": [{"title": "Brand voice guide", "href": "docs.html"}], "overruns": []}</script>
 
-      <div class="grid gap-4 xl:grid-cols-3 items-start">
-        <div class="grid gap-4 xl:col-span-2">
-          <section class="card" aria-labelledby="h-desc">
-            <div class="card-header"><h2 id="h-desc" class="card-title">Description</h2></div>
-            <div class="card-body prose">
-              <p>Write all marketing and information content for the new website: clear messaging, structured sections and visuals for each main page (Home, Pricing, Product, AI assistant). The aim is one clear voice across every page.</p>
-              <h3>Home page</h3>
-              <p>A content structure that says what the product does in one line, then proves it.</p>
-              <ul><li>Hero headline and supporting line</li><li>Three benefits with one proof each</li><li>Customer logos and one quote</li><li>Call to action to pricing</li></ul>
-              <h3>Pricing page</h3>
-              <ul><li>Plan names and what each includes</li><li>Comparison table copy (with WEB-27)</li><li>Frequently asked questions</li></ul>
+        {{!-- Header: one row. TYPE + title · status · Log work · watch · ⋮ (copy link, self-assign, edit, …).
+              Parent is in the breadcrumb; created / updated sit at the foot of Details. --}}
+        {{!-- Breadcrumb + title row (scrolls with the left side; the right panel runs the full height beside it) --}}
+        <div class="task-sticky">
+          {{> works/crumbs page="WEB-2" parent="WEB-1 Website launch" parentHref="task.html"}}
+        <header class="task-top">
+          <h1 class="task-top-title"><span class="task-type" :data-type="v.type" x-text="label('type')"></span> <span class="type-id task-top-key">WEB-2</span> <span>Page content for the new website</span></h1>
+          <div class="task-top-actions">
+            <div class="dropdown task-edit" x-data="dropdown">
+              <button type="button" class="task-top-status" :data-tone="opt('status').tone" x-bind="trigger" :aria-label="`Status: ${label('status')}. Change status`"><span x-text="label('status')"></span>{{icon "chevron-down"}}</button>
+              <div class="menu menu-end task-edit-menu" x-bind="menu" x-cloak>
+                <p class="menu-label type-label" aria-hidden="true">Move to</p>
+                <template x-for="o in options.status" :key="o.value">
+                  <button type="button" class="menu-item" role="menuitemradio" :aria-checked="(v.status === o.value).toString()" @click="set('status', o.value)"><span class="menu-check" aria-hidden="true"><span x-show="v.status === o.value">{{icon "check"}}</span></span><span class="task-status" :data-tone="o.tone" x-text="o.label"></span></button>
+                </template>
+              </div>
             </div>
-          </section>
-          <section class="card" aria-labelledby="h-files">
-            <div class="card-header"><h2 id="h-files" class="card-title">Attachments and documents</h2><button type="button" class="btn btn-secondary btn-sm" @click="toast({ title: 'Add a document', tone: 'info' })">{{icon "paperclip"}}<span>Attach</span></button></div>
-            <ul class="list-group list-group-flush">
-              <li class="list-item">{{icon "file-text" class="text-accent-ink"}}<span class="list-item-text"><span>Website content outline v2.pdf</span><span class="meta">240 KB · Arjun Mitra · 20 Nov</span></span><a class="btn btn-ghost btn-sm" href="#">Download</a></li>
-              <li class="list-item">{{icon "link" class="text-accent-ink"}}<span class="list-item-text"><span>Brand voice guide</span><span class="meta">Linked document · Docs</span></span><a class="btn btn-ghost btn-sm" href="docs.html">Open</a></li>
-            </ul>
-          </section>
-          <section class="card" aria-labelledby="h-log">
-            <div class="card-header"><h2 id="h-log" class="card-title">Work log</h2><span class="type-caption text-ink-3">12.48 h in 4 entries</span></div>
-            <div class="card-body">
-              <ol class="timeline">
-                <li><span class="timeline-dot is-done" aria-hidden="true">{{icon "clock"}}</span><div><p><b>Arjun Mitra</b> logged 3.50 h</p><p class="meta">26 Nov · Pricing page draft</p></div></li>
-                <li><span class="timeline-dot is-done" aria-hidden="true">{{icon "clock"}}</span><div><p><b>Arjun Mitra</b> logged 4.00 h</p><p class="meta">25 Nov · Home page sections</p></div></li>
-                <li><span class="timeline-dot is-done" aria-hidden="true">{{icon "clock"}}</span><div><p><b>Ishita Roy</b> logged 2.98 h</p><p class="meta">24 Nov · Visual references</p></div></li>
-                <li><span class="timeline-dot" aria-hidden="true">{{icon "plus"}}</span><div><p><b>Arjun Mitra</b> created the task</p><p class="meta">18 Nov · estimate 40 h</p></div></li>
-              </ol>
+            <button type="button" class="btn btn-primary btn-sm" @click="$dispatch('dialog:open', 'log-work')">{{icon "clock-plus"}}<span>Log work</span></button>
+            <button type="button" class="btn btn-secondary btn-icon btn-sm task-watch" :class="watching && 'is-on'" :aria-pressed="watching.toString()" @click="toggleWatch()" :aria-label="watching ? 'Unwatch WEB-2' : 'Watch WEB-2'" :title="watching ? 'Watching: click to stop' : 'Watch this task'"><span x-show="watching">{{icon "eye"}}</span><span x-show="!watching" x-cloak>{{icon "eye-off"}}</span></button>
+            <div class="dropdown" x-data="dropdown">
+              <button type="button" class="btn btn-secondary btn-icon btn-sm" x-bind="trigger" aria-label="More actions for WEB-2">{{icon "dots-vertical"}}</button>
+              <div class="menu menu-end" x-bind="menu" x-cloak>
+                <button type="button" class="menu-item" role="menuitem" @click="copyLink()">{{icon "link"}} Copy link</button>
+                <button type="button" class="menu-item" role="menuitem" x-show="v.assignee !== 'AM'" @click="selfAssign()">{{icon "user-check"}} Assign to me</button>
+                <button type="button" class="menu-item" role="menuitem" @click="toast({ title: 'Editing WEB-2', message: 'Title and description become editable', tone: 'info' })">{{icon "pencil"}} Edit</button>
+                <button type="button" class="menu-item" role="menuitem" @click="$dispatch('dialog:open', 'new-task')">{{icon "subtask"}} Add sub-task</button>
+                <button type="button" class="menu-item" role="menuitem" @click="set('sprint', v.sprint ? '' : 'w4')">{{icon "arrows-exchange"}} <span x-text="v.sprint ? 'Move to backlog' : 'Move to November W4'"></span></button>
+                <div class="menu-sep" role="separator"></div>
+                <button type="button" class="menu-item is-danger" role="menuitem" @click="$dispatch('dialog:open', 'delete-task')">{{icon "trash"}} Delete task</button>
+              </div>
             </div>
-          </section>
+          </div>
+        </header>
         </div>
 
-        <aside class="grid gap-4" aria-label="Task details">
-          <section class="card" aria-labelledby="h-details">
-            <div class="card-header"><h2 id="h-details" class="card-title">Details</h2></div>
-            <div class="card-body grid gap-4">
-              <div class="field"><label class="label" for="t-status">Status</label>
-                <select id="t-status" class="select" @change="toast({ title: `WEB-2 moved to ${$event.target.value}`, tone: 'success' })"><option selected>To-do</option><option>In progress</option><option>QA</option><option>Paused</option><option>Done</option></select></div>
-              <dl class="detail-list">
-                <div><dt>Project</dt><dd><span class="badge">WEB</span> Company Website</dd></div>
-                <div><dt>Sprint</dt><dd><a class="link" href="sprint-board.html">November W4</a></dd></div>
-                <div><dt>Milestone</dt><dd><a class="link" href="milestones.html">MS-06 Website content sign-off</a></dd></div>
-                <div><dt>Assignee</dt><dd>{{> components/avatar name="Arjun Mitra" initials="AM" size="xs"}} Arjun Mitra</dd></div>
-                <div><dt>Priority</dt><dd>Medium</dd></div>
-                <div><dt>Reporter</dt><dd>{{> components/avatar name="Arjun Mitra" initials="AM" size="xs"}} Arjun Mitra</dd></div>
-                <div><dt>Parent task</dt><dd class="text-ink-3">None</dd></div>
-              </dl>
+        <div class="task-layout">
+          {{!-- ═══ Left: description, subtasks, properties ═══ --}}
+          <div class="task-main">
+            <section class="card" aria-labelledby="h-desc">
+              <div class="card-header"><h2 id="h-desc" class="card-title">Description</h2><button type="button" class="btn btn-ghost btn-sm" x-show="!descEditing" @click="startDesc()">{{icon "pencil"}}<span>Edit</span></button></div>
+              {{!-- Reading: click anywhere (not on a link) to edit --}}
+              <div class="card-body desc-view prose" x-show="!descEditing" x-ref="descView" x-html="descHtml || '<p class=&quot;text-ink-3&quot;>Add a description…</p>'" @click="startDesc($event)" @keydown.enter.self.prevent="startDesc()" tabindex="0" role="button" aria-label="Description. Press Enter to edit" title="Click to edit"></div>
+              {{!-- Editing: toolbar · editor · Save / Cancel --}}
+              <div class="desc-edit" x-show="descEditing" x-cloak>
+                <div class="desc-tools" role="toolbar" aria-label="Formatting">
+                  <button type="button" class="btn btn-ghost btn-icon btn-sm" @mousedown.prevent="fmtDesc('bold')" :aria-pressed="(!!fmtState.bold).toString()" aria-label="Bold (Ctrl+B)" title="Bold (Ctrl+B)">{{icon "bold"}}</button>
+                  <button type="button" class="btn btn-ghost btn-icon btn-sm" @mousedown.prevent="fmtDesc('italic')" :aria-pressed="(!!fmtState.italic).toString()" aria-label="Italic (Ctrl+I)" title="Italic (Ctrl+I)">{{icon "italic"}}</button>
+                  <button type="button" class="btn btn-ghost btn-icon btn-sm" @mousedown.prevent="fmtDesc('underline')" :aria-pressed="(!!fmtState.underline).toString()" aria-label="Underline (Ctrl+U)" title="Underline (Ctrl+U)">{{icon "underline"}}</button>
+                  <span class="desc-sep" aria-hidden="true"></span>
+                  <button type="button" class="btn btn-ghost btn-icon btn-sm" @mousedown.prevent="fmtDesc('h3')" :aria-pressed="(!!fmtState.h3).toString()" aria-label="Heading" title="Heading">{{icon "heading"}}</button>
+                  <button type="button" class="btn btn-ghost btn-icon btn-sm" @mousedown.prevent="fmtDesc('insertUnorderedList')" :aria-pressed="(!!fmtState.ul).toString()" aria-label="Bulleted list" title="Bulleted list">{{icon "list"}}</button>
+                  <button type="button" class="btn btn-ghost btn-icon btn-sm" @mousedown.prevent="fmtDesc('insertOrderedList')" :aria-pressed="(!!fmtState.ol).toString()" aria-label="Numbered list" title="Numbered list">{{icon "list-numbers"}}</button>
+                  <span class="desc-sep" aria-hidden="true"></span>
+                  <button type="button" class="btn btn-ghost btn-icon btn-sm" @mousedown.prevent="fmtDesc('quote')" :aria-pressed="(!!fmtState.quote).toString()" aria-label="Quote" title="Quote">{{icon "quote"}}</button>
+                  <button type="button" class="btn btn-ghost btn-icon btn-sm" @mousedown.prevent="fmtDesc('pre')" :aria-pressed="(!!fmtState.pre).toString()" aria-label="Code block" title="Code block">{{icon "code"}}</button>
+                  <button type="button" class="btn btn-ghost btn-icon btn-sm" @mousedown.prevent="fmtDesc('link')" aria-label="Link" title="Link">{{icon "link"}}</button>
+                  <div class="desc-link" x-show="linkOpen" x-cloak @click.outside="linkOpen = false">
+                    <label class="sr-only" for="desc-link-url">Link address</label>
+                    <input id="desc-link-url" class="input input-sm" type="url" x-ref="linkInput" x-model="linkUrl" @keydown.enter.prevent="applyLink()" @keydown.escape.prevent.stop="linkOpen = false" />
+                    <button type="button" class="btn btn-primary btn-sm" @click="applyLink()">Add link</button>
+                  </div>
+                </div>
+                <div class="desc-input prose" contenteditable="true" x-ref="descEditor" role="textbox" aria-multiline="true" aria-label="Description"
+                     @keyup="syncFmt()" @mouseup="syncFmt()" @paste="pasteDesc($event)" @keydown.ctrl.enter.prevent="saveDesc()" @keydown.meta.enter.prevent="saveDesc()" @keydown.escape.prevent.stop="cancelDesc()"></div>
+                <div class="desc-foot">
+                  <span class="type-caption text-ink-3">Ctrl + Enter saves · Esc cancels</span>
+                  <button type="button" class="btn btn-secondary btn-sm" @click="cancelDesc()">Cancel</button>
+                  <button type="button" class="btn btn-primary btn-sm" @click="saveDesc()">{{icon "check"}}<span>Save</span></button>
+                </div>
+              </div>
+            </section>
+
+            <section class="card" aria-labelledby="h-sub">
+              <div class="card-header"><h2 id="h-sub" class="card-title">Subtasks <span class="badge badge-count num">2</span></h2><button type="button" class="btn btn-ghost btn-sm" @click="$dispatch('dialog:open', 'new-task')">{{icon "plus"}}<span>Add subtask</span></button></div>
+              <ul class="task-related">
+                <li><span class="task-type" data-type="subtask">Sub-task</span><a class="link" href="task.html"><span class="type-id">WEB-33</span> Home page copy</a><span class="task-status" data-tone="accent">In progress</span></li>
+                <li><span class="task-type" data-type="subtask">Sub-task</span><a class="link" href="task.html"><span class="type-id">WEB-34</span> Pricing page copy</a><span class="task-status" data-tone="neutral">To-do</span></li>
+              </ul>
+            </section>
+
+            <section class="card" aria-labelledby="h-props">
+              <div class="card-header"><h2 id="h-props" class="card-title">Details</h2><span class="type-caption text-ink-3">Click a value to change it</span></div>
+              <div class="prop-groups">
+                <div class="prop-group">
+                  <h3 class="prop-group-title">Details</h3>
+                  <dl class="prop-list">
+                  <div class="prop-row"><dt>Status</dt><dd>
+                    <div class="dropdown prop" x-data="dropdown">
+                      <button type="button" class="prop-btn" x-bind="trigger" :aria-label="`Status: ${label('status')}. Change`"><span class="task-status" :data-tone="opt('status', v.status).tone" x-text="label('status', v.status)"></span>{{icon "chevron-down" class="prop-chev"}}</button>
+                      <div class="menu task-edit-menu" x-bind="menu" x-cloak>
+                        <p class="menu-label type-label" aria-hidden="true">Move to</p>
+                        <template x-for="o in options.status" :key="o.value">
+                          <button type="button" class="menu-item" role="menuitemradio" :aria-checked="(v.status === o.value).toString()" @click="set('status', o.value)"><span class="menu-check" aria-hidden="true"><span x-show="v.status === o.value">{{icon "check"}}</span></span><span class="task-status" :data-tone="opt('status', o.value).tone" x-text="label('status', o.value)"></span></button>
+                        </template>
+                      </div>
+                    </div>
+                  </dd></div>
+                  <div class="prop-row"><dt>Priority</dt><dd>
+                    <div class="dropdown prop" x-data="dropdown">
+                      <button type="button" class="prop-btn" x-bind="trigger" :aria-label="`Priority: ${label('priority')}. Change`"><span class="task-prio" :data-priority="v.priority" aria-hidden="true"><span x-show="v.priority === 'highest'">{{icon "chevrons-up"}}</span><span x-show="v.priority === 'high'">{{icon "arrow-up"}}</span><span x-show="v.priority === 'medium'">{{icon "equal"}}</span><span x-show="v.priority === 'low'">{{icon "arrow-down"}}</span></span><span x-text="label('priority', v.priority)"></span>{{icon "chevron-down" class="prop-chev"}}</button>
+                      <div class="menu task-edit-menu" x-bind="menu" x-cloak>
+                        <p class="menu-label type-label" aria-hidden="true">Priority</p>
+                        <template x-for="o in options.priority" :key="o.value">
+                          <button type="button" class="menu-item" role="menuitemradio" :aria-checked="(v.priority === o.value).toString()" @click="set('priority', o.value)"><span class="menu-check" aria-hidden="true"><span x-show="v.priority === o.value">{{icon "check"}}</span></span><span class="task-prio" :data-priority="o.value" aria-hidden="true"><span x-show="o.value === 'highest'">{{icon "chevrons-up"}}</span><span x-show="o.value === 'high'">{{icon "arrow-up"}}</span><span x-show="o.value === 'medium'">{{icon "equal"}}</span><span x-show="o.value === 'low'">{{icon "arrow-down"}}</span></span><span x-text="label('priority', o.value)"></span></button>
+                        </template>
+                      </div>
+                    </div>
+                  </dd></div>
+                  <div class="prop-row"><dt>Type</dt><dd>
+                    <div class="dropdown prop" x-data="dropdown">
+                      <button type="button" class="prop-btn" x-bind="trigger" :aria-label="`Type: ${label('type')}. Change`"><span class="task-type" :data-type="v.type" x-text="label('type', v.type)"></span>{{icon "chevron-down" class="prop-chev"}}</button>
+                      <div class="menu task-edit-menu" x-bind="menu" x-cloak>
+                        <p class="menu-label type-label" aria-hidden="true">Type</p>
+                        <template x-for="o in options.type" :key="o.value">
+                          <button type="button" class="menu-item" role="menuitemradio" :aria-checked="(v.type === o.value).toString()" @click="set('type', o.value)"><span class="menu-check" aria-hidden="true"><span x-show="v.type === o.value">{{icon "check"}}</span></span><span class="task-type" :data-type="o.value" x-text="label('type', o.value)"></span></button>
+                        </template>
+                      </div>
+                    </div>
+                  </dd></div>
+                  <div class="prop-row"><dt>Project</dt><dd><span class="prop-static"><span class="task-swatch" data-slot="1" aria-hidden="true"></span>Company Website</span></dd></div>
+                  <div class="prop-row"><dt>Sprint</dt><dd>
+                    <div class="dropdown prop" x-data="dropdown">
+                      <button type="button" class="prop-btn" x-bind="trigger" :aria-label="`Sprint: ${label('sprint')}. Change`"><span x-text="label('sprint', v.sprint)"></span><span class="prop-note" x-show="opt('sprint', v.sprint).note" x-text="opt('sprint', v.sprint).note"></span>{{icon "chevron-down" class="prop-chev"}}</button>
+                      <div class="menu task-edit-menu" x-bind="menu" x-cloak>
+                        <p class="menu-label type-label" aria-hidden="true">Move to sprint</p>
+                        <template x-for="o in options.sprint" :key="o.value">
+                          <button type="button" class="menu-item" role="menuitemradio" :aria-checked="(v.sprint === o.value).toString()" @click="set('sprint', o.value)"><span class="menu-check" aria-hidden="true"><span x-show="v.sprint === o.value">{{icon "check"}}</span></span><span x-text="label('sprint', o.value)"></span><span class="prop-note" x-show="opt('sprint', o.value).note" x-text="opt('sprint', o.value).note"></span></button>
+                        </template>
+                      </div>
+                    </div>
+                  </dd></div>
+                  <div class="prop-row"><dt>Milestone</dt><dd>
+                    <div class="dropdown prop" x-data="dropdown">
+                      <button type="button" class="prop-btn" x-bind="trigger" :aria-label="`Milestone: ${label('milestone')}. Change`"><span class="prop-text" x-text="label('milestone', v.milestone)"></span>{{icon "chevron-down" class="prop-chev"}}</button>
+                      <div class="menu task-edit-menu" x-bind="menu" x-cloak>
+                        <p class="menu-label type-label" aria-hidden="true">Milestone</p>
+                        <template x-for="o in options.milestone" :key="o.value">
+                          <button type="button" class="menu-item" role="menuitemradio" :aria-checked="(v.milestone === o.value).toString()" @click="set('milestone', o.value)"><span class="menu-check" aria-hidden="true"><span x-show="v.milestone === o.value">{{icon "check"}}</span></span><span class="prop-text" x-text="label('milestone', o.value)"></span></button>
+                        </template>
+                      </div>
+                    </div>
+                  </dd></div>
+                  <div class="prop-row"><dt>Epic</dt><dd>
+                    <div class="dropdown prop" x-data="dropdown">
+                      <button type="button" class="prop-btn" x-bind="trigger" :aria-label="`Epic: ${label('epic')}. Change`"><span class="prop-text" x-text="label('epic', v.epic)"></span>{{icon "chevron-down" class="prop-chev"}}</button>
+                      <div class="menu task-edit-menu" x-bind="menu" x-cloak>
+                        <p class="menu-label type-label" aria-hidden="true">Epic</p>
+                        <template x-for="o in options.epic" :key="o.value">
+                          <button type="button" class="menu-item" role="menuitemradio" :aria-checked="(v.epic === o.value).toString()" @click="set('epic', o.value)"><span class="menu-check" aria-hidden="true"><span x-show="v.epic === o.value">{{icon "check"}}</span></span><span class="prop-text" x-text="label('epic', o.value)"></span></button>
+                        </template>
+                      </div>
+                    </div>
+                  </dd></div>
+                  <div class="prop-row"><dt>Parent task</dt><dd><span class="prop-static"><span class="task-type" data-type="story">Epic</span><a class="link" href="task.html"><span class="type-id">WEB-1</span> Website launch</a></span></dd></div>
+                  </dl>
+                </div>
+                <div class="prop-group">
+                  <h3 class="prop-group-title">People</h3>
+                  <dl class="prop-list">
+                  <div class="prop-row"><dt>Assignee</dt><dd>
+                    <div class="dropdown prop" x-data="dropdown">
+                      <button type="button" class="prop-btn" x-bind="trigger" :aria-label="`Assignee: ${label('assignee')}. Change`"><span class="avatar avatar-xs" :class="!v.assignee && 'avatar-neutral'" aria-hidden="true"><span x-text="opt('assignee', v.assignee).initials"></span></span><span x-text="label('assignee', v.assignee)"></span>{{icon "chevron-down" class="prop-chev"}}</button>
+                      <div class="menu task-edit-menu" x-bind="menu" x-cloak>
+                        <p class="menu-label type-label" aria-hidden="true">Assign to</p>
+                        <template x-for="o in options.assignee" :key="o.value">
+                          <button type="button" class="menu-item" role="menuitemradio" :aria-checked="(v.assignee === o.value).toString()" @click="set('assignee', o.value)"><span class="menu-check" aria-hidden="true"><span x-show="v.assignee === o.value">{{icon "check"}}</span></span><span class="avatar avatar-xs" :class="!o.value && 'avatar-neutral'" aria-hidden="true"><span x-text="opt('assignee', o.value).initials"></span></span><span x-text="label('assignee', o.value)"></span></button>
+                        </template>
+                      </div>
+                    </div>
+                  </dd></div>
+                  <div class="prop-row"><dt>Reporter</dt><dd><span class="prop-static"><span class="avatar avatar-xs" aria-hidden="true"><span>AM</span></span>Arjun Mitra</span></dd></div>
+                  </dl>
+                  <h3 class="prop-group-title">Estimate and time</h3>
+                  <div class="est">
+                    <dl class="est-figures">
+                      <div><dt>Spent</dt><dd class="num"><button type="button" class="est-link" @click="openPanel('log')" title="Open the work log" x-text="`${h(spent)} h`"></button></dd></div>
+                      <div><dt>Remaining</dt><dd class="num" :class="remaining < 0 && 'is-over'" x-text="remaining < 0 ? `${h(-remaining)} h over` : `${h(remaining)} h`"></dd></div>
+                      <div><dt>Total estimate</dt><dd class="num" x-text="`${h(total)} h`"></dd></div>
+                    </dl>
+                    <div class="est-bar" :class="remaining < 0 && 'is-over'" role="img" :aria-label="`${Math.round(pct)}% of the estimate spent`">
+                      <i class="est-spent" :style="{ width: `${pct}%` }"></i>
+                      <i class="est-overrun" x-show="overrun" :style="{ left: `${total ? (estimate / total) * 100 : 100}%` }"></i>
+                    </div>
+                    <p class="est-legend num"><span x-text="`${Math.round(pct)}% spent`"></span><span x-text="overrun ? `${h(estimate)} h initial + ${h(overrun)} h overrun` : `${h(estimate)} h initial estimate`"></span></p>
+                    <dl class="prop-list est-rows">
+                      <div class="prop-row"><dt>Initial estimate</dt><dd><span class="prop-static num"><span x-text="`${h(estimate)} h`"></span><span class="prop-note">5 days at 8 h</span></span></dd></div>
+                      <div class="prop-row"><dt><button type="button" class="over-toggle" @click="overOpen = !overOpen" :aria-expanded="overOpen.toString()" aria-controls="over-history">Overrun {{icon "chevron-down"}}</button></dt><dd><span class="prop-static num"><span x-text="overrun ? `${h(overrun)} h` : 'None'" :class="!overrun && 'text-ink-3'"></span></span><button type="button" class="btn btn-ghost btn-sm prop-add" @click="openOverrun()">{{icon "plus"}}<span>Add</span></button></dd></div>
+                      <div class="over-history" id="over-history" x-show="overOpen" x-collapse>
+                        <ul class="over-list">
+                          <template x-for="(o, i) in overruns" :key="i">
+                            <li>
+                              <p class="over-list-head"><span class="avatar avatar-xs" aria-hidden="true"><span x-text="o.initials"></span></span><b x-text="o.who"></b><span class="over-list-date num" x-text="o.date"></span><span class="over-list-h num" x-text="`+${h(o.hours)} h`"></span></p>
+                              <p class="over-list-why" x-text="o.reason"></p>
+                            </li>
+                          </template>
+                          <li class="over-empty" x-show="!overruns.length">No overrun yet</li>
+                        </ul>
+                        <p class="over-list-total"><span class="over-total">{{icon "clock"}} Total <b class="num" x-text="`${h(overrun)} h`"></b></span></p>
+                      </div>
+                      <div class="prop-row"><dt>Justified</dt><dd><span class="prop-static num"><span x-text="`${h(justified)} h`"></span><span class="prop-note" x-show="overrun" x-text="`of ${h(overrun)} h overrun`"></span></span></dd></div>
+                      <div class="prop-row"><dt>Due date</dt><dd><span class="prop-static">12 Dec 2026 <span class="prop-note">in 15 days</span></span></dd></div>
+                    </dl>
+                  </div>
+                </div>
+              </div>
+              <p class="task-stamps"><span>Created 18 Nov 2026, 11:44 AM by Arjun Mitra</span><span>Updated 26 Nov 2026, 3:00 PM</span></p>
+            </section>
+          </div>
+
+          {{!-- Drag to resize the two sides (← → with the keyboard, double-click to reset) --}}
+          <div class="task-split" role="separator" aria-orientation="vertical" aria-label="Resize the side panel" tabindex="0"
+               :aria-valuenow="Math.round(panelW || defaultPanelW)" :aria-valuemin="minPanelW" :aria-valuemax="Math.round(maxPanelW())"
+               @pointerdown="startSplit($event)" @keydown.left.prevent="nudgePanel(32)" @keydown.right.prevent="nudgePanel(-32)" @dblclick="resetPanel()" title="Drag to resize · double-click to reset"><span aria-hidden="true"></span></div>
+
+          {{!-- ═══ Right: Activity · Files · Work log · Relations (OpenProject-style side panel) ═══ --}}
+          {{!-- Tablet / phone: the panel is a sidebar that slides in; the scrim closes it --}}
+          <div class="task-scrim" x-show="panelOpen" x-transition.opacity @click="closePanel()" aria-hidden="true" x-cloak></div>
+          <aside class="task-panel" id="task-panel" aria-label="Activity and files" x-ref="panel" tabindex="-1">
+            <div class="task-panel-head">
+              <p><span class="type-id">WEB-2</span> Activity and files</p>
+              <button type="button" class="btn btn-ghost btn-icon btn-sm" @click="closePanel()" aria-label="Close the side panel">{{icon "x"}}</button>
             </div>
-          </section>
-          <section class="card" aria-labelledby="h-time">
-            <div class="card-header"><h2 id="h-time" class="card-title">Time</h2></div>
-            <div class="card-body grid gap-3">
-              {{> components/progress id="t-progress" label="Spent of estimate" value=12.48 max=40 valueText="12.48 of 40 h · 31%"}}
-              <dl class="detail-list">
-                <div><dt>Initial estimate</dt><dd>40 h</dd></div>
-                <div><dt>Remaining</dt><dd>27.52 h</dd></div>
-                <div><dt>Overrun</dt><dd>None</dd></div>
-                <div><dt>Due date</dt><dd>12 Dec 2026</dd></div>
-              </dl>
+            {{!-- Tabs: slide sideways (Swiper) when the panel is narrow; ‹ › show only when there is more --}}
+            <div class="tab-scroller task-tabs-scroller" x-data="tabScroller" x-init="$watch('tab', () => $nextTick(() => { const on = $refs.swiper.querySelector('[aria-selected=true]'); if (on) show(on) }))">
+              <button type="button" class="tab-scroller-btn is-prev" x-ref="prev" aria-label="Show earlier tabs" tabindex="-1">{{icon "chevron-left"}}</button>
+              <div class="swiper" x-ref="swiper">
+                <div class="swiper-wrapper task-tabs" role="tablist" aria-label="Task panel">
+                  <button type="button" role="tab" class="swiper-slide" id="tp-activity" :aria-selected="(tab === 'activity').toString()" aria-controls="tpp-activity" @click="show($el); tab = 'activity'">{{icon "message-circle"}}<span>Activity</span><span class="task-tab-n num" :class="unreadCount && 'is-unread'" x-text="unreadCount || commentCount" :title="unreadCount ? `${unreadCount} unread` : `${commentCount} comments`"></span></button>
+                  <button type="button" role="tab" class="swiper-slide" id="tp-files" :aria-selected="(tab === 'files').toString()" aria-controls="tpp-files" @click="show($el); tab = 'files'">{{icon "paperclip"}}<span>Files</span><span class="task-tab-n num" x-text="files.length + docs.length"></span></button>
+                  <button type="button" role="tab" class="swiper-slide" id="tp-log" :aria-selected="(tab === 'log').toString()" aria-controls="tpp-log" @click="show($el); tab = 'log'">{{icon "clock"}}<span>Work log</span><span class="task-tab-n num" x-text="logs.length"></span></button>
+                  <button type="button" role="tab" class="swiper-slide" id="tp-rel" :aria-selected="(tab === 'relations').toString()" aria-controls="tpp-rel" @click="show($el); tab = 'relations'">{{icon "arrows-exchange"}}<span>Relations</span><span class="task-tab-n num">3</span></button>
+                  <button type="button" role="tab" class="swiper-slide" id="tp-watch" :aria-selected="(tab === 'watchers').toString()" aria-controls="tpp-watch" @click="show($el); tab = 'watchers'">{{icon "eye"}}<span>Watchers</span><span class="task-tab-n num" x-text="watchers.length"></span></button>
+                </div>
+              </div>
+              <button type="button" class="tab-scroller-btn is-next" x-ref="next" aria-label="Show more tabs" tabindex="-1">{{icon "chevron-right"}}</button>
             </div>
-          </section>
-        </aside>
+
+            {{!-- Activity: filter + order, comments and grouped changes, editor pinned at the bottom --}}
+            <div class="task-panel-act" id="tpp-activity" role="tabpanel" aria-labelledby="tp-activity" x-show="tab === 'activity'">
+              {{> patterns/activity id="task-activity"}}
+            </div>
+
+            {{!-- Files: drop zone, attachments, linked documents --}}
+            <div class="task-panel-body" id="tpp-files" role="tabpanel" aria-labelledby="tp-files" x-show="tab === 'files'" x-cloak>
+              <label class="task-drop" :class="dragging && 'is-over'" @dragover.prevent="dragging = true" @dragleave="dragging = false" @drop.prevent="drop($event)">
+                {{icon "cloud-upload"}}
+                <span><b>Drop files here</b> or <u>choose files</u></span>
+                <small>Up to 25 MB each</small>
+                <input type="file" class="sr-only" multiple @change="addFiles($event.target.files); $event.target.value = ''" />
+              </label>
+              <h3 class="task-panel-sub">Attachments <span class="num" x-text="files.length"></span></h3>
+              <ul class="task-files">
+                <template x-for="f in files" :key="f.name + f.when">
+                  <li :class="f.fresh && 'is-fresh'"><span class="task-file-icon" aria-hidden="true">{{icon "file-text"}}</span><span class="min-w-0"><b x-text="f.name"></b><small x-text="`${f.size} · ${f.who} · ${f.when}`"></small></span>
+                    <span class="flex"><a class="btn btn-ghost btn-icon btn-sm" href="#" :aria-label="`Download ${f.name}`" title="Download">{{icon "download"}}</a><button type="button" class="btn btn-ghost btn-icon btn-sm" @click="removeFile(f)" :aria-label="`Remove ${f.name}`" title="Remove">{{icon "trash"}}</button></span></li>
+                </template>
+                <li class="task-feed-empty" x-show="!files.length">No files yet.</li>
+              </ul>
+              <h3 class="task-panel-sub">Linked documents <span class="num" x-text="docs.length"></span><button type="button" class="btn btn-ghost btn-sm ml-auto" @click="toast({ title: 'Pick a document from Docs to link', tone: 'info' })">{{icon "plus"}}<span>Add document</span></button></h3>
+              <ul class="task-files">
+                <template x-for="d in docs" :key="d.title">
+                  <li><span class="task-file-icon" aria-hidden="true">{{icon "file-description"}}</span><span class="min-w-0"><b x-text="d.title"></b><small>Docs</small></span><a class="btn btn-ghost btn-icon btn-sm" :href="d.href" :aria-label="`Open ${d.title}`" title="Open">{{icon "external-link"}}</a></li>
+                </template>
+              </ul>
+            </div>
+
+            {{!-- Work log --}}
+            <div class="task-panel-body" id="tpp-log" role="tabpanel" aria-labelledby="tp-log" x-show="tab === 'log'" x-cloak>
+              <div class="task-log-head">
+                <p class="num"><b x-text="`${h(spent)} h`"></b> spent of <span x-text="`${h(total)} h`"></span></p>
+                <button type="button" class="btn btn-primary btn-sm" @click="$dispatch('dialog:open', 'log-work')">{{icon "clock-plus"}}<span>Log work</span></button>
+              </div>
+              <ol class="task-logs">
+                <template x-for="(l, i) in logs" :key="i + l.date + l.note">
+                  <li><span class="avatar avatar-sm" aria-hidden="true"><span x-text="l.initials"></span></span>
+                    <span class="min-w-0"><b x-text="l.who"></b><small x-text="`${l.date} · ${l.note}`"></small></span>
+                    <span class="task-logs-h num" x-text="`${h(l.hours)} h`"></span></li>
+                </template>
+              </ol>
+            </div>
+
+            {{!-- Relations --}}
+            <div class="task-panel-body" id="tpp-rel" role="tabpanel" aria-labelledby="tp-rel" x-show="tab === 'relations'" x-cloak>
+              <h3 class="task-panel-sub">Parent</h3>
+              <ul class="task-related"><li><span class="task-type" data-type="story">Epic</span><a class="link" href="task.html"><span class="type-id">WEB-1</span> Website launch</a><span class="task-status" data-tone="accent">In progress</span></li></ul>
+              <h3 class="task-panel-sub">Related to <button type="button" class="btn btn-ghost btn-sm ml-auto" @click="toast({ title: 'Search a task to relate', tone: 'info' })">{{icon "plus"}}<span>Add relation</span></button></h3>
+              <ul class="task-related">
+                <li><span class="task-type" data-type="task">Task</span><a class="link" href="task.html"><span class="type-id">WEB-27</span> Pricing page: compare plans table</a><span class="task-status" data-tone="neutral">To-do</span></li>
+                <li><span class="task-type" data-type="bug">Bug</span><a class="link" href="task.html"><span class="type-id">WEB-28</span> Contact form spam protection</a><span class="task-status" data-tone="accent">In progress</span></li>
+              </ul>
+            </div>
+
+            {{!-- Watchers --}}
+            <div class="task-panel-body" id="tpp-watch" role="tabpanel" aria-labelledby="tp-watch" x-show="tab === 'watchers'" x-cloak>
+              <div class="task-log-head">
+                <p>Watchers get a notification for every change and comment.</p>
+                <button type="button" class="btn btn-sm" :class="watching ? 'btn-secondary' : 'btn-primary'" @click="toggleWatch()"><span x-show="watching">{{icon "eye-off"}}</span><span x-show="!watching">{{icon "eye"}}</span><span x-text="watching ? 'Unwatch' : 'Watch'"></span></button>
+              </div>
+              <ul class="task-logs">
+                <template x-for="w in watchers" :key="w.name">
+                  <li><span class="avatar avatar-sm" aria-hidden="true"><span x-text="w.initials"></span></span><span class="min-w-0"><b x-text="w.name"></b><small x-text="w.name === me.name ? 'You' : 'Watching'"></small></span>
+                    <button type="button" class="btn btn-ghost btn-icon btn-sm" @click="removeWatcher(w)" :aria-label="`Remove ${w.name} as a watcher`" title="Remove">{{icon "x"}}</button></li>
+                </template>
+                <li class="task-feed-empty" x-show="!watchers.length">Nobody is watching this task.</li>
+              </ul>
+              <div class="dropdown" x-data="dropdown" x-show="notWatching.length">
+                <button type="button" class="btn btn-secondary btn-sm" x-bind="trigger">{{icon "user-plus"}}<span>Add watcher</span></button>
+                <div class="menu" x-bind="menu" x-cloak>
+                  <template x-for="p in notWatching" :key="p.name">
+                    <button type="button" class="menu-item" role="menuitem" @click="addWatcher(p)"><span class="avatar avatar-xs" aria-hidden="true"><span x-text="p.initials"></span></span><span x-text="p.name"></span></button>
+                  </template>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        {{!-- Tablet / phone: opens the side panel --}}
+        <button type="button" class="task-panel-toggle" x-ref="toggle" @click="openPanel()" aria-controls="task-panel" :aria-expanded="panelOpen.toString()">
+          {{icon "message-circle"}}<span>Activity</span><span class="task-tab-n num" :class="unreadCount && 'is-unread'" x-text="unreadCount || commentCount"></span>
+        </button>
+
+        {{!-- Log work: adds to the Work log tab --}}
+        {{#> components/modal dialog="log-work" title="Log work on WEB-2" noFooter=true}}
+          <form class="grid gap-4" novalidate x-data="formValidation({ onSubmit(data) { addLog(data); $dispatch('dialog:close', 'log-work'); toast({ title: `${data.hours} h logged on WEB-2`, tone: 'success' }); $el.reset() } })">
+            <div class="grid gap-4 sm:grid-cols-2">
+              {{> components/datepicker id="lw-date" name="date" label="Date" value="2026-11-27" required=true}}
+              {{> components/field id="lw-hours" name="hours" type="number" label="Time spent" suffix="h" required=true rules="required|number|between:0.1,12"}}
+            </div>
+            {{> components/textarea id="lw-note" name="note" label="What did you do?" rows="3" required=true}}
+            <div class="flex flex-wrap justify-end gap-2"><button type="button" class="btn btn-secondary" @click="$dispatch('dialog:close', 'log-work')">Cancel</button><button type="submit" class="btn btn-primary">Log work</button></div>
+          </form>
+        {{/components/modal}}
+
+        {{!-- Overrun (as in the live app): how many hours are left to finish, with a justification, and the history --}}
+        {{#> components/modal dialog="add-overrun" title="Add remaining hours to complete" size="lg" noFooter=true}}
+          <form class="grid gap-4" novalidate @submit.prevent="addOverrun()">
+            <p class="over-path"><a class="link" href="task.html"><span class="type-id">WEB-1</span></a> {{icon "chevron-right"}} <span><span class="type-id">WEB-2</span>: Page content for the new website</span></p>
+            <div class="field">
+              <label class="label" for="ov-remaining">Remaining hours to complete <span class="text-danger-ink" aria-hidden="true">*</span></label>
+              <div class="input-group"><span class="lead">{{icon "clock"}}</span><input id="ov-remaining" class="input num" type="number" min="0.25" step="0.25" inputmode="decimal" required x-model="over.remaining" :aria-invalid="overRemainingBad.toString()" aria-describedby="ov-remaining-hint" /><span class="trail">h</span></div>
+              <p class="hint" id="ov-remaining-hint" x-show="!overRemainingBad">Now <b class="num" x-text="`${h(remaining)} h`"></b> left. <span x-show="overExtra > 0">This adds <b class="num" x-text="`${h(overExtra)} h`"></b> of overrun; the total estimate becomes <b class="num" x-text="`${h(total + overExtra)} h`"></b>.</span></p>
+              <p class="field-error" x-show="overRemainingBad" x-text="`Enter more than the ${h(remaining)} h left now.`"></p>
+            </div>
+            <div class="field">
+              <label class="label" for="ov-reason">Justification <span class="text-danger-ink" aria-hidden="true">*</span></label>
+              <div class="input-group over-reason"><span class="lead">{{icon "message"}}</span><textarea id="ov-reason" class="textarea" rows="3" maxlength="500" required x-model="over.reason" placeholder="Why does the task need more time?" :aria-invalid="overReasonBad.toString()"></textarea></div>
+              <p class="field-error" x-show="overReasonBad">Give a justification.</p>
+            </div>
+            <section class="over-modal-history" aria-labelledby="ov-hist-h">
+              <h3 id="ov-hist-h" class="over-modal-title">History</h3>
+              <table class="over-table">
+                <thead><tr><th scope="col">Date</th><th scope="col">By</th><th scope="col" class="num">Overrun</th><th scope="col">Justification</th></tr></thead>
+                <tbody>
+                  <template x-for="(o, i) in overruns" :key="i">
+                    <tr><td class="num" x-text="o.date"></td><td x-text="o.who"></td><td class="num">+<span x-text="h(o.hours)"></span> h</td><td x-text="o.reason"></td></tr>
+                  </template>
+                  <tr x-show="!overruns.length"><td colspan="4" class="over-empty">No overrun yet</td></tr>
+                </tbody>
+                <tfoot><tr><td colspan="4"><span class="over-total">{{icon "clock"}} Total <b class="num" x-text="`${h(overrun)} h`"></b></span></td></tr></tfoot>
+              </table>
+            </section>
+            <div class="flex justify-end gap-2 pt-1"><button type="button" class="btn btn-secondary" @click="hide()">Close</button><button type="submit" class="btn btn-primary">Save</button></div>
+          </form>
+        {{/components/modal}}
       </div>
 
-      {{#> components/modal dialog="log-work" title="Log work on WEB-2" noFooter=true}}
-        <form class="grid gap-4" novalidate x-data="formValidation({ onSubmit(data) { $dispatch('dialog:close', 'log-work'); toast({ title: `${data.hours} h logged on WEB-2`, tone: 'success' }) } })">
-          <div class="grid gap-4 sm:grid-cols-2">
-            {{> components/datepicker id="lw-date" name="date" label="Date" value="2026-11-27" required=true}}
-            {{> components/field id="lw-hours" name="hours" type="number" label="Time spent" suffix="h" required=true rules="required|number|between:0.1,12"}}
-          </div>
-          {{> components/textarea id="lw-note" name="note" label="What did you do?" rows="3" required=true}}
-          <div class="flex flex-wrap justify-end gap-2"><button type="button" class="btn btn-secondary" @click="$dispatch('dialog:close', 'log-work')">Cancel</button><button type="submit" class="btn btn-primary">Log work</button></div>
-        </form>
-      {{/components/modal}}
+      {{#> components/modal dialog="delete-task" title="Delete WEB-2?" desc="The task, its comments and attachments are removed. Logged hours stay in the reports." tone="danger" confirm="Delete task" confirmVariant="danger" onConfirm="toast({ title: 'WEB-2 deleted', tone: 'success' })"}}{{/components/modal}}
     </main>
   </div>
   {{> works/create-task}}

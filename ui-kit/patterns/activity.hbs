@@ -1,0 +1,113 @@
+{{!--
+  Activity feed (OpenProject-style). Lives inside a component that spreads activityMixin() (src/js/lib/activity.js).
+    {{> patterns/activity id="task-activity"}}
+  Bar: Show everything / Comments only / Changes only · Newest / Oldest on top.
+  Comments: avatar · name · time · unread dot · #n · ⋯ (quote, copy link, edit, delete your own) · text · 👍 reaction.
+  Changes: one group per person and moment, a line per field ("Status changed from To-do to In progress").
+  Editor (pinned at the bottom): bold · italic · code · link · list · @mention; @ suggests people; Ctrl+Enter sends.
+--}}
+<div class="act" id="{{id}}">
+  <div class="act-bar">
+    <div class="dropdown" x-data="dropdown">
+      <button type="button" class="btn btn-ghost btn-sm act-bar-btn" x-bind="trigger">{{icon "filter"}}<span x-text="{ all: 'Show everything', comments: 'Comments only', changes: 'Changes only' }[actFilter]"></span>{{icon "chevron-down"}}</button>
+      <div class="menu" x-bind="menu" x-cloak>
+        <template x-for="o in [['all', 'Show everything'], ['comments', 'Comments only'], ['changes', 'Changes only']]" :key="o[0]">
+          <button type="button" class="menu-item" role="menuitemradio" :aria-checked="(actFilter === o[0]).toString()" @click="actFilter = o[0]"><span class="menu-check" aria-hidden="true"><span x-show="actFilter === o[0]">{{icon "check"}}</span></span><span x-text="o[1]"></span></button>
+        </template>
+      </div>
+    </div>
+    <div class="dropdown ml-auto" x-data="dropdown">
+      <button type="button" class="btn btn-ghost btn-sm act-bar-btn" x-bind="trigger">{{icon "arrows-sort"}}<span x-text="actOrder === 'newest' ? 'Newest on top' : 'Oldest on top'"></span>{{icon "chevron-down"}}</button>
+      <div class="menu menu-end" x-bind="menu" x-cloak>
+        <template x-for="o in [['newest', 'Newest on top'], ['oldest', 'Oldest on top']]" :key="o[0]">
+          <button type="button" class="menu-item" role="menuitemradio" :aria-checked="(actOrder === o[0]).toString()" @click="actOrder = o[0]"><span class="menu-check" aria-hidden="true"><span x-show="actOrder === o[0]">{{icon "check"}}</span></span><span x-text="o[1]"></span></button>
+        </template>
+      </div>
+    </div>
+  </div>
+
+  <ol class="act-list" aria-label="Activity">
+    <template x-for="a in feed" :key="a.n">
+      <li :id="`activity-${a.n}`" :class="`is-${a.kind}`">
+        {{!-- Comment card --}}
+        <template x-if="a.kind === 'comment'">
+          <article class="act-comment" :class="a.unread && 'is-unread'" @click="markRead(a)">
+            <header class="act-comment-head">
+              <span class="avatar avatar-xs" aria-hidden="true"><span x-text="a.initials"></span></span>
+              <b x-text="a.who"></b><span class="act-when" x-text="a.when"></span>
+              <span class="act-unread" x-show="a.unread" title="Unread"><span class="sr-only">Unread</span></span>
+              <a class="act-n" :href="`#activity-${a.n}`" x-text="`#${a.n}`" @click.stop></a>
+              <div class="dropdown" x-data="dropdown" @click.stop>
+                <button type="button" class="btn btn-ghost btn-icon btn-sm" x-bind="trigger" :aria-label="`Actions for comment #${a.n}`">{{icon "dots"}}</button>
+                <div class="menu menu-end" x-bind="menu" x-cloak>
+                  <button type="button" class="menu-item" role="menuitem" @click="quote(a)">{{icon "quote"}} Quote</button>
+                  <button type="button" class="menu-item" role="menuitem" @click="copyCommentLink(a)">{{icon "link"}} Copy link</button>
+                  <template x-if="a.mine"><button type="button" class="menu-item" role="menuitem" @click="editComment(a)">{{icon "pencil"}} Edit</button></template>
+                  <template x-if="a.mine"><button type="button" class="menu-item is-danger" role="menuitem" @click="deleteComment(a)">{{icon "trash"}} Delete</button></template>
+                </div>
+              </div>
+            </header>
+            <template x-if="editing !== a"><div class="act-text" x-html="rich(a.text)"></div></template>
+            <template x-if="editing === a">
+              <div class="act-edit" @click.stop>
+                <label class="sr-only" :for="`act-edit-${a.n}`">Edit comment</label>
+                <textarea class="textarea" rows="3" :id="`act-edit-${a.n}`" x-model="editDraft" x-init="$nextTick(() => $el.focus())" @keydown.ctrl.enter.prevent="saveEdit()" @keydown.escape.prevent.stop="editing = null"></textarea>
+                <div class="flex justify-end gap-2"><button type="button" class="btn btn-ghost btn-sm" @click="editing = null">Cancel</button><button type="button" class="btn btn-primary btn-sm" @click="saveEdit()">Save</button></div>
+              </div>
+            </template>
+            <footer class="act-comment-foot">
+              <button type="button" class="act-react" :class="a.mineReacted && 'is-on'" :aria-pressed="(!!a.mineReacted).toString()" @click.stop="react(a)" :aria-label="`Thumbs up${a.reactions?.['👍'] ? `, ${a.reactions['👍']}` : ''}`">
+                <span aria-hidden="true">👍</span><span class="num" x-show="a.reactions?.['👍']" x-text="a.reactions?.['👍']"></span>
+              </button>
+            </footer>
+          </article>
+        </template>
+        {{!-- Change group --}}
+        <template x-if="a.kind === 'change'">
+          <div class="act-change">
+            <p class="act-change-head">
+              <span class="avatar avatar-xs" aria-hidden="true"><span x-text="a.initials"></span></span>
+              <b x-text="a.who"></b><span class="act-when" x-text="a.when"></span>
+              <span class="act-n" x-text="`#${a.n}`"></span>
+            </p>
+            <ul class="act-change-lines">
+              <template x-for="(l, i) in a.changes" :key="i">
+                <li>
+                  <template x-if="l.text"><span x-text="l.text"></span></template>
+                  <template x-if="!l.text"><span><b x-text="l.field"></b> <template x-if="l.from"><span>changed from <s x-text="l.from"></s> to </span></template><template x-if="!l.from"><span>set to </span></template><span class="act-to" x-text="l.to"></span></span></template>
+                </li>
+              </template>
+            </ul>
+          </div>
+        </template>
+      </li>
+    </template>
+    <li class="act-empty" x-show="!feed.length" x-text="actFilter === 'comments' ? 'No comments yet. Start the conversation below.' : 'Nothing here yet.'"></li>
+  </ol>
+
+  {{!-- Editor --}}
+  <form class="act-editor" @submit.prevent="postComment()">
+    <div class="act-tools" role="toolbar" aria-label="Formatting">
+      <button type="button" class="btn btn-ghost btn-icon btn-sm" @click="fmt('bold')" aria-label="Bold" title="Bold">{{icon "bold"}}</button>
+      <button type="button" class="btn btn-ghost btn-icon btn-sm" @click="fmt('italic')" aria-label="Italic" title="Italic">{{icon "italic"}}</button>
+      <button type="button" class="btn btn-ghost btn-icon btn-sm" @click="fmt('code')" aria-label="Code" title="Code">{{icon "code"}}</button>
+      <button type="button" class="btn btn-ghost btn-icon btn-sm" @click="fmt('link')" aria-label="Link" title="Link">{{icon "link"}}</button>
+      <button type="button" class="btn btn-ghost btn-icon btn-sm" @click="fmt('list')" aria-label="Bulleted list" title="Bulleted list">{{icon "list"}}</button>
+      <button type="button" class="btn btn-ghost btn-icon btn-sm" @click="fmt('mention')" aria-label="Mention someone" title="Mention someone">{{icon "at"}}</button>
+    </div>
+    <div class="act-input">
+      <label class="sr-only" for="{{id}}-editor">Write a comment</label>
+      <textarea id="{{id}}-editor" class="textarea" rows="2" maxlength="2000" x-ref="editor" x-model="draft" placeholder="Comment, and type @ to notify someone"
+                @input="onDraftInput($event)" @click="onDraftInput($event)" @keydown="mentionKey($event)" @blur="setTimeout(() => (mention.open = false), 150)"
+                role="combobox" :aria-expanded="mention.open.toString()" aria-autocomplete="list" aria-controls="{{id}}-mentions"></textarea>
+      <ul class="menu act-mentions" id="{{id}}-mentions" role="listbox" x-show="mention.open && mentionItems.length" x-cloak>
+        <template x-for="(p, i) in mentionItems" :key="p.name">
+          <li role="option" class="menu-item" :class="i === mention.index && 'is-hover'" :aria-selected="(i === mention.index).toString()" @mousedown.prevent="pickMention(p)">
+            <span class="avatar avatar-xs" aria-hidden="true"><span x-text="p.initials"></span></span><span x-text="p.name"></span>
+          </li>
+        </template>
+      </ul>
+      <button type="submit" class="btn btn-primary btn-icon act-send" :disabled="!draft.trim()" aria-label="Send comment" title="Send (Ctrl + Enter)">{{icon "send"}}</button>
+    </div>
+  </form>
+</div>

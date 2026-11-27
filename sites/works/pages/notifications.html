@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en" data-module-fixed="tasks">
+<head>
+  {{> layouts/head title="Inbox · Notifications · BT24 Works"}}
+</head>
+<body class="app" x-data="appShell" :data-rail="rail" :data-nav="navOpen && 'open'">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:px-3 focus:py-2 focus:rounded-sm">Skip to content</a>
+  {{!-- Works · Notifications inbox (after OpenProject's notification centre). Left: reasons and unread by project.
+        Middle: notifications (Unread / All). Right: the selected task's activity, with reply, watch and mark as read.
+        People, projects and messages are illustrative. --}}
+  {{> works/rail}}
+  <div class="app-main">
+    <div class="app-header">{{> works/topbar}}</div>
+    <main id="main" class="app-content" tabindex="-1">
+      {{> works/crumbs page="Inbox" parent="Notifications" parentHref="notifications.html"}}
+      <div class="inbox" x-data="inbox" :class="selected && 'has-selection'">
+        <script type="application/json" data-inbox>{"items": [{"id": 1, "reason": "mentioned", "key": "WEB-2", "type": "story", "title": "Page content for the new website", "project": "Company Website", "status": "To-do", "tone": "neutral", "by": "Ishita Roy", "when": "2 minutes ago", "unread": true, "count": 1, "watching": true, "activity": [{"kind": "comment", "n": 8, "who": "Ishita Roy", "initials": "IR", "when": "27 Nov, 9:40 AM", "unread": true, "text": "@Arjun Mitra the hero copy reads well. Two notes:\n- shorten the second benefit line\n- link the **brand voice guide** from the outline", "reactions": {}}, {"kind": "change", "n": 7, "who": "Ishita Roy", "initials": "IR", "when": "27 Nov, 9:38 AM", "changes": [{"field": "Watcher", "to": "Ishita Roy"}]}, {"kind": "comment", "n": 6, "who": "Arjun Mitra", "initials": "AM", "when": "26 Nov, 6:02 PM", "mine": true, "text": "Pricing page draft is in. Home page sections next; @Ishita Roy can you review the hero copy?", "reactions": {"👍": 1}}]}, {"id": 2, "reason": "assignee", "key": "INT-27", "type": "task", "title": "AI assistant: context builder and prompt templates", "project": "Project Intake", "status": "To-do", "tone": "neutral", "by": "Sourav Ghosh", "when": "1 hour ago", "unread": true, "count": 1, "watching": true, "activity": [{"kind": "change", "n": 3, "who": "Sourav Ghosh", "initials": "SG", "when": "27 Nov, 8:55 AM", "changes": [{"field": "Assignee", "from": "Sourav Ghosh", "to": "Arjun Mitra"}, {"field": "Sprint", "from": "Backlog", "to": "November W4"}]}, {"kind": "comment", "n": 2, "who": "Sourav Ghosh", "initials": "SG", "when": "27 Nov, 8:54 AM", "text": "Handing this to you since the data model (INT-26) is yours. Prompt templates can reuse the intake questions.", "reactions": {}}, {"kind": "change", "n": 1, "who": "Sourav Ghosh", "initials": "SG", "when": "18 Nov", "changes": [{"text": "Created the task"}, {"field": "Estimate", "to": "24.00 h"}]}]}, {"id": 3, "reason": "watcher", "key": "PLG-22", "type": "bug", "title": "Settings screen loses changes on reload", "project": "Studio Plugin", "status": "QA", "tone": "info", "by": "Sourav Ghosh", "when": "3 hours ago", "unread": true, "count": 2, "watching": true, "activity": [{"kind": "change", "n": 5, "who": "Sourav Ghosh", "initials": "SG", "when": "27 Nov, 6:42 AM", "changes": [{"field": "Status", "from": "In progress", "to": "QA"}, {"field": "Priority", "from": "High", "to": "Highest"}]}, {"kind": "comment", "n": 4, "who": "Sourav Ghosh", "initials": "SG", "when": "27 Nov, 6:40 AM", "unread": true, "text": "Fixed: the form now saves before the page reloads. Steps to check are in the description.", "reactions": {}}]}, {"id": 4, "reason": "dateAlert", "key": "WEB-25", "type": "story", "title": "Faster design-to-development workflow (research)", "project": "Company Website", "status": "QA", "tone": "info", "by": "Works", "when": "Yesterday", "unread": true, "count": 1, "watching": true, "activity": [{"kind": "change", "n": 2, "who": "Works", "initials": "W", "when": "26 Nov, 12:00 AM", "changes": [{"text": "The due date (23 Nov) has passed and the task is not done"}]}]}, {"id": 5, "reason": "mentioned", "key": "CMS-405", "type": "task", "title": "Test new field types and write the docs", "project": "CMS Core", "status": "In progress", "tone": "accent", "by": "Priya Das", "when": "Yesterday", "unread": false, "count": 1, "watching": false, "activity": [{"kind": "comment", "n": 6, "who": "Priya Das", "initials": "PD", "when": "26 Nov, 4:15 PM", "text": "@Arjun Mitra docs for the relation field are ready to read. Over the estimate by 4 h; I added a note in the log.", "reactions": {"👍": 1}}]}, {"id": 6, "reason": "accountable", "key": "LS-4", "type": "story", "title": "UX and mock design", "project": "Laravel Support", "status": "In progress", "tone": "accent", "by": "Sourav Ghosh", "when": "2 days ago", "unread": false, "count": 1, "watching": true, "activity": [{"kind": "change", "n": 2, "who": "Sourav Ghosh", "initials": "SG", "when": "25 Nov, 3:30 PM", "changes": [{"field": "Accountable", "to": "Arjun Mitra"}]}]}, {"id": 7, "reason": "shared", "key": "INT-25", "type": "task", "title": "AI assistant: spec, UX flow and modal design", "project": "Project Intake", "status": "QA", "tone": "info", "by": "Priya Das", "when": "3 days ago", "unread": false, "count": 1, "watching": false, "activity": [{"kind": "change", "n": 4, "who": "Priya Das", "initials": "PD", "when": "24 Nov, 11:10 AM", "changes": [{"text": "Shared the task with you"}]}]}], "people": [{"name": "Arjun Mitra", "initials": "AM"}, {"name": "Sourav Ghosh", "initials": "SG"}, {"name": "Priya Das", "initials": "PD"}, {"name": "Ishita Roy", "initials": "IR"}]}</script>
+
+        {{!-- Left: reasons --}}
+        <nav class="inbox-nav" aria-label="Filter notifications">
+          <button type="button" class="inbox-nav-item is-inbox" :aria-pressed="(!reason && !project).toString()" @click="pick()">{{icon "inbox"}}<span>Inbox</span><span class="inbox-nav-n num" x-show="unreadTotal" x-text="unreadTotal"></span></button>
+          <p class="inbox-nav-title">Reason</p>
+          <ul>
+                <li><button type="button" class="inbox-nav-item" :aria-pressed="(reason === 'mentioned').toString()" @click="pick('mentioned')">{{icon "at"}}<span>Mentioned</span><span class="inbox-nav-n num" x-show="unreadBy('mentioned')" x-text="unreadBy('mentioned')"></span></button></li>
+                <li><button type="button" class="inbox-nav-item" :aria-pressed="(reason === 'assignee').toString()" @click="pick('assignee')">{{icon "user-check"}}<span>Assignee</span><span class="inbox-nav-n num" x-show="unreadBy('assignee')" x-text="unreadBy('assignee')"></span></button></li>
+                <li><button type="button" class="inbox-nav-item" :aria-pressed="(reason === 'accountable').toString()" @click="pick('accountable')">{{icon "user-star"}}<span>Accountable</span><span class="inbox-nav-n num" x-show="unreadBy('accountable')" x-text="unreadBy('accountable')"></span></button></li>
+                <li><button type="button" class="inbox-nav-item" :aria-pressed="(reason === 'watcher').toString()" @click="pick('watcher')">{{icon "eye"}}<span>Watcher</span><span class="inbox-nav-n num" x-show="unreadBy('watcher')" x-text="unreadBy('watcher')"></span></button></li>
+                <li><button type="button" class="inbox-nav-item" :aria-pressed="(reason === 'dateAlert').toString()" @click="pick('dateAlert')">{{icon "calendar-due"}}<span>Date alert</span><span class="inbox-nav-n num" x-show="unreadBy('dateAlert')" x-text="unreadBy('dateAlert')"></span></button></li>
+                <li><button type="button" class="inbox-nav-item" :aria-pressed="(reason === 'shared').toString()" @click="pick('shared')">{{icon "share"}}<span>Shared</span><span class="inbox-nav-n num" x-show="unreadBy('shared')" x-text="unreadBy('shared')"></span></button></li>
+          </ul>
+          <p class="inbox-nav-title" x-show="projects.length">Unread by project</p>
+          <ul>
+            <template x-for="p in projects" :key="p.name">
+              <li><button type="button" class="inbox-nav-item" :aria-pressed="(project === p.name).toString()" @click="pick('', p.name)"><span class="inbox-nav-proj" x-text="p.name"></span><span class="inbox-nav-n num" x-text="p.count"></span></button></li>
+            </template>
+          </ul>
+        </nav>
+
+        {{!-- Middle: the list --}}
+        <section class="inbox-list" aria-labelledby="inbox-h">
+          <header class="inbox-list-head">
+            <h1 id="inbox-h" class="inbox-title" x-text="project || (reason ? reasonLabel(reason) : 'Inbox')"></h1>
+            <div class="segmented segmented-sm" role="group" aria-label="Show">
+              <button type="button" :aria-pressed="(show === 'unread').toString()" @click="show = 'unread'">Unread</button>
+              <button type="button" :aria-pressed="(show === 'all').toString()" @click="show = 'all'">All</button>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm ml-auto" :disabled="!unreadTotal" @click="markAllRead()">{{icon "mail-opened"}}<span>Mark all as read</span></button>
+          </header>
+          <ul class="inbox-items">
+            <template x-for="n in list" :key="n.id">
+              <li class="inbox-item" :class="{ 'is-unread': n.unread, 'is-selected': selectedId === n.id }">
+                <button type="button" class="inbox-item-main" @click="open(n)" :aria-current="(selectedId === n.id).toString()">
+                  <span class="inbox-item-top">
+                    <span class="task-status" :data-tone="n.tone" x-text="n.status"></span>
+                    <span class="inbox-item-ref"><span class="type-id" x-text="n.key"></span> · <span x-text="n.project"></span></span>
+                    <span class="inbox-item-reason" x-text="reasonLabel(n.reason)"></span>
+                    <span class="inbox-item-count num" x-show="n.unread" x-text="n.count"></span>
+                  </span>
+                  <span class="inbox-item-title"><span class="task-type" :data-type="n.type" x-text="n.type"></span> <span x-text="n.title"></span></span>
+                  <span class="inbox-item-meta" x-text="`${n.when} by ${n.by}`"></span>
+                </button>
+                <button type="button" class="btn btn-ghost btn-icon btn-sm inbox-item-read" @click="toggleRead(n)" :aria-label="n.unread ? `Mark ${n.key} as read` : `Mark ${n.key} as unread`" :title="n.unread ? 'Mark as read' : 'Mark as unread'"><span x-show="n.unread">{{icon "mail-opened"}}</span><span x-show="!n.unread">{{icon "mail"}}</span></button>
+              </li>
+            </template>
+            <li class="state state-sm" x-show="!list.length">
+              <span class="state-mark" aria-hidden="true">{{icon "inbox"}}</span>
+              <p class="state-title" x-text="show === 'unread' ? 'All caught up' : 'Nothing here'"></p>
+              <p class="state-text" x-text="show === 'unread' ? 'No unread notifications for this filter.' : 'No notifications for this filter.'"></p>
+              <div class="state-actions"><button type="button" class="btn btn-secondary btn-sm" x-show="show === 'unread'" @click="show = 'all'">Show all</button></div>
+            </li>
+          </ul>
+        </section>
+
+        {{!-- Right: the selected task --}}
+        <section class="inbox-detail" aria-label="Notification details">
+          <template x-if="selected">
+            <div class="inbox-detail-inner">
+              <header class="inbox-detail-head">
+                <nav class="inbox-detail-tabs" aria-label="Task sections">
+                  <button type="button" class="btn btn-ghost btn-icon btn-sm inbox-back" @click="close()" aria-label="Back to the list">{{icon "arrow-left"}}</button>
+                  <a :href="'task.html'">Overview</a>
+                  <span class="is-current" aria-current="page">Activity <span class="task-tab-n num" x-text="commentCount"></span></span>
+                  <a :href="'task.html?tab=files'">Files</a>
+                  <a :href="'task.html?tab=relations'">Relations</a>
+                  <a :href="'task.html?tab=watchers'">Watchers</a>
+                </nav>
+                <a class="btn btn-ghost btn-icon btn-sm" href="task.html" aria-label="Open the task full page" title="Open full page">{{icon "arrows-maximize"}}</a>
+                <button type="button" class="btn btn-ghost btn-icon btn-sm" @click="close()" aria-label="Close" title="Close">{{icon "x"}}</button>
+              </header>
+              <div class="inbox-detail-title">
+                <p class="task-head-kicker"><span class="task-type" :data-type="selected.type" x-text="selected.type"></span><span class="type-id task-head-key" x-text="selected.key"></span><span class="task-status" :data-tone="selected.tone" x-text="selected.status"></span></p>
+                <h2><a href="task.html" x-text="selected.title"></a></h2>
+              </div>
+              <div class="inbox-detail-act">
+                {{> patterns/activity id="inbox-activity"}}
+              </div>
+              <footer class="inbox-detail-foot">
+                <button type="button" class="btn btn-secondary btn-sm" @click="toggleWatch(selected)"><span x-show="selected.watching">{{icon "eye-off"}}</span><span x-show="!selected.watching">{{icon "eye"}}</span><span x-text="selected.watching ? 'Unwatch' : 'Watch'"></span></button>
+                <button type="button" class="btn btn-secondary btn-sm" @click="toggleRead(selected)"><span x-show="selected.unread">{{icon "mail-opened"}}</span><span x-show="!selected.unread">{{icon "mail"}}</span><span x-text="selected.unread ? 'Mark as read' : 'Mark as unread'"></span></button>
+                <a class="btn btn-primary btn-sm ml-auto" href="task.html">{{icon "external-link"}}<span>Open task</span></a>
+              </footer>
+            </div>
+          </template>
+          <template x-if="!selected">
+            <div class="state inbox-empty">
+              <span class="state-mark" aria-hidden="true">{{icon "bell"}}</span>
+              <p class="state-title">Pick a notification</p>
+              <p class="state-text">Its task opens here, so you can read the activity and reply without leaving the inbox.</p>
+            </div>
+          </template>
+        </section>
+      </div>
+    </main>
+  </div>
+  {{> works/create-task}}
+  {{> components/toast-region}}
+</body>
+</html>

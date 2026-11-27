@@ -18,7 +18,30 @@ export default () => ({
 
   show(focusFirst = false) {
     this.open = true
+    this.place()
     if (focusFirst) this.focusWhenVisible(() => this.items()[0])
+  },
+
+  // Keep the menu on screen: shift it in from the left/right edge, and open it upward when there is
+  // no room below (but room above, clear of the sticky header). Runs once the menu is visible.
+  place(tries = 10) {
+    const m = this.$refs.menu
+    if (!m) return
+    if (m.offsetParent === null) {
+      if (tries > 0) requestAnimationFrame(() => this.place(tries - 1))
+      return
+    }
+    Object.assign(m.style, { marginLeft: '', top: '', bottom: '' })
+    const pad = 8
+    const head = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ds-topbar-h')) * 16 || 56
+    const r = m.getBoundingClientRect()
+    const vw = document.documentElement.clientWidth
+    if (r.right > vw - pad) m.style.marginLeft = `${-Math.min(r.right - (vw - pad), r.left - pad)}px`
+    else if (r.left < pad) m.style.marginLeft = `${pad - r.left}px`
+    const t = this.$refs.trigger?.getBoundingClientRect()
+    if (t && r.bottom > window.innerHeight - pad && t.top - head - pad > r.height + 4) {
+      Object.assign(m.style, { top: 'auto', bottom: 'calc(100% + 4px)' })
+    }
   },
 
   // x-show reveals the menu a frame after `open` flips (transition start), so
@@ -61,6 +84,7 @@ export default () => ({
     },
     '@keydown.up.prevent'() {
       this.open = true
+      this.place()
       this.focusWhenVisible(() => this.items().at(-1))
     },
     '@keydown.escape'() {

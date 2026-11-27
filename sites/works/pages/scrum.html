@@ -5,91 +5,374 @@
 </head>
 <body class="app" x-data="appShell" :data-rail="rail" :data-nav="navOpen && 'open'">
   <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:px-3 focus:py-2 focus:rounded-sm">Skip to content</a>
-  {{!-- Works · Daily scrum. Structure from the live Works app; people, projects and numbers are illustrative. --}}
+  {{!-- Works · Daily scrum. Structure from the live Works app (per person: task, note, spent, left; add task; share;
+        earlier days); people, projects and numbers are illustrative. One table grouped by person, styled like the task list. --}}
   {{> works/rail}}
   <div class="app-main">
     <div class="app-header">{{> works/topbar}}</div>
     <main id="main" class="app-content" tabindex="-1">
-      {{> works/crumbs page="Daily scrum" parent="Web team" parentHref="index.html"}}
-      {{> patterns/page-header title="Daily scrum" plain=true desc="What each person is working on today, with the time spent and left on each task."}}
+      <div x-data="scrum" class="scrum-page">
+        {{> works/scrum-data}}
+        {{> works/tasks-data}}
+        {{> works/crumbs page="Daily scrum" parent="Web team" parentHref="index.html"}}
+        {{> patterns/page-header title="Daily scrum" plain=true desc="Plan what each person works on today and save it for the team, then follow the hours as work is logged."}}
 
-      <div class="dash">
-        <section class="card scrum" aria-labelledby="h-scrum-today">
-          <div class="card-header">
-            <h2 id="h-scrum-today" class="card-title flex items-center gap-2">{{icon "calendar-event" class="text-accent-ink"}} Scrum · today</h2>
-            <div class="flex flex-wrap items-center gap-2">
-              {{> components/badge label="Submitted 10:23 AM" tone="success" dot="ok"}}
-              <button type="button" class="btn btn-secondary btn-sm" @click="toast({ title: 'Scrum link copied', message: 'Share it in Talk or by email', tone: 'success' })">{{icon "share"}}<span>Share</span></button>
+        {{!-- Day switcher + the actions for the screen on view --}}
+        <div class="scrum-bar">
+          <div class="scrum-day" role="group" aria-label="Choose the day">
+            <button type="button" class="btn btn-secondary btn-icon btn-sm" @click="older()" :disabled="at >= days.length - 1" aria-label="Earlier day">{{icon "chevron-left"}}</button>
+            <h2 class="scrum-day-label" aria-live="polite" x-text="day.label"></h2>
+            <button type="button" class="btn btn-secondary btn-icon btn-sm" @click="newer()" :disabled="at === 0" aria-label="Later day">{{icon "chevron-right"}}</button>
+            <button type="button" class="btn btn-ghost btn-sm" x-show="!isToday" x-cloak @click="at = 0">Back to today</button>
+          </div>
+          <span class="badge badge-warning" x-show="isDraft"><span class="sev sev-warning" aria-hidden="true"></span>Draft · not submitted</span>
+          <span class="badge badge-success" x-show="day.submitted" x-cloak><span class="sev sev-ok" aria-hidden="true"></span><span x-text="`Submitted ${day.submitted}`"></span></span>
+          <span class="scrum-readonly" x-show="!isToday" x-cloak>{{icon "lock"}}<span>Past days are read-only</span></span>
+          <div class="scrum-actions">
+            <button type="button" class="btn btn-ghost btn-sm" @click="share()">{{icon "link"}}<span>Copy link</span></button>
+            <button type="button" class="btn btn-ghost btn-sm" x-show="isToday && !isDraft" x-cloak @click="editPlan()">{{icon "pencil"}}<span>Edit plan</span></button>
+            <button type="button" class="btn btn-secondary btn-sm" x-show="isToday && !isDraft" x-cloak @click="openAdd()">{{icon "plus"}}<span>Add task</span></button>
+          </div>
+        </div>
+
+        {{!-- ═══ Draft: the planning sheet: tick tasks, estimate, note, Save ═══ --}}
+        <template x-if="isDraft">
+          <div class="scrum-page">
+            <div class="alert alert-info scrum-intro" x-show="!(sheetTried && sheetTotals.missing.length)">
+              {{icon "info-circle"}}
+              <div><p class="alert-title" x-text="reopenedFrom ? 'Editing today\'s scrum' : 'Plan today\'s scrum'"></p><p>Tick what each person works on today, give each task an estimate for today and a note (both required), then Save. The team sees the scrum once it's saved.</p></div>
+            </div>
+            <div class="alert alert-danger" role="alert" x-show="sheetTried && sheetTotals.missing.length" x-cloak>
+              {{icon "alert-circle"}}
+              <div><p class="alert-title" x-text="`${sheetTotals.missing.length} ${sheetTotals.missing.length === 1 ? 'ticked task is' : 'ticked tasks are'} missing details`"></p>
+                <p x-text="sheetTotals.missing.map((m) => `${m.key} (${first(m.person)}): ${m.what}`).join(' · ')"></p></div>
+            </div>
+
+            <dl class="today scrum-stats">
+              <div data-tone="accent">{{icon "clock" class="today-icon"}}<dt class="type-label">Hours planned</dt><dd><span class="num" x-text="h(sheetTotals.plan)"></span> <small>h</small></dd><p class="today-status num" x-text="`of ${h(target * sheetTotals.team)} h team capacity`"></p></div>
+              <div>{{icon "list-check" class="today-icon"}}<dt class="type-label">Tasks ticked</dt><dd class="num" x-text="sheetTotals.tasks"></dd><p class="today-status num" x-text="`${new Set(Object.keys(sheet).map((k) => task(k).project)).size} projects`"></p></div>
+              <div :data-tone="sheetTotals.waiting.length ? 'warning' : 'success'">{{icon "users" class="today-icon"}}<dt class="type-label">People planned</dt><dd><span class="num" x-text="sheetTotals.people"></span> <small class="num" x-text="`of ${sheetTotals.team}`"></small></dd><p class="today-status" x-text="sheetTotals.waiting.length ? `No plan yet: ${sheetTotals.waiting.map((p) => first(p)).join(', ')}` : 'Everyone has a plan'"></p></div>
+              <div :data-tone="sheetTotals.over ? 'warning' : null">{{icon "hourglass-high" class="today-icon"}}<dt class="type-label">Over a day</dt><dd class="num" x-text="sheetTotals.over"></dd><p class="today-status num" x-text="`people planned past ${target} h`"></p></div>
+            </dl>
+
+            <div class="sheet-tools">
+              <div class="tasks-search">{{icon "search"}}<input class="input input-sm" type="search" x-model="sheetQ" placeholder="Search key or title" aria-label="Search sprint tasks" /></div>
+              <span class="sheet-legend"><span class="sheet-yday">Yesterday</span> unfinished yesterday</span>
+            </div>
+
+            <div class="sheet is-rich">
+              <template x-for="g in sheetGroups" :key="g.kind + g.id">
+                <section class="sheet-group" :aria-label="g.label">
+                  <header class="sheet-head">
+                    <button type="button" class="sheet-toggle" @click="sheetFolded[g.id] = !sheetFolded[g.id]" :aria-expanded="(!sheetFolded[g.id]).toString()">
+                      {{icon "chevron-down" class="task-group-chev"}}
+                      <template x-if="g.kind === 'project'"><span class="task-swatch sheet-swatch" :data-slot="slot(g.id)" aria-hidden="true"></span></template>
+                      <template x-if="g.kind === 'person'"><span class="avatar avatar-sm" :class="!g.picked && 'avatar-neutral'" aria-hidden="true"><span x-text="initials(g.id)"></span></span></template>
+                      <span class="sheet-head-kind" x-text="g.kind === 'project' ? 'Project' : 'Person'"></span>
+                      <span class="scrum-person-name" x-text="g.label"></span>
+                      <span class="task-group-count num" x-text="`${g.picked} of ${g.total} ticked`"></span>
+                      <span class="sheet-noplan" x-show="g.kind === 'person' && !g.picked">No plan yet</span>
+                    </button>
+                    <button type="button" class="btn btn-ghost btn-sm" x-show="g.carry.length" @click="tickCarry(g)">{{icon "arrow-forward-up"}}<span x-text="`Tick yesterday's (${g.carry.length})`"></span></button>
+                    <span class="sheet-people" x-show="g.kind === 'project' && g.people.length" aria-label="People planned on this project">
+                      <template x-for="p in g.people" :key="p"><span class="avatar avatar-xs" :title="person(p)"><span x-text="initials(p)"></span></span></template>
+                    </span>
+                    <template x-if="g.kind === 'person'">
+                      <span class="scrum-meter" :class="g.plan > target && 'is-over'" :title="`${h(g.plan)} h planned of a ${target} h day`">
+                        <span class="scrum-meter-bar" aria-hidden="true"><i :style="{ width: `${Math.min(100, (g.plan / target) * 100)}%` }"></i></span>
+                        <span class="num"><b x-text="`${h(g.plan)} h`"></b><small x-text="` of ${target} h`"></small></span>
+                      </span>
+                    </template>
+                    <template x-if="g.kind === 'project'"><span class="sheet-planned num"><b x-text="`${h(g.plan)} h`"></b> planned</span></template>
+                  </header>
+                  <div class="sheet-body" x-show="!sheetFolded[g.id] || sheetQ">
+                    <div class="sheet-list" aria-hidden="true"><div class="sheet-cols"><span></span><span>Task</span><span>Who</span><span>Status</span><span></span><span>Progress</span><span>Today</span></div></div>
+                    <template x-for="sec in g.sections" :key="sec.project">
+                      <section class="sheet-sec" :aria-label="`${projectName(sec.project)}, ${person(g.id)}`">
+                        <h3 class="sheet-sub">
+                          <button type="button" class="sheet-sub-btn" @click="projFolded[`${g.id}:${sec.project}`] = !projFolded[`${g.id}:${sec.project}`]" :aria-expanded="(!projFolded[`${g.id}:${sec.project}`] || !!sheetQ).toString()" :aria-controls="`sheet-sec-${g.id}-${sec.project}`">
+                            {{icon "chevron-down" class="task-group-chev"}}
+                            <span class="task-swatch" :data-slot="slot(sec.project)" aria-hidden="true"></span>
+                            <span class="sheet-sub-name" x-text="projectName(sec.project)"></span>
+                            <span class="task-group-count num" x-text="`${sec.picked} of ${sec.total} ticked`"></span>
+                            <span class="sheet-sub-plan num" x-show="sec.plan" x-text="`${h(sec.plan)} h planned`"></span>
+                          </button>
+                        </h3>
+                        <ul class="sheet-list" :id="`sheet-sec-${g.id}-${sec.project}`" x-show="!projFolded[`${g.id}:${sec.project}`] || sheetQ">
+                          <template x-for="t in sec.tasks" :key="t.key">
+                            <li :class="{ 'is-ticked': sheetHas(t.key), 'is-invalid': sheetBadH(t.key) || sheetBadN(t.key), 'is-flash': flash === t.key }" :id="`sheet-row-${t.key}`">
+                              <div class="sheet-row">
+                                <input type="checkbox" class="checkbox" :id="`sheet-tick-${t.key}`" :checked="sheetHas(t.key)" @change="toggleTick(t)" />
+                                <span class="task-type" :data-type="t.type" x-text="t.type"></span>
+                                <div class="sheet-main">
+                                  <label class="sheet-title" :for="`sheet-tick-${t.key}`"><span class="task-key type-id" x-text="t.key"></span> <span x-text="t.title"></span><template x-if="yesterday.has(t.key)"><span class="sheet-yday">Yesterday</span></template></label>
+                                  <p class="sheet-meta">
+                                    <template x-if="t.epic"><span class="sheet-meta-item">{{icon "stack-2"}}<span x-text="t.epic"></span></span></template>
+                                    <template x-if="t.milestone"><span class="sheet-meta-item">{{icon "flag"}}<span x-text="t.milestone"></span></span></template>
+                                    <span class="sheet-meta-item num">{{icon "clock"}}<span x-text="`${h(progress(t).spent)} of ${h(progress(t).est)} h`"></span></span>
+                                    <a class="sheet-meta-link" href="task.html">Open task {{icon "external-link"}}</a>
+                                  </p>
+                                </div>
+                                {{!-- assignee: change it here; the row moves to that person --}}
+                                <div class="sheet-other">
+                                  <div class="dropdown task-edit" x-data="dropdown">
+                                      <button type="button" class="task-who task-who-btn" x-bind="trigger" :aria-label="`Assignee: ${person(t.assignee)}. Reassign ${t.key}`" :title="`${person(t.assignee)} · reassign`"><span class="avatar avatar-xs" aria-hidden="true"><span x-text="initials(t.assignee)"></span></span><span class="task-who-name" x-text="person(t.assignee)"></span>{{icon "chevron-down" class="task-edit-chev"}}</button>
+                                      <div class="menu task-edit-menu" x-bind="menu" x-cloak>
+                                        <p class="menu-label type-label" aria-hidden="true">Reassign to</p>
+                                        <template x-for="p in team" :key="p">
+                                          <button type="button" class="menu-item" role="menuitemradio" :aria-checked="(t.assignee === p).toString()" @click="setAssignee(t, p)"><span class="menu-check" aria-hidden="true"><span x-show="t.assignee === p">{{icon "check"}}</span></span><span class="avatar avatar-xs" aria-hidden="true"><span x-text="initials(p)"></span></span><span x-text="person(p)"></span></button>
+                                        </template>
+                                      </div>
+                                    </div>
+                                  
+                                </div>
+                                <div class="dropdown task-edit" x-data="dropdown">
+                                  <button type="button" class="task-status task-status-btn" :data-tone="status(t.key).tone" x-bind="trigger" :aria-label="`Status: ${status(t.key).label}. Change status of ${t.key}`"><span x-text="status(t.key).label"></span>{{icon "chevron-down" class="task-edit-chev"}}</button>
+                                  <div class="menu task-edit-menu" x-bind="menu" x-cloak>
+                                    <p class="menu-label type-label" aria-hidden="true">Move to</p>
+                                    <template x-for="o in statusOptions" :key="o.value">
+                                      <button type="button" class="menu-item" role="menuitemradio" :aria-checked="(t.status === o.value).toString()" @click="setTaskStatus(t, o.value)"><span class="menu-check" aria-hidden="true"><span x-show="t.status === o.value">{{icon "check"}}</span></span><span class="task-status" :data-tone="o.tone" x-text="o.label"></span></button>
+                                    </template>
+                                  </div>
+                                </div>
+                                <span class="task-prio" :data-priority="t.priority" :title="`${priorityLabel(t.priority)} priority`"><span x-show="t.priority === 'highest'">{{icon "chevrons-up"}}</span><span x-show="t.priority === 'high'">{{icon "arrow-up"}}</span><span x-show="t.priority === 'medium'">{{icon "equal"}}</span><span x-show="t.priority === 'low'">{{icon "arrow-down"}}</span><span class="sr-only" x-text="`${priorityLabel(t.priority)} priority`"></span></span>
+                                <span class="sheet-progress" :class="progress(t).over && 'is-over'" :title="`${h(progress(t).spent)} h spent of ${h(progress(t).est)} h estimated`">
+                                  <span class="scrum-meter-bar" aria-hidden="true"><i :style="{ width: `${progress(t).pct}%` }"></i></span>
+                                  <span class="num" x-text="taskLeft(t) < 0 ? `${h(-taskLeft(t))} h over` : `${h(taskLeft(t))} h left`"></span>
+                                </span>
+                                <span class="sheet-est">
+                                  <template x-if="sheetHas(t.key)">
+                                    <span class="input-group">
+                                      <input class="input input-sm num" type="number" min="0.25" max="24" step="0.25" inputmode="decimal" required :id="`sheet-plan-${t.key}`" x-model="sheet[t.key].plan" placeholder="0.0" :aria-label="`Estimate for today, hours, ${t.key}`" :aria-invalid="sheetBadH(t.key).toString()" />
+                                      <span class="trail" aria-hidden="true">h</span>
+                                    </span>
+                                  </template>
+                                </span>
+                              </div>
+                              <template x-if="sheetHas(t.key)">
+                                <div class="sheet-note">
+                                  <textarea class="textarea" rows="1" maxlength="300" required :id="`sheet-note-${t.key}`" x-model="sheet[t.key].note" placeholder="Note for today: what will you do on this task?" :aria-label="`Note for today, ${t.key}`" :aria-invalid="sheetBadN(t.key).toString()" :aria-describedby="(sheetBadH(t.key) || sheetBadN(t.key)) ? `sheet-err-${t.key}` : null"></textarea>
+                                  <p class="field-error" :id="`sheet-err-${t.key}`" x-show="sheetBadH(t.key) || sheetBadN(t.key)" x-text="[sheetBadH(t.key) && 'add the hours for today (0.25 to 24)', sheetBadN(t.key) && 'write a note'].filter(Boolean).join(' and ').replace(/^./, (c) => c.toUpperCase()) + '.'"></p>
+                                </div>
+                              </template>
+                            </li>
+                          </template>
+                        </ul>
+                      </section>
+                    </template>
+                    <p class="sheet-empty" x-show="!g.tasks.length">No open sprint tasks match</p>
+                  </div>
+                </section>
+              </template>
+            </div>
+
+            {{!-- Save bar: stays in view --}}
+            <div class="sheet-bar" role="region" aria-label="Save today's scrum">
+              <p class="num"><b x-text="`${sheetTotals.tasks} ${sheetTotals.tasks === 1 ? 'task' : 'tasks'}`"></b> · <span x-text="`${h(sheetTotals.plan)} h planned`"></span> · <span x-text="`${sheetTotals.people} of ${sheetTotals.team} people`"></span><span class="sheet-unsaved" x-show="sheetDirty" x-cloak> · unsaved changes</span></p>
+              <button type="button" class="btn btn-secondary" @click="cancelSheet()" :disabled="!sheetDirty && !reopenedFrom">Cancel</button>
+              <button type="button" class="btn btn-primary" @click="saveSheet()">{{icon "device-floppy"}}<span x-text="reopenedFrom ? 'Save changes' : 'Save scrum'"></span></button>
             </div>
           </div>
-          <div class="scrum-body">
-          <section class="scrum-person" aria-label="Arjun Mitra">
-            <header class="scrum-person-head">{{> components/avatar name="Arjun Mitra" initials="AM" size="sm"}}<b>Arjun Mitra</b><span class="badge num">8.50 h</span><span class="scrum-cols" aria-hidden="true"><span>Spent</span><span>Left</span></span></header>
-            <ul class="scrum-tasks">
-              <li class="scrum-task">
-                <div class="min-w-0"><p class="scrum-task-title"><a class="task-key type-id" href="task.html">WEB-24</a> <a class="task-title-link" href="task.html">November: scrum and discussion</a> </p><p class="scrum-note">Scrum and discussion</p></div>
-                {{> components/badge label="Ongoing" tone="accent"}}
-                <span class="num scrum-h">0.50</span>
-                <span class="num scrum-h task-hours is-over">-0.10</span>
-                <div class="dropdown" x-data="dropdown"><button type="button" class="btn btn-ghost btn-icon btn-sm" x-bind="trigger" aria-label="Actions for WEB-24">{{icon "dots"}}</button>
-                  <div class="menu menu-end" x-bind="menu" x-cloak><a class="menu-item" role="menuitem" href="task.html">{{icon "external-link"}} Open task</a><button type="button" class="menu-item" role="menuitem" @click="toast({ title: 'Edit the note', tone: 'info' })">{{icon "pencil"}} Edit note</button><button type="button" class="menu-item is-danger" role="menuitem" @click="toast({ title: 'WEB-24 removed from today', tone: 'info' })">{{icon "x"}} Remove from today</button></div></div>
-              </li>
-              <li class="scrum-task">
-                <div class="min-w-0"><p class="scrum-task-title"><a class="task-key type-id" href="task.html">INT-26</a> <a class="task-title-link" href="task.html">AI assistant: per-site context and data model</a> <span class="badge task-epic">AI assistant</span></p><p class="scrum-note">Context model done; starting the data layer</p></div>
-                {{> components/badge label="In progress" tone="accent"}}
-                <span class="num scrum-h">8.00</span>
-                <span class="num scrum-h task-hours">18.71</span>
-                <div class="dropdown" x-data="dropdown"><button type="button" class="btn btn-ghost btn-icon btn-sm" x-bind="trigger" aria-label="Actions for INT-26">{{icon "dots"}}</button>
-                  <div class="menu menu-end" x-bind="menu" x-cloak><a class="menu-item" role="menuitem" href="task.html">{{icon "external-link"}} Open task</a><button type="button" class="menu-item" role="menuitem" @click="toast({ title: 'Edit the note', tone: 'info' })">{{icon "pencil"}} Edit note</button><button type="button" class="menu-item is-danger" role="menuitem" @click="toast({ title: 'INT-26 removed from today', tone: 'info' })">{{icon "x"}} Remove from today</button></div></div>
-              </li>
-            </ul>
-          </section>
-          <section class="scrum-person" aria-label="Sourav Ghosh">
-            <header class="scrum-person-head">{{> components/avatar name="Sourav Ghosh" initials="SG" size="sm"}}<b>Sourav Ghosh</b><span class="badge num">7.75 h</span><span class="scrum-cols" aria-hidden="true"><span>Spent</span><span>Left</span></span></header>
-            <ul class="scrum-tasks">
-              <li class="scrum-task">
-                <div class="min-w-0"><p class="scrum-task-title"><a class="task-key type-id" href="task.html">PLG-21</a> <a class="task-title-link" href="task.html">Component library: card and hero blocks</a> </p><p class="scrum-note">Hero block variants</p></div>
-                {{> components/badge label="In progress" tone="accent"}}
-                <span class="num scrum-h">5.25</span>
-                <span class="num scrum-h task-hours">7.00</span>
-                <div class="dropdown" x-data="dropdown"><button type="button" class="btn btn-ghost btn-icon btn-sm" x-bind="trigger" aria-label="Actions for PLG-21">{{icon "dots"}}</button>
-                  <div class="menu menu-end" x-bind="menu" x-cloak><a class="menu-item" role="menuitem" href="task.html">{{icon "external-link"}} Open task</a><button type="button" class="menu-item" role="menuitem" @click="toast({ title: 'Edit the note', tone: 'info' })">{{icon "pencil"}} Edit note</button><button type="button" class="menu-item is-danger" role="menuitem" @click="toast({ title: 'PLG-21 removed from today', tone: 'info' })">{{icon "x"}} Remove from today</button></div></div>
-              </li>
-              <li class="scrum-task">
-                <div class="min-w-0"><p class="scrum-task-title"><a class="task-key type-id" href="task.html">LS-4</a> <a class="task-title-link" href="task.html">UX and mock design</a> </p><p class="scrum-note">Mobile mock-ups for review</p></div>
-                {{> components/badge label="In progress" tone="accent"}}
-                <span class="num scrum-h">2.50</span>
-                <span class="num scrum-h task-hours">11.50</span>
-                <div class="dropdown" x-data="dropdown"><button type="button" class="btn btn-ghost btn-icon btn-sm" x-bind="trigger" aria-label="Actions for LS-4">{{icon "dots"}}</button>
-                  <div class="menu menu-end" x-bind="menu" x-cloak><a class="menu-item" role="menuitem" href="task.html">{{icon "external-link"}} Open task</a><button type="button" class="menu-item" role="menuitem" @click="toast({ title: 'Edit the note', tone: 'info' })">{{icon "pencil"}} Edit note</button><button type="button" class="menu-item is-danger" role="menuitem" @click="toast({ title: 'LS-4 removed from today', tone: 'info' })">{{icon "x"}} Remove from today</button></div></div>
-              </li>
-            </ul>
-          </section>
-          <section class="scrum-person" aria-label="Priya Das">
-            <header class="scrum-person-head">{{> components/avatar name="Priya Das" initials="PD" size="sm"}}<b>Priya Das</b><span class="badge num">6.00 h</span><span class="scrum-cols" aria-hidden="true"><span>Spent</span><span>Left</span></span></header>
-            <ul class="scrum-tasks">
-              <li class="scrum-task">
-                <div class="min-w-0"><p class="scrum-task-title"><a class="task-key type-id" href="task.html">CMS-405</a> <a class="task-title-link" href="task.html">Test new field types and write the docs</a> </p><p class="scrum-note">Docs for the relation field</p></div>
-                {{> components/badge label="In progress" tone="accent"}}
-                <span class="num scrum-h">6.00</span>
-                <span class="num scrum-h task-hours is-over">-4.00</span>
-                <div class="dropdown" x-data="dropdown"><button type="button" class="btn btn-ghost btn-icon btn-sm" x-bind="trigger" aria-label="Actions for CMS-405">{{icon "dots"}}</button>
-                  <div class="menu menu-end" x-bind="menu" x-cloak><a class="menu-item" role="menuitem" href="task.html">{{icon "external-link"}} Open task</a><button type="button" class="menu-item" role="menuitem" @click="toast({ title: 'Edit the note', tone: 'info' })">{{icon "pencil"}} Edit note</button><button type="button" class="menu-item is-danger" role="menuitem" @click="toast({ title: 'CMS-405 removed from today', tone: 'info' })">{{icon "x"}} Remove from today</button></div></div>
-              </li>
-            </ul>
-          </section>
-          </div>
-          <div class="card-footer scrum-foot">
-            <p class="scrum-totals"><span>{{icon "clock"}}<b class="num">22.25 h</b> spent</span><span>{{icon "list-check"}}<b class="num">5</b> tasks</span><span>{{icon "users"}}<b class="num">3</b> people</span><span>{{icon "calendar"}}27 Nov 2026</span></p>
-            <button type="button" class="btn btn-primary" @click="toast({ title: 'Add a task to today', message: 'Pick from your sprint tasks', tone: 'info' })">{{icon "plus"}}<span>Add task</span></button>
-          </div>
-        </section>
+        </template>
 
-        {{#> components/accordion}}
-          {{#> components/accordion-item id="scrum-yesterday" title="Scrum · last working day" meta="26 Nov 2026 · 24.50 h · 6 tasks · 3 people"}}
-            <p>Arjun Mitra: INT-26 (3.89 h), INT-25 (1.64 h), WEB-24 (0.48 h). Sourav Ghosh: PLG-21 (6.00 h), PLG-22 (2.00 h). Priya Das: CMS-405 (6.00 h). Submitted 10:41 AM.</p>
-          {{/components/accordion-item}}
-        {{/components/accordion}}
+        {{!-- ═══ Submitted (and past days): follow the day ═══ --}}
+        <template x-if="!isDraft">
+          <div class="scrum-page">
+            <dl class="today scrum-stats">
+              <div data-tone="accent">{{icon "clock" class="today-icon"}}<dt class="type-label">Time spent</dt><dd><span class="num" x-text="h(totals.spent)"></span> <small>h</small></dd><p class="today-status num" x-text="`of ${h(totals.plan)} h planned`"></p></div>
+              <div>{{icon "list-check" class="today-icon"}}<dt class="type-label">Tasks worked on</dt><dd class="num" x-text="totals.tasks"></dd><p class="today-status num" x-text="`${new Set(day.entries.map((e) => task(e.key).project)).size} projects`"></p></div>
+              <div :data-tone="missing.length ? 'warning' : 'success'">{{icon "users" class="today-icon"}}<dt class="type-label">Updates posted</dt><dd><span class="num" x-text="totals.people"></span> <small class="num" x-text="`of ${totals.team}`"></small></dd><p class="today-status" x-text="missing.length ? `Waiting on ${missing.map((p) => first(p)).join(', ')}` : 'Everyone has posted'"></p></div>
+              <div :data-tone="day.entries.some((e) => left(e) < 0) ? 'danger' : null">{{icon "hourglass-high" class="today-icon"}}<dt class="type-label">Over estimate</dt><dd class="num" x-text="day.entries.filter((e) => left(e) < 0).length"></dd><p class="today-status">tasks past their estimate</p></div>
+            </dl>
+
+            <div class="scrum-layout">
+              <section class="tasks" aria-label="Scrum entries">
+                <div class="tasks-frame" x-show="day.entries.length">
+                  <table class="tasks-table scrum-table">
+                    <thead>
+                      <tr>
+                        <th scope="col" class="tc-key">ID</th>
+                        <th scope="col" class="tc-title">Task and note</th>
+                        <th scope="col" class="tc-project">Project</th>
+                        <th scope="col" class="tc-status">Status</th>
+                        <th scope="col" class="tc-plan num">Plan</th>
+                        <th scope="col" class="tc-spent num">Spent</th>
+                        <th scope="col" class="tc-left num" title="Hours left on the task: estimate − spent">Left</th>
+                        <th scope="col" class="tc-menu"><span class="sr-only">Actions</span></th>
+                      </tr>
+                    </thead>
+                    <template x-for="g in groups" :key="g.person">
+                      <tbody class="task-group-body">
+                        <tr class="task-group">
+                          <th colspan="8" scope="colgroup">
+                            <div class="scrum-person">
+                              <span class="avatar avatar-sm" aria-hidden="true"><span x-text="initials(g.person)"></span></span>
+                              <span class="scrum-person-name" x-text="person(g.person)"></span>
+                              <span class="task-group-count num" x-text="`${g.entries.length} ${g.entries.length === 1 ? 'task' : 'tasks'}`"></span>
+                              <button type="button" class="btn btn-ghost btn-sm scrum-person-add" x-show="isToday" @click="openAdd(g.person)" :aria-label="`Add a task for ${person(g.person)}`">{{icon "plus"}}<span>Add</span></button>
+                              <span class="scrum-meter" :class="g.spent > target && 'is-over'" :title="`${h(g.spent)} h spent of a ${target} h day`">
+                                <span class="scrum-meter-bar" aria-hidden="true"><i :style="{ width: `${Math.min(100, (g.spent / target) * 100)}%` }"></i></span>
+                                <span class="num"><b x-text="`${h(g.spent)} h`"></b><small x-text="` of ${target} h`"></small></span>
+                              </span>
+                            </div>
+                          </th>
+                        </tr>
+                        <template x-for="e in g.entries" :key="e.key">
+                          <tr class="task-row" :data-cat="task(e.key).status === 'done' ? 'done' : null">
+                            <td class="tc-key"><a class="task-key type-id" href="task.html" x-text="e.key"></a></td>
+                            <td class="tc-title">
+                              <a class="task-title" href="task.html" x-text="task(e.key).title"></a><template x-if="task(e.key).epic"><span class="task-epic" x-text="task(e.key).epic"></span></template>
+                              <template x-if="noteFor !== e">
+                                <p class="scrum-note" x-show="e.note">{{icon "message-2"}}<span x-text="e.note"></span></p>
+                              </template>
+                              <template x-if="noteFor === e">
+                                <div class="scrum-note-edit">
+                                  <label class="sr-only" :for="`note-${e.key}`">Note for today</label>
+                                  <textarea class="textarea" rows="2" :id="`note-${e.key}`" x-model="draft" maxlength="300" @keydown.ctrl.enter.prevent="saveNote()" @keydown.meta.enter.prevent="saveNote()" aria-describedby="note-hint" @keydown.escape.prevent.stop="noteFor = null"></textarea>
+                                  <div class="flex items-center gap-2"><button type="button" class="btn btn-primary btn-sm" @click="saveNote()">Save</button><button type="button" class="btn btn-ghost btn-sm" @click="noteFor = null">Cancel</button><span id="note-hint" class="type-caption text-ink-3">Ctrl + Enter saves</span></div>
+                                </div>
+                              </template>
+                            </td>
+                            <td class="tc-project"><span class="task-project" :title="projectName(task(e.key).project)"><span class="task-swatch" :data-slot="slot(task(e.key).project)" aria-hidden="true"></span><span x-text="projectName(task(e.key).project)"></span></span></td>
+                            <td class="tc-status">
+                              <template x-if="isToday">
+                                <div class="dropdown task-edit" x-data="dropdown">
+                                  <button type="button" class="task-status task-status-btn" :data-tone="status(e.key).tone" x-bind="trigger" :aria-label="`Status: ${status(e.key).label}. Change status of ${e.key}`"><span x-text="status(e.key).label"></span>{{icon "chevron-down" class="task-edit-chev"}}</button>
+                                  <div class="menu task-edit-menu" x-bind="menu" x-cloak>
+                                    <p class="menu-label type-label" aria-hidden="true">Move to</p>
+                                    <template x-for="o in statusOptions" :key="o.value">
+                                      <button type="button" class="menu-item" role="menuitemradio" :aria-checked="(task(e.key).status === o.value).toString()" @click="setStatus(e, o.value)"><span class="menu-check" aria-hidden="true"><span x-show="task(e.key).status === o.value">{{icon "check"}}</span></span><span class="task-status" :data-tone="o.tone" x-text="o.label"></span></button>
+                                    </template>
+                                  </div>
+                                </div>
+                              </template>
+                              <template x-if="!isToday"><span class="task-status" :data-tone="status(e.key).tone" x-text="status(e.key).label"></span></template>
+                            </td>
+                            <td class="tc-plan num"><span class="scrum-plan" x-text="planOf(e) ? `${h(planOf(e))} h` : '–'"></span></td>
+                            <td class="tc-spent num"><span class="scrum-h" :class="{ 'is-zero': !spentOf(e), 'is-over': planOf(e) && spentOf(e) > planOf(e) }" :title="planOf(e) && spentOf(e) > planOf(e) ? 'More than planned' : 'Spent today'" x-text="`${h(spentOf(e))} h`"></span></td>
+                            <td class="tc-left num"><span class="task-hours" :class="left(e) < 0 && 'is-over'" :title="left(e) < 0 ? 'Over the estimate' : 'Hours left'" x-text="`${h(left(e))} h`"></span></td>
+                            <td class="tc-menu">
+                              <div class="dropdown" x-data="dropdown">
+                                <button type="button" class="btn btn-ghost btn-icon btn-sm" x-bind="trigger" :aria-label="`Actions for ${e.key}`">{{icon "dots"}}</button>
+                                <div class="menu menu-end" x-bind="menu" x-cloak>
+                                  <a class="menu-item" role="menuitem" href="task.html">{{icon "external-link"}} Open task</a>
+                                  <a class="menu-item" role="menuitem" href="log-work.html">{{icon "clock-plus"}} Log work</a>
+                                  <template x-if="isToday"><button type="button" class="menu-item" role="menuitem" @click="editNote(e)">{{icon "pencil"}} Edit note</button></template>
+                                  <template x-if="isToday"><div class="menu-sep" role="separator"></div></template>
+                                  <template x-if="isToday"><button type="button" class="menu-item is-danger" role="menuitem" @click="remove(e)">{{icon "x"}} Remove from today</button></template>
+                                </div>
+                              </div>
+                            </td>
+                          </tr>
+                        </template>
+                      </tbody>
+                    </template>
+                  </table>
+                </div>
+                <div class="state" x-show="!day.entries.length" x-cloak>
+                  <span class="state-mark" aria-hidden="true">{{icon "calendar-off"}}</span>
+                  <p class="state-title">No scrum for this day</p>
+                  <p class="state-text">Nobody planned tasks on this day.</p>
+                </div>
+              </section>
+
+            </div>
+
+            {{!-- Work log, full width: every time entry behind the hours (the live app's "Work entry") --}}
+            <section class="scrum-log" aria-labelledby="h-scrum-log" x-show="day.log.length">
+              <div class="scrum-log-head">
+                <button type="button" class="scrum-log-toggle" @click="logOpen = !logOpen" :aria-expanded="logOpen.toString()" aria-controls="scrum-log-body">
+                  {{icon "chevron-down" class="task-group-chev"}}
+                  <span><span id="h-scrum-log" class="scrum-log-title">Work log</span><span class="scrum-log-sub num" x-text="`${day.log.length} time entries · ${h(day.log.reduce((s, l) => s + l.spent, 0))} h · ${day.label}`"></span></span>
+                </button>
+                <a class="btn btn-ghost btn-sm" href="log-work.html">{{icon "clock-plus"}}<span>Log work</span></a>
+              </div>
+              <div id="scrum-log-body" x-show="logOpen" x-collapse>
+                <table class="scrum-log-table">
+                  <thead><tr><th scope="col" class="sl-at">Time</th><th scope="col" class="sl-h num">Spent</th><th scope="col" class="sl-task">Task</th><th scope="col" class="sl-project">Project</th><th scope="col" class="sl-status">Status</th><th scope="col" class="sl-note">Work done</th></tr></thead>
+                  <template x-for="g in logGroups" :key="g.person">
+                    <tbody>
+                      <tr class="scrum-log-person"><th colspan="6" scope="colgroup"><div class="scrum-log-who"><span class="avatar avatar-xs" aria-hidden="true"><span x-text="initials(g.person)"></span></span><b x-text="person(g.person)"></b><span class="task-group-count num" x-text="`${g.items.length} ${g.items.length === 1 ? 'entry' : 'entries'}`"></span><span class="scrum-log-total num" x-text="`${h(g.spent)} h`"></span></div></th></tr>
+                      <template x-for="(l, i) in g.items" :key="i">
+                        <tr>
+                          <td class="sl-at num" x-text="l.at"></td>
+                          <td class="sl-h num" x-text="`${h(l.spent)} h`"></td>
+                          <td class="sl-task"><a class="task-key type-id" href="task.html" x-text="l.key"></a> <span x-text="task(l.key).title"></span></td>
+                          <td class="sl-project"><span class="task-project"><span class="task-swatch" :data-slot="slot(task(l.key).project)" aria-hidden="true"></span><span x-text="projectName(task(l.key).project)"></span></span></td>
+                          <td class="sl-status"><span class="task-status" :data-tone="status(l.key).tone" x-text="status(l.key).label"></span></td>
+                          <td class="sl-note" x-text="l.note"></td>
+                        </tr>
+                      </template>
+                    </tbody>
+                  </template>
+                </table>
+              </div>
+            </section>
+          </div>
+        </template>
+
+        {{!-- Share fallback: the clipboard was blocked, so show the link --}}
+        {{#> components/modal dialog="scrum-share" title="Share this scrum" desc="Copy the link and paste it in Talk or an email. It opens this day." noFooter=true}}
+          <div class="grid gap-3">
+            <label class="sr-only" for="scrum-share-url">Link to this scrum</label>
+            <div class="flex gap-2"><input id="scrum-share-url" class="input" type="text" readonly :value="shareUrl" @focus="$el.select()" /><button type="button" class="btn btn-primary" @click="copyShare()">{{icon "copy"}}<span>Copy</span></button></div>
+          </div>
+        {{/components/modal}}
+
+        {{!-- Add task: pick open sprint tasks, grouped by person (as in the live app) --}}
+        {{#> components/modal dialog="scrum-add" title="Add tasks to today's scrum" desc="Tick the sprint tasks for today, then give each an estimate for today and a note (both required)." size="xl" noFooter=true}}
+          <div class="grid gap-3">
+            <div class="tasks-search scrum-pick-search">{{icon "search"}}<input class="input" type="search" x-model="q" placeholder="Search key or title" aria-label="Search sprint tasks" /></div>
+            <div class="scrum-pick">
+              <template x-for="g in pickGroups" :key="g.person">
+                <section class="scrum-pick-group">
+                  <button type="button" class="scrum-pick-head" @click="folded[g.person] = !folded[g.person]" :aria-expanded="(!folded[g.person]).toString()">
+                    {{icon "chevron-down" class="task-group-chev"}}<span class="avatar avatar-xs" aria-hidden="true"><span x-text="initials(g.person)"></span></span>
+                    <b x-text="person(g.person)"></b><span class="task-group-count num" x-text="`${g.tasks.length} open`"></span>
+                    <span class="scrum-pick-n num" x-show="g.tasks.filter((t) => isPicked(t.key)).length" x-text="`${g.tasks.filter((t) => isPicked(t.key)).length} picked · ${h(pickPlan(g.person))} h`"></span>
+                  </button>
+                  <ul class="sheet-list" x-show="!folded[g.person] || q">
+                    <li class="sheet-cols" aria-hidden="true"><span></span><span>Task</span><span class="num">Left</span><span>Status</span><span></span><span>Today</span></li>
+                    <template x-for="t in g.tasks" :key="t.key">
+                      <li :class="{ 'is-ticked': picksHas(t.key), 'is-invalid': pickBadH(t.key) || pickBadN(t.key), 'is-on': onList(t) }">
+                        <div class="sheet-row">
+                          <input type="checkbox" class="checkbox" :id="`pick-tick-${t.key}`" :checked="picksHas(t.key) || onList(t)" :disabled="onList(t)" @change="togglePick(t)" />
+                          <label class="sheet-task" :for="`pick-tick-${t.key}`">
+                            <span class="task-type" :data-type="t.type" x-text="t.type"></span>
+                            <span class="sheet-title"><span class="task-key type-id" x-text="t.key"></span> <span x-text="t.title"></span><template x-if="onList(t)"><span class="scrum-pick-on">On today's list</span></template></span>
+                          </label>
+                          <span class="task-hours num sheet-left" :class="taskLeft(t) < 0 && 'is-over'" title="Hours left on the task" x-text="`${h(taskLeft(t))} h`"></span>
+                          <span class="task-status" :data-tone="status(t.key).tone" x-text="status(t.key).label"></span>
+                          <span class="task-prio" :data-priority="t.priority" :title="`${priorityLabel(t.priority)} priority`"><span x-show="t.priority === 'highest'">{{icon "chevrons-up"}}</span><span x-show="t.priority === 'high'">{{icon "arrow-up"}}</span><span x-show="t.priority === 'medium'">{{icon "equal"}}</span><span x-show="t.priority === 'low'">{{icon "arrow-down"}}</span><span class="sr-only" x-text="`${priorityLabel(t.priority)} priority`"></span></span>
+                          <span class="sheet-est">
+                            <template x-if="picksHas(t.key)">
+                              <span class="input-group">
+                                <input class="input input-sm num" type="number" min="0.25" max="24" step="0.25" inputmode="decimal" required :id="`pick-plan-${t.key}`" x-model="picks[t.key].plan" placeholder="0.0" :aria-label="`Estimate for today, hours, ${t.key}`" :aria-invalid="pickBadH(t.key).toString()" />
+                                <span class="trail" aria-hidden="true">h</span>
+                              </span>
+                            </template>
+                          </span>
+                        </div>
+                        <template x-if="picksHas(t.key)">
+                          <div class="sheet-note">
+                            <textarea class="textarea" rows="1" maxlength="300" required :id="`pick-note-${t.key}`" x-model="picks[t.key].note" placeholder="Note for today: what will you do on this task?" :aria-label="`Note for today, ${t.key}`" :aria-invalid="pickBadN(t.key).toString()" :aria-describedby="(pickBadH(t.key) || pickBadN(t.key)) ? `pick-err-${t.key}` : null"></textarea>
+                            <p class="field-error" :id="`pick-err-${t.key}`" x-show="pickBadH(t.key) || pickBadN(t.key)" x-text="[pickBadH(t.key) && 'add the hours for today (0.25 to 24)', pickBadN(t.key) && 'write a note'].filter(Boolean).join(' and ').replace(/^./, (c) => c.toUpperCase()) + '.'"></p>
+                          </div>
+                        </template>
+                      </li>
+                    </template>
+                  </ul>
+                </section>
+              </template>
+              <p class="state-text p-4" x-show="!pickGroups.length">No open sprint tasks match.</p>
+            </div>
+            <div class="scrum-pick-foot">
+              <p class="type-small text-ink-2 num" x-text="picked.length ? `${picked.length} selected · ${h(picked.reduce((s, k) => s + (Number(picks[k].plan) || 0), 0))} h estimated` : 'Nothing selected yet'"></p>
+              <button type="button" class="btn btn-secondary" @click="hide()">Cancel</button>
+              <button type="button" class="btn btn-primary" :disabled="!picked.length" @click="addPicked()">{{icon "plus"}}<span x-text="picked.length > 1 ? `Add ${picked.length} tasks` : 'Add task'"></span></button>
+            </div>
+          </div>
+        {{/components/modal}}
       </div>
     </main>
   </div>

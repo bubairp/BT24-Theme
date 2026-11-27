@@ -37,6 +37,10 @@ import splitBar from './components/splitBar'
 import calendar from './components/calendar'
 import taskList from './components/taskList'
 import widgetBoard from './components/widgetBoard'
+import scrum from './components/scrum'
+import taskDetail from './components/taskDetail'
+import inbox from './components/inbox'
+import tabScroller from './components/tabScroller'
 import appShell, { railSection } from './components/appShell'
 import detailPanel from './components/detailPanel'
 import kanban from './components/kanban'
@@ -76,6 +80,10 @@ export function register(A = Alpine) {
   A.data('calendar', calendar)
   A.data('taskList', taskList)
   A.data('widgetBoard', widgetBoard)
+  A.data('scrum', scrum)
+  A.data('taskDetail', taskDetail)
+  A.data('inbox', inbox)
+  A.data('tabScroller', tabScroller)
   // Patterns
   A.data('appShell', appShell)
   A.data('railSection', railSection)
