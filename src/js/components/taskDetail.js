@@ -23,6 +23,9 @@ export default () => {
     people: [],
     watchers: [],
     key: '',
+    title: '',
+    titleEditing: false,
+    titleDraft: '',
     v: {},
     options: {},
     labels: {},
@@ -50,6 +53,7 @@ export default () => {
       const d = JSON.parse(root.querySelector('script[data-task]')?.textContent ?? '{}')
       Object.assign(this, {
         key: d.key ?? '',
+        title: d.title ?? '',
         v: d.values ?? {},
         options: d.options ?? {},
         labels: d.labels ?? {},
@@ -160,6 +164,43 @@ export default () => {
     },
     selfAssign() {
       this.set('assignee', 'AM')
+    },
+
+    /* ── Inline title (subject) edit: click the title, Enter or blur saves, Esc cancels ── */
+    startTitle() {
+      this.titleDraft = this.title
+      this.titleEditing = true
+      this.$nextTick(() => {
+        const el = this.$refs.titleInput
+        el?.focus()
+        el?.select()
+      })
+    },
+    saveTitle() {
+      if (!this.titleEditing) return
+      const from = this.title
+      const next = this.titleDraft.trim()
+      this.titleEditing = false
+      if (!next || next === from) return
+      this.title = next
+      const line = this.logChange('Subject', from, next)
+      root.dispatchEvent(new CustomEvent('task-change', { detail: { field: 'title', from, to: next }, bubbles: true }))
+      window.toast?.({
+        title: 'Subject updated',
+        message: this.key,
+        tone: 'success',
+        action: {
+          label: 'Undo',
+          run: () => {
+            this.title = from
+            this.unlogChange(line)
+          },
+        },
+      })
+    },
+    cancelTitle() {
+      this.titleEditing = false
+      this.titleDraft = this.title
     },
 
     /* ── Watchers ───────────────────────────────────────────────────── */

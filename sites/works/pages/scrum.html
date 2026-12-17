@@ -26,10 +26,24 @@
             <button type="button" class="btn btn-ghost btn-sm" x-show="!isToday" x-cloak @click="at = 0">Back to today</button>
           </div>
           <span class="badge badge-warning" x-show="isDraft"><span class="sev sev-warning" aria-hidden="true"></span>Draft · not submitted</span>
-          <span class="badge badge-success" x-show="day.submitted" x-cloak><span class="sev sev-ok" aria-hidden="true"></span><span x-text="`Submitted ${day.submitted}`"></span></span>
+          <span class="badge badge-success scrum-submitted" x-show="day.submitted" x-cloak>{{icon "circle-check" filled=true}}<span x-text="`Submitted ${day.submitted}`"></span></span>
           <span class="scrum-readonly" x-show="!isToday" x-cloak>{{icon "lock"}}<span>Past days are read-only</span></span>
           <div class="scrum-actions">
-            <button type="button" class="btn btn-ghost btn-sm" @click="share()">{{icon "link"}}<span>Copy link</span></button>
+            {{!-- Share: a dropdown with the link to copy and ways to send it (our design take on the live app's Share button) --}}
+            <div class="dropdown" x-data="dropdown" x-show="!isDraft" x-cloak>
+              <button type="button" class="btn btn-secondary btn-sm" x-bind="trigger">{{icon "share-3"}}<span>Share</span>{{icon "chevron-down" class="btn-chev"}}</button>
+              <div class="menu menu-end scrum-share-menu" x-bind="menu" x-cloak>
+                <p class="menu-label type-label" aria-hidden="true">Share this scrum</p>
+                <div class="scrum-share-link">
+                  <input id="scrum-share-url" class="input input-sm" type="text" readonly :value="link" @focus="$el.select()" aria-label="Link to this scrum" />
+                  <button type="button" class="btn btn-primary btn-icon btn-sm" @click="copyLink()" aria-label="Copy link" title="Copy link">{{icon "copy"}}</button>
+                </div>
+                <div class="menu-sep" role="separator"></div>
+                <button type="button" class="menu-item" role="menuitem" @click="copyLink()">{{icon "link"}} Copy link</button>
+                <a class="menu-item" role="menuitem" href="../../talk/pages/index.html">{{icon "messages"}} Share in Talk</a>
+                <a class="menu-item" role="menuitem" :href="`mailto:?subject=${encodeURIComponent('Daily scrum · ' + day.label)}&body=${encodeURIComponent(link)}`">{{icon "mail"}} Email the link</a>
+              </div>
+            </div>
             <button type="button" class="btn btn-ghost btn-sm" x-show="isToday && !isDraft" x-cloak @click="editPlan()">{{icon "pencil"}}<span>Edit plan</span></button>
             <button type="button" class="btn btn-primary btn-sm" x-show="isToday && !isDraft" x-cloak @click="openAdd()">{{icon "plus"}}<span>Add task</span></button>
           </div>
@@ -311,14 +325,6 @@
             </section>
           </div>
         </template>
-
-        {{!-- Share fallback: the clipboard was blocked, so show the link --}}
-        {{#> components/modal dialog="scrum-share" title="Share this scrum" desc="Copy the link and paste it in Talk or an email. It opens this day." noFooter=true}}
-          <div class="grid gap-3">
-            <label class="sr-only" for="scrum-share-url">Link to this scrum</label>
-            <div class="flex gap-2"><input id="scrum-share-url" class="input" type="text" readonly :value="shareUrl" @focus="$el.select()" /><button type="button" class="btn btn-primary" @click="copyShare()">{{icon "copy"}}<span>Copy</span></button></div>
-          </div>
-        {{/components/modal}}
 
         {{!-- Add task: pick open sprint tasks, grouped by person (as in the live app) --}}
         {{#> components/modal dialog="scrum-add" title="Add tasks to today's scrum" desc="Tick the sprint tasks for today, then give each an estimate for today and a note (both required)." size="xl" noFooter=true}}

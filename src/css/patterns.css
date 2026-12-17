@@ -198,6 +198,30 @@
     background: var(--ds-danger); color: var(--ds-danger-fg); font-size: 0.5625rem; font-weight: 700; line-height: 0.9375rem; text-align: center;
     box-shadow: 0 0 0 2px var(--ds-surface); font-variant-numeric: tabular-nums;
   }
+  /* Notifications dropdown: a header, a scrollable list of recent items, and a link to the full inbox */
+  .app-notif-menu { width: min(22rem, calc(100vw - 1.5rem)); padding: 0; }
+  .app-notif-head { display: flex; align-items: center; gap: 0.5rem; padding: 0.625rem 0.5rem 0.625rem 0.875rem; border-bottom: 1px solid var(--ds-line); }
+  .app-notif-head > b { font-size: var(--text-small); font-weight: 600; }
+  .app-notif-unread { font-size: var(--text-caption); color: var(--ds-ink-3); }
+  .app-notif-clear { display: inline-flex; align-items: center; gap: 0.25rem; margin-left: auto; padding: 0.25rem 0.375rem; border-radius: var(--ds-radius-xs); font-size: var(--text-caption); font-weight: 500; color: var(--ds-accent-ink); cursor: pointer; }
+  .app-notif-clear .ti { width: 0.875rem; height: 0.875rem; }
+  .app-notif-clear:hover { background: var(--ds-accent-soft); }
+  .app-notif-list { max-height: min(24rem, 60vh); overflow-y: auto; overflow-x: hidden; }
+  .app-notif-item + .app-notif-item { border-top: 1px solid var(--ds-line); }
+  .app-notif-link { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.1875rem; padding: 0.625rem 0.875rem; text-decoration: none; color: inherit; }
+  .app-notif-link:hover, .app-notif-link:focus-visible { background: var(--ds-surface-2); outline: none; }
+  .app-notif-item.is-unread .app-notif-link { box-shadow: inset 0.1875rem 0 0 var(--ds-accent); }
+  .app-notif-row { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+  .app-notif-ref { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-caption); color: var(--ds-ink-3); }
+  .app-notif-when { margin-left: auto; flex: none; font-size: var(--text-caption); color: var(--ds-ink-3); }
+  .app-notif-title { display: flex; align-items: baseline; gap: 0.375rem; min-width: 0; font-size: var(--text-small); font-weight: 500; color: var(--ds-ink); }
+  .app-notif-title > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .app-notif-item.is-unread .app-notif-title { font-weight: 600; }
+  .app-notif-by { font-size: var(--text-caption); color: var(--ds-ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .app-notif-empty { padding: 1.25rem 0.875rem; text-align: center; font-size: var(--text-small); color: var(--ds-ink-3); }
+  .app-notif-all { display: flex; align-items: center; justify-content: center; gap: 0.375rem; padding: 0.625rem; border-top: 1px solid var(--ds-line); font-size: var(--text-small); font-weight: 500; color: var(--ds-accent-ink); text-decoration: none; }
+  .app-notif-all .ti { width: 1rem; height: 1rem; }
+  .app-notif-all:hover, .app-notif-all:focus-visible { background: var(--ds-surface-2); outline: none; }
   .app-user { display: inline-flex; align-items: center; gap: 0.5rem; height: 2.25rem; padding: 0 0.375rem; border-radius: var(--ds-radius-sm); }
   .app-user { transition: background-color var(--ds-dur-fast), box-shadow var(--ds-dur-fast); }
   /* Header controls hover in a light tint of the module colour */
@@ -219,6 +243,7 @@
   .app-team > .ti { position: absolute; left: 0.5rem; width: 1rem; height: 1rem; color: var(--ds-ink-3); pointer-events: none; }
   .app-team .select { padding-left: 1.875rem; min-width: 9rem; background-color: var(--ds-surface-2); }
   .app-actions { display: flex; align-items: center; gap: 0.25rem; margin-right: 0.5rem; padding-right: 0.75rem; border-right: 1px solid var(--ds-line); }
+  .app-more { display: none; }   /* an overflow menu; shown only when the header runs short of room (see below) */
   @media (max-width: 79.99rem) { .app-actions .btn > span { display: none; } .app-actions .btn { width: var(--ds-control-h-sm); padding: 0; } }
   @media (max-width: 47.99rem) { .app-team { display: none; } .app-actions { margin-right: 0; padding-right: 0.25rem; border-right: 0; } .app-actions .btn-ghost { display: none; } }
   /* Quick links to the other suite apps, where the breadcrumb would be. Their icons line up with the page edge. */
@@ -241,13 +266,12 @@
   .task-page, .scrum-page { --crumb-gap: 1.25rem; }
   .page-crumbs li:first-child .ti { width: 0.875rem; height: 0.875rem; margin-right: 0.25rem; vertical-align: -1px; }
   @media (max-width: 63.99rem) { .app-topbar { padding-inline: 0.75rem; gap: 0.5rem; } }
-  /* Tablets: quick links go icon-only (names stay for screen readers), then hide; the name shrinks to the avatar */
+  /* Small desktop / tablet: the quick app links and the secondary actions collapse into the More menu, and the user
+     shows as just the avatar, so the header never crowds. Wide screens keep everything inline. */
   @media (max-width: 79.99rem) {
-    .app-quick-link { padding-inline: 0.5rem; }
-    .app-quick-link > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  }
-  @media (max-width: 63.99rem) {
-    .app-quick:has(> .app-quick-link:nth-child(4)) { display: none; }
+    .app-more { display: inline-flex; }
+    .app-quick { display: none; }
+    .app-actions .btn-ghost { display: none; }
     .app-user-named .app-user-text, .app-user-named .app-user-chev { display: none; }
     .app-user-named { height: 2.25rem; padding: 0 0.375rem; margin-left: 0; }
   }
@@ -1092,6 +1116,13 @@
   .scrum-day-label { min-width: 10.5rem; text-align: center; font-size: var(--text-heading); font-weight: 600; }
   .scrum-readonly { display: inline-flex; align-items: center; gap: 0.375rem; font-size: var(--text-small); color: var(--ds-ink-3); }
   .scrum-readonly .ti { width: 1rem; height: 1rem; }
+  .scrum-submitted .ti { width: 0.875rem; height: 0.875rem; }
+  /* Share dropdown: a link to copy plus ways to send it */
+  .btn-chev { width: 0.875rem; height: 0.875rem; margin-left: -0.125rem; opacity: 0.6; }
+  .scrum-share-menu { width: min(20rem, calc(100vw - 1.5rem)); }
+  .scrum-share-link { display: flex; gap: 0.375rem; padding: 0.25rem 0.5rem 0.5rem; }
+  .scrum-share-link .input { flex: 1 1 auto; min-width: 0; }
+  .scrum-share-link .btn { flex: none; }
   .scrum-stats { margin: 0; }
   .scrum-layout { display: grid; gap: 1.25rem; align-items: start; min-width: 0; }
 
@@ -1750,6 +1781,24 @@
   .task-top-back { flex: none; }
   .task-top-title { flex: 1 1 20rem; min-width: 0; display: flex; align-items: baseline; gap: 0.625rem; font-size: 1.375rem; line-height: 1.875rem; font-weight: 600; }
   .task-top-title .task-type { font-size: 1rem; letter-spacing: 0.04em; flex: none; }
+  /* Inline subject edit: the title reads as text, becomes an input on click */
+  .task-top-name {
+    flex: 1 1 auto; min-width: 0; text-align: left; font: inherit; color: inherit; cursor: text;
+    padding: 0.0625rem 0.25rem; margin-inline: -0.25rem; border-radius: var(--ds-radius-xs); transition: background-color var(--ds-dur-fast);
+  }
+  .task-top-name:hover { background: var(--ds-surface-3); }
+  .task-top-name:focus-visible { outline: 2px solid var(--ds-ring); outline-offset: 1px; }
+  .task-top-edit { position: relative; flex: 1 1 auto; min-width: 0; display: flex; }
+  .task-top-input {
+    flex: 1 1 auto; min-width: 0; font: inherit; color: var(--ds-ink); padding: 0.0625rem 0.375rem;
+    background: var(--ds-surface); border: 1px solid var(--ds-accent); border-radius: var(--ds-radius-xs); box-shadow: 0 0 0 2px var(--ds-ring); outline: none;
+  }
+  /* Save / cancel float at the input's bottom-right, so editing doesn't widen the header row */
+  .task-top-edit-actions {
+    position: absolute; top: calc(100% + 0.375rem); right: 0; z-index: 5; display: flex; gap: 0.25rem;
+    padding: 0.25rem; background: var(--ds-surface); border: 1px solid var(--ds-line); border-radius: var(--ds-radius-sm); box-shadow: var(--ds-shadow-2);
+  }
+  .task-top-edit-actions .btn { flex: none; }
   .task-top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; margin-left: auto; }
   .task-top-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.875rem; margin-top: 0.375rem; padding: 0.5rem 0 0.75rem; border-bottom: 1px solid var(--ds-line); }
   .task-top-status {

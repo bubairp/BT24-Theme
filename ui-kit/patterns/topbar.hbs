@@ -46,7 +46,49 @@
       <span class="kbd" aria-hidden="true">Ctrl K</span>
     </form>
     {{/if}}
-    {{#if notificationsHref}}<a class="btn btn-ghost btn-icon app-icon-btn" href="{{notificationsHref}}" aria-label="Notifications{{#if notifications}}, {{notifications}} unread{{/if}}">{{icon "bell"}}{{#if notifications}}<span class="app-dot" aria-hidden="true">{{notifications}}</span>{{/if}}</a>{{else}}<button type="button" class="btn btn-ghost btn-icon app-icon-btn" aria-label="Notifications{{#if notifications}}, {{notifications}} unread{{/if}}">{{icon "bell"}}{{#if notifications}}<span class="app-dot" aria-hidden="true">{{notifications}}</span>{{/if}}</button>{{/if}}
+    {{#if links}}
+    {{!-- Overflow menu: on small desktops / tablets the quick app links and secondary actions collapse in here so the
+          header never crowds. Hidden on wide screens (everything shows inline) and on phones (the rail carries apps). --}}
+    <div class="dropdown app-more" x-data="dropdown">
+      <button type="button" class="btn btn-ghost btn-icon app-icon-btn" x-bind="trigger" aria-label="More">{{icon "dots"}}</button>
+      <div class="menu menu-end" x-bind="menu" x-cloak>
+        {{#if actions}}{{#each (list actions)}}{{#unless @first}}<a class="menu-item" role="menuitem" href="{{href}}"
+           @click="if ($el.getAttribute('href').startsWith('#dialog:')) { $event.preventDefault(); $dispatch('dialog:open', $el.getAttribute('href').slice(8)) }">{{#if icon}}{{icon this.icon}}{{/if}} {{label}}</a>{{/unless}}{{/each}}
+        <div class="menu-sep" role="separator"></div>{{/if}}
+        <p class="menu-label type-label" aria-hidden="true">Apps</p>
+        {{#each (list links)}}<a class="menu-item" role="menuitem" href="{{href}}">{{#if icon}}{{icon this.icon}}{{/if}} {{label}}</a>{{/each}}
+      </div>
+    </div>
+    {{/if}}
+    {{#if notificationsHref}}
+    {{!-- Notifications: a dropdown of recent items (illustrative) with a link to the full inbox. The badge and the
+          list share one scope, so "Mark all read" clears both. --}}
+    <div class="app-notif" x-data="{ notifs: [{ key: 'WEB-2', project: 'Company Website', type: 'story', title: 'Page content for the new website', status: 'To-do', tone: 'neutral', reason: 'Mentioned you', who: 'Ishita Roy', when: '2 min', unread: true }, { key: 'INT-27', project: 'Project Intake', type: 'task', title: 'AI assistant: context builder and prompt templates', status: 'To-do', tone: 'neutral', reason: 'Assigned to you', who: 'Sourav Ghosh', when: '1 h', unread: true }, { key: 'PLG-22', project: 'Studio Plugin', type: 'bug', title: 'Settings screen loses changes on reload', status: 'QA', tone: 'info', reason: 'Watching', who: 'Sourav Ghosh', when: '3 h', unread: true }, { key: 'WEB-25', project: 'Company Website', type: 'story', title: 'Faster design-to-development workflow', status: 'QA', tone: 'info', reason: 'Date alert', who: 'Works', when: '1 d', unread: true }], get unread() { return this.notifs.filter((n) => n.unread).length }, markAllRead() { this.notifs.forEach((n) => (n.unread = false)) } }">
+      <div class="dropdown" x-data="dropdown">
+        <button type="button" class="btn btn-ghost btn-icon app-icon-btn" x-bind="trigger" :aria-label="`Notifications${unread ? `, ${unread} unread` : ''}`">{{icon "bell"}}<span class="app-dot" aria-hidden="true" x-show="unread" x-text="unread"></span></button>
+        <div class="menu menu-end app-notif-menu" x-bind="menu" x-cloak>
+          <div class="app-notif-head">
+            <b>Notifications</b>
+            <span class="app-notif-unread num" x-show="unread" x-text="`${unread} unread`"></span>
+            <button type="button" class="app-notif-clear" @click="markAllRead()" x-show="unread" x-cloak>{{icon "mail-opened"}}<span>Mark all read</span></button>
+          </div>
+          <ul class="app-notif-list">
+            <template x-for="n in notifs" :key="n.key">
+              <li class="app-notif-item" :class="n.unread && 'is-unread'">
+                <a class="app-notif-link" role="menuitem" href="{{notificationsHref}}">
+                  <span class="app-notif-row"><span class="task-status" :data-tone="n.tone" x-text="n.status"></span><span class="app-notif-ref"><span class="type-id" x-text="n.key"></span> · <span x-text="n.reason"></span></span><span class="app-notif-when num" x-text="n.when"></span></span>
+                  <span class="app-notif-title"><span class="task-type" :data-type="n.type" x-text="n.type"></span> <span x-text="n.title"></span></span>
+                  <span class="app-notif-by" x-text="`${n.project} · ${n.who}`"></span>
+                </a>
+              </li>
+            </template>
+            <li class="app-notif-empty" x-show="!notifs.length" x-cloak>You're all caught up.</li>
+          </ul>
+          <a class="app-notif-all" role="menuitem" href="{{notificationsHref}}">See all notifications {{icon "arrow-right"}}</a>
+        </div>
+      </div>
+    </div>
+    {{else}}<button type="button" class="btn btn-ghost btn-icon app-icon-btn" aria-label="Notifications{{#if notifications}}, {{notifications}} unread{{/if}}">{{icon "bell"}}{{#if notifications}}<span class="app-dot" aria-hidden="true">{{notifications}}</span>{{/if}}</button>{{/if}}
     <button type="button" class="btn btn-ghost btn-icon" @click="$store.ui.toggleTheme()" :aria-label="$store.ui.resolvedTheme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'">
       <span x-show="$store.ui.resolvedTheme !== 'dark'">{{icon "moon"}}</span><span x-show="$store.ui.resolvedTheme === 'dark'" x-cloak>{{icon "sun"}}</span>
     </button>

@@ -19,7 +19,7 @@
  *     reopens the sheet (Cancel there returns unchanged).
  * Past days are read-only. "Add task" is a checklist of open sprint tasks by person; ticking one asks for the
  * estimate for today and a note (both required).
- * Share copies a link to the day on screen (?day=YYYY-MM-DD); if the clipboard is blocked, a dialog shows it.
+ * Share is a dropdown with the link to the day on screen (?day=YYYY-MM-DD) to copy, or send in Talk or by email.
  * Events: scrum-change { action, entry | day } for a backend to save.
  */
 const STATUS = {
@@ -56,7 +56,6 @@ export default () => {
     picks: {},
     pickTried: false,
     folded: {},
-    shareUrl: '',
     // Planning sheet (draft): key → { person, plan, note }
     sheet: {},
     sheetSaved: '{}',
@@ -498,24 +497,17 @@ export default () => {
       else u.searchParams.set('day', this.day.date)
       return u.toString()
     },
-    async share() {
-      this.shareUrl = this.link
+    /** Copy the link to the day on screen. If the clipboard is blocked, select the field so it can be copied by hand. */
+    async copyLink() {
       try {
-        await navigator.clipboard.writeText(this.shareUrl)
+        await navigator.clipboard.writeText(this.link)
         window.toast?.({ title: 'Link copied', message: `Daily scrum · ${this.day.label}. Paste it in Talk or an email.`, tone: 'success' })
       } catch {
-        // Clipboard blocked (http, permissions): show the link to copy by hand
-        this.$dispatch('dialog:open', 'scrum-share')
-        setTimeout(() => document.getElementById('scrum-share-url')?.select(), 250)
-      }
-    },
-    async copyShare() {
-      try {
-        await navigator.clipboard.writeText(this.shareUrl)
-        window.toast?.({ title: 'Link copied', tone: 'success' })
-        this.$dispatch('dialog:close', 'scrum-share')
-      } catch {
-        document.getElementById('scrum-share-url')?.select()
+        const el = document.getElementById('scrum-share-url')
+        if (el) {
+          el.focus()
+          el.select()
+        }
         window.toast?.({ title: 'Press Ctrl+C to copy', message: 'The link is selected.', tone: 'info' })
       }
     },
