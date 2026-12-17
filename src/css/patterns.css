@@ -674,16 +674,38 @@
   }
   :is(.task-status, .tasks-chip, .task-dot)[data-tone="success"] { --tone: var(--ds-success); --tone-bg: var(--ds-success-soft); --tone-ink: var(--ds-success-ink); }
 
-  /* The table */
+  /* The list: a CSS grid with ARIA table roles — not an HTML table. Every row repeats --tpl so columns line up;
+     hiding a column zeroes its track in every row at once (the job table-layout: fixed used to do). */
   .tasks-frame { min-width: 0; background: var(--ds-surface); border: 1px solid var(--ds-line); border-radius: var(--ds-radius-md); }
-  .tasks-table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; font-size: var(--text-small); }
-  .tasks-table th, .tasks-table td { padding: 0 0.5rem; text-align: left; vertical-align: middle; font-weight: inherit; }
-  .tasks-table thead th {
+  .tasks-grid {
+    --col-menu: 2.75rem;
+    /* Named lines so every cell is pinned to its own column: a missing checkbox cell or a hidden column just
+       leaves an empty (0-width) track instead of shifting the cells after it. */
+    --tpl: [check] var(--col-check, 0rem) [type] var(--col-type, 5rem) [key] var(--col-key, 6rem) [title] minmax(0, 1fr)
+           [project] var(--col-project, 11rem) [status] var(--col-status, 7.75rem) [assignee] var(--col-assignee, 10.75rem)
+           [prio] var(--col-prio, 6.75rem) [left] var(--col-left, 5.5rem) [menu] var(--col-menu) [end];
+    display: block; font-size: var(--text-small);
+  }
+  .tasks-head, .tasks-body, .task-line, .task-group-body { display: contents; }
+  .tasks-hrow, .task-row { display: grid; grid-template-columns: var(--tpl); align-items: center; }
+  .tasks-hrow > [role="columnheader"], .task-row > [role="cell"] { min-width: 0; padding: 0 0.5rem; }
+  .tasks-hrow > :first-child, .task-row > :first-child { padding-left: 1rem; }
+  .tc-check { grid-column: check; }
+  .tc-type { grid-column: type; }
+  .tc-key { grid-column: key; }
+  .tc-title { grid-column: title; }
+  .tc-project { grid-column: project; }
+  .tc-status { grid-column: status; }
+  .tc-assignee { grid-column: assignee; }
+  .tc-prio { grid-column: prio; }
+  .tc-left { grid-column: left; }
+  .tc-menu { grid-column: menu; }
+  /* header row */
+  .tasks-hrow {
     position: sticky; top: var(--ds-topbar-h); z-index: 2; height: 2.25rem; background: var(--ds-surface-2);
     border-bottom: 1px solid var(--ds-line-strong); font-size: var(--text-caption); font-weight: 600; color: var(--ds-ink-2); white-space: nowrap;
+    border-radius: calc(var(--ds-radius-md) - 1px) calc(var(--ds-radius-md) - 1px) 0 0;
   }
-  .tasks-table thead th:first-child { border-top-left-radius: calc(var(--ds-radius-md) - 1px); padding-left: 1rem; }
-  .tasks-table thead th:last-child { border-top-right-radius: calc(var(--ds-radius-md) - 1px); }
   .tasks-sort { display: inline-flex; align-items: center; gap: 0.25rem; height: 1.75rem; margin-inline: -0.25rem; padding: 0 0.25rem; border-radius: var(--ds-radius-xs); font: inherit; color: inherit; cursor: pointer; }
   .tasks-sort:hover { background: var(--ds-surface-3); color: var(--ds-ink); }
   .tc-left .tasks-sort { flex-direction: row-reverse; }
@@ -693,44 +715,38 @@
   .tasks-sort-icon[data-dir="1"], .tasks-sort-icon[data-dir="-1"] { opacity: 1 !important; color: var(--ds-accent-ink); }
   .tasks-sort-icon[data-dir="-1"] { rotate: 180deg; }
 
-  /* column widths */
-  .tc-check { width: 2.5rem; }
-  .tc-type { width: var(--col-type, 5rem); }
-  .tc-key { width: var(--col-key, 6rem); }
-  .tc-project { width: var(--col-project, 11rem); }
-  .tc-status { width: var(--col-status, 7.75rem); }
-  .tc-assignee { width: var(--col-assignee, 10.75rem); }
-  .tc-prio { width: var(--col-prio, 6.75rem); }
-  .tc-left { width: var(--col-left, 5.5rem); }
-  .tc-menu { width: 2.75rem; }
-  .tasks-table td.tc-menu { padding: 0 0.25rem; }
-  .tasks-table .tc-check + .tc-type { padding-left: 0.25rem; }
+  .tc-menu { justify-self: end; }
+  .task-row > .tc-menu { padding-inline: 0.25rem; }
   /* Column alignment (a page designer sets --al-<col>; Left defaults to right) */
-  .tasks-table .tc-type { text-align: var(--al-type, left); }
-  .tasks-table .tc-key { text-align: var(--al-key, left); }
-  .tasks-table .tc-title { text-align: var(--al-title, left); }
-  .tasks-table .tc-project { text-align: var(--al-project, left); }
-  .tasks-table .tc-status { text-align: var(--al-status, left); }
-  .tasks-table .tc-assignee { text-align: var(--al-assignee, left); }
-  .tasks-table .tc-prio { text-align: var(--al-prio, left); }
-  .tasks-table .tc-left { text-align: var(--al-left, right); }
-  .tasks-table thead th { position: sticky; }
-  .col-resize { display: none; }
+  .tasks-grid .tc-type { text-align: var(--al-type, left); }
+  .tasks-grid .tc-key { text-align: var(--al-key, left); }
+  .tasks-grid .tc-title { text-align: var(--al-title, left); }
+  .tasks-grid .tc-project { text-align: var(--al-project, left); }
+  .tasks-grid .tc-status { text-align: var(--al-status, left); }
+  .tasks-grid .tc-assignee { text-align: var(--al-assignee, left); }
+  .tasks-grid .tc-prio { text-align: var(--al-prio, left); }
+  .tasks-grid .tc-left { text-align: var(--al-left, right); }
 
-  .tasks-table td:first-child { padding-left: 1rem; }
+  /* Hide a column: collapse its track everywhere and drop its cells (header + rows stay aligned) */
+  .tasks[data-hide~="type"] .tasks-grid { --col-type: 0rem; }
+  .tasks[data-hide~="project"] .tasks-grid { --col-project: 0rem; }
+  .tasks[data-hide~="assignee"] .tasks-grid { --col-assignee: 0rem; }
+  .tasks[data-hide~="priority"] .tasks-grid { --col-prio: 0rem; }
+  .tasks[data-hide~="left"] .tasks-grid { --col-left: 0rem; }
   .tasks[data-hide~="type"] .tc-type, .tasks[data-hide~="project"] .tc-project, .tasks[data-hide~="assignee"] .tc-assignee,
   .tasks[data-hide~="priority"] .tc-prio, .tasks[data-hide~="left"] .tc-left { display: none; }
 
-  /* group heading */
-  .task-group th { position: sticky; top: calc(var(--ds-topbar-h) + 2.25rem); z-index: 1; padding: 0; background: var(--ds-surface-2); border-top: 1px solid var(--ds-line); }
-  .task-group-body:first-of-type .task-group th { border-top: 0; }
+  /* group heading: a full-width row */
+  .task-group { position: sticky; top: calc(var(--ds-topbar-h) + 2.25rem); z-index: 1; background: var(--ds-surface-2); border-top: 1px solid var(--ds-line); }
+  .task-line:first-child .task-group { border-top: 0; }
+  .task-group-cell { display: block; }
   .task-group-btn {
     display: flex; align-items: center; gap: 0.5rem; width: 100%; min-height: 2.75rem; padding: 0.375rem 1rem; text-align: left;
     font: inherit; color: var(--ds-ink); cursor: pointer; transition: background-color var(--ds-dur-fast);
   }
   .task-group-btn:hover { background: var(--ds-surface-3); }
   .task-group[data-depth="1"] .task-group-btn { padding-left: 2rem; background: var(--ds-surface); }
-  .task-group[data-depth="1"] th { position: static; background: var(--ds-surface); }
+  .task-group[data-depth="1"] { position: static; background: var(--ds-surface); }
   .task-group-chev { width: 1rem; height: 1rem; flex: none; color: var(--ds-ink-3); transition: rotate var(--ds-dur-base) var(--ds-ease-out); }
   .task-group-btn[aria-expanded="false"] .task-group-chev { rotate: -90deg; }
   .task-group-kind { font-size: var(--text-caption); color: var(--ds-ink-3); }
@@ -762,12 +778,10 @@
   .task-swatch[data-slot="6"] { background: var(--ds-chart-6); }
 
   /* task row */
-  .task-row td { height: var(--ds-row-h); border-top: 1px solid var(--ds-line); }
-  .task-group-body + .task-body .task-row td { border-top-color: var(--ds-line); }
-  .task-row:hover td { background: var(--ds-surface-2); }
-  .task-row.is-selected td { background: var(--ds-accent-soft); }
-  .tasks-table tbody:last-of-type tr > :first-child { border-bottom-left-radius: calc(var(--ds-radius-md) - 1px); }
-  .tasks-table tbody:last-of-type tr > :last-child { border-bottom-right-radius: calc(var(--ds-radius-md) - 1px); }
+  .task-row { min-height: var(--ds-row-h); border-top: 1px solid var(--ds-line); }
+  .task-row:hover { background: var(--ds-surface-2); }
+  .task-row.is-selected { background: var(--ds-accent-soft); }
+  .task-line:last-child .task-row { border-radius: 0 0 calc(var(--ds-radius-md) - 1px) calc(var(--ds-radius-md) - 1px); }
   .task-type { font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ds-accent-ink); }
   .task-type[data-type="bug"] { color: var(--ds-danger-ink); }
   .task-type[data-type="story"] { color: var(--ds-success-ink); }
@@ -826,36 +840,34 @@
   .task-projects-hours { font-size: var(--text-small); font-weight: 600; text-align: right; white-space: nowrap; }
   .task-projects-hours small { display: block; font-size: var(--text-caption); font-weight: 400; color: var(--ds-ink-3); }
 
-  /* Medium widths: avatar-only assignee, icon-only priority */
+  /* Medium widths: avatar-only assignee, icon-only priority (narrow the grid tracks) */
   @container tasks (max-width: 72rem) {
-    .tc-assignee { width: var(--col-assignee, 4.5rem); }
-    .tc-prio { width: var(--col-prio, 3.25rem); }
-    .tc-project { width: var(--col-project, 9.5rem); }
+    .tasks-grid { --col-assignee: 4.5rem; --col-prio: 3.25rem; --col-project: 9.5rem; }
     .task-who-name, .task-prio-label { display: none; }
   }
 
-  /* Narrow: each task is a card — type · ID · project / subject / status · priority · assignee · left */
+  /* Narrow: each task is a card — type · ID · project / subject / status · priority · assignee · left.
+     The row drops out of the grid and becomes a flex-wrap card; the header row is hidden. */
   @container tasks (max-width: 56rem) {
     .tasks-groupby { margin-left: 0; }
     .tasks-filters .select { flex: 1 1 8rem; }
     .tasks-count { width: 100%; margin-left: 0; }
-    .tasks-table, .tasks-table tbody, .tasks-table tr, .tasks-table th, .tasks-table td { display: block; }
-    .tasks-table thead { display: none; }
-    .task-group th { top: var(--ds-topbar-h); }
+    .tasks-hrow { display: none; }
+    .task-group { top: var(--ds-topbar-h); }
     .task-group-kind, .task-mix { display: none; }
     .task-group-progress { display: none !important; }
     .task-group-hours { min-width: 0; margin-left: auto; }
     .task-group[data-depth="1"] .task-group-btn { padding-left: 1rem; }
-    .task-row { display: flex !important; flex-wrap: wrap; align-items: center; gap: 0.375rem 0.75rem; position: relative; padding: 0.625rem 0.5rem 0.75rem 1rem; border-top: 1px solid var(--ds-line); }
+    .task-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem 0.75rem; position: relative; padding: 0.625rem 0.5rem 0.75rem 1rem; }
     .task-row:has(.tc-check) { padding-left: 2.75rem; }
-    .tasks-table .task-row td { width: auto; height: auto; padding: 0; text-align: left; border: 0 !important; background: none !important; }
-    .task-row:hover, .task-row.is-selected { background: var(--ds-surface-2); }
-    .task-row.is-selected { background: var(--ds-accent-soft); }
-    .tasks-table .task-row td.tc-check { position: absolute; left: 0.875rem; top: 0.625rem; padding: 0; }
+    .task-row > [role="cell"] { padding: 0; }
+    .task-row > :first-child { padding-left: 0; }
+    .task-line:first-child .task-row { border-top: 0; }
+    .task-row > .tc-check { position: absolute; left: 0.875rem; top: 0.625rem; width: auto; }
     .task-row .tc-type { order: 1; }
     .task-row .tc-key { order: 2; }
-    .task-row .tc-project { order: 3; flex: 1 1 0; min-width: 0; }
-    .task-row .tc-menu { order: 4; margin: -0.25rem -0.25rem -0.25rem 0; }
+    .task-row .tc-project { order: 3; flex: 1 1 0; min-width: 0; justify-self: auto; }
+    .task-row .tc-menu { order: 4; margin: -0.25rem -0.25rem -0.25rem 0; justify-self: auto; }
     .task-row .tc-title { order: 5; flex: 1 0 100%; white-space: normal; font-size: var(--text-body); }
     .task-row .tc-status { order: 6; }
     .task-row .tc-prio { order: 7; }
@@ -863,8 +875,6 @@
     .task-row .tc-left { order: 9; margin-left: auto; }
     .task-row .task-project { justify-content: flex-end; font-size: var(--text-caption); }
     .task-row .task-prio-label { display: inline; }
-    .tasks-table tbody:last-of-type tr { border-radius: 0 0 calc(var(--ds-radius-md) - 1px) calc(var(--ds-radius-md) - 1px); }
-    .tasks-table tbody:first-of-type tr { border-top: 0; }
   }
 }
 
@@ -1085,11 +1095,19 @@
   .scrum-stats { margin: 0; }
   .scrum-layout { display: grid; gap: 1.25rem; align-items: start; min-width: 0; }
 
-  /* table: columns ID · Task and note · Project · Status · Spent · Left · menu */
-  .scrum-table .tc-spent { width: var(--col-spent, 5.75rem); text-align: right; }
-  .scrum-table .tc-key { vertical-align: top; padding-top: 0.75rem; }
-  .scrum-table .tc-title { white-space: normal; overflow: visible; padding-block: 0.625rem; }
+  /* A task list (grid, not a table): columns ID · Task and note · Project · Status · Plan · Spent · Left · menu */
+  .scrum-table {
+    --tpl: [key] var(--col-key, 6rem) [title] minmax(0, 1fr) [project] var(--col-project, 11rem) [status] var(--col-status, 7.75rem)
+           [plan] var(--col-plan, 5.25rem) [spent] var(--col-spent, 5.75rem) [left] var(--col-left, 5.5rem) [menu] var(--col-menu) [end];
+  }
+  .scrum-table .tc-plan { grid-column: plan; text-align: right; }
+  .scrum-table .tc-spent { grid-column: spent; text-align: right; }
+  .scrum-table .task-row { align-items: start; }
+  .scrum-table .task-row > [role="cell"] { padding-top: 0.75rem; padding-bottom: 0.625rem; }
+  .scrum-table .tc-title { white-space: normal; overflow: visible; }
   .scrum-table .tc-title .task-title { font-weight: 500; }
+  .scrum-table .task-group-body:first-child .task-group { border-top: 0; }
+  .scrum-table .task-group-body:last-child .task-row:last-child { border-radius: 0 0 calc(var(--ds-radius-md) - 1px) calc(var(--ds-radius-md) - 1px); }
   .scrum-h { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--ds-ink); white-space: nowrap; }
   .scrum-note { display: flex; align-items: flex-start; gap: 0.375rem; margin-top: 0.25rem; font-size: var(--text-caption); color: var(--ds-ink-2); }
   .scrum-note .ti { width: 0.875rem; height: 0.875rem; flex: none; margin-top: 0.125rem; color: var(--ds-ink-3); }
@@ -1124,6 +1142,7 @@
 
   /* narrow: rows become cards (from the task list); label the two numbers */
   @container tasks (max-width: 56rem) {
+    .scrum-table .task-row > [role="cell"] { padding-top: 0; padding-bottom: 0; }
     .scrum-table .task-row .tc-spent { order: 8; margin-left: auto; }
     .scrum-table .task-row .tc-left { order: 9; margin-left: 0; }
     .scrum-table .task-row .tc-spent::before { content: "Spent "; font-size: var(--text-caption); color: var(--ds-ink-3); }

@@ -39,14 +39,17 @@
           <div class="flex items-center justify-end gap-2 mb-3">
             <div class="segmented" role="group" aria-label="View"><button type="button" :aria-pressed="(view === 'list').toString()" @click="view = 'list'">{{icon "list"}} List</button><button type="button" :aria-pressed="(view === 'cards').toString()" @click="view = 'cards'">{{icon "layout-grid"}} Cards</button></div>
           </div>
-          <div class="table-wrap" x-show="view === 'list'">
-            <table class="table">
-              <caption class="sr-only">Documents</caption>
-              <thead><tr><th scope="col">Tag</th><th scope="col">Name</th><th scope="col">Version</th><th scope="col">Updated by</th><th scope="col">Updated</th></tr></thead>
-              <tbody>
-                <template x-for="d in shown" :key="d.name"><tr><td><span class="badge" x-text="d.tag"></span></td><td><a class="task-title-link font-medium" href="#" x-text="d.name"></a><span class="block type-caption text-ink-3" x-text="d.project"></span></td><td class="type-id" x-text="d.version"></td><td x-text="d.by"></td><td class="num" x-text="date(d.updated)"></td></tr></template>
-              </tbody>
-            </table>
+          <div class="docs-list list-group" role="list" x-show="view === 'list'">
+            <template x-for="d in shown" :key="d.name">
+              <a class="list-item" href="#" role="listitem">
+                <span class="badge docs-tag" x-text="d.tag"></span>
+                <span class="list-item-text">
+                  <span class="font-medium" x-text="d.name"></span>
+                  <span class="meta"><span x-text="d.project"></span> · <span class="type-id" x-text="d.version"></span> · <span x-text="d.by"></span></span>
+                </span>
+                <span class="list-item-end num" x-text="date(d.updated)"></span>
+              </a>
+            </template>
             <template x-if="!shown.length"><div class="state state-sm"><span class="state-mark" aria-hidden="true">{{icon "file-search"}}</span><p class="state-title">No documents match</p><p class="state-text">Try another project or tag.</p></div></template>
           </div>
           <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" x-show="view === 'cards'" x-cloak>

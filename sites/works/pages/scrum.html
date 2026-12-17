@@ -188,23 +188,24 @@
             <div class="scrum-layout">
               <section class="tasks" aria-label="Scrum entries">
                 <div class="tasks-frame" x-show="day.entries.length">
-                  <table class="tasks-table scrum-table">
-                    <thead>
-                      <tr>
-                        <th scope="col" class="tc-key">ID</th>
-                        <th scope="col" class="tc-title">Task and note</th>
-                        <th scope="col" class="tc-project">Project</th>
-                        <th scope="col" class="tc-status">Status</th>
-                        <th scope="col" class="tc-plan num">Plan</th>
-                        <th scope="col" class="tc-spent num">Spent</th>
-                        <th scope="col" class="tc-left num" title="Hours left on the task: estimate − spent">Left</th>
-                        <th scope="col" class="tc-menu"><span class="sr-only">Actions</span></th>
-                      </tr>
-                    </thead>
+                  {{!-- A work-package list, not a table: CSS grid with table roles (see patterns/task-list). --}}
+                  <div class="tasks-grid scrum-table" role="table" aria-label="Scrum entries by person">
+                    <div class="tasks-head" role="rowgroup">
+                      <div class="tasks-hrow" role="row">
+                        <span role="columnheader" class="tc-key">ID</span>
+                        <span role="columnheader" class="tc-title">Task and note</span>
+                        <span role="columnheader" class="tc-project">Project</span>
+                        <span role="columnheader" class="tc-status">Status</span>
+                        <span role="columnheader" class="tc-plan num">Plan</span>
+                        <span role="columnheader" class="tc-spent num">Spent</span>
+                        <span role="columnheader" class="tc-left num" title="Hours left on the task: estimate − spent">Left</span>
+                        <span role="columnheader" class="tc-menu"><span class="sr-only">Actions</span></span>
+                      </div>
+                    </div>
                     <template x-for="g in groups" :key="g.person">
-                      <tbody class="task-group-body">
-                        <tr class="task-group">
-                          <th colspan="8" scope="colgroup">
+                      <div class="task-group-body" role="rowgroup">
+                        <div class="task-group" role="row">
+                          <span class="task-group-cell" role="cell">
                             <div class="scrum-person">
                               <span class="avatar avatar-sm" aria-hidden="true"><span x-text="initials(g.person)"></span></span>
                               <span class="scrum-person-name" x-text="person(g.person)"></span>
@@ -215,12 +216,12 @@
                                 <span class="num"><b x-text="`${h(g.spent)} h`"></b><small x-text="` of ${target} h`"></small></span>
                               </span>
                             </div>
-                          </th>
-                        </tr>
+                          </span>
+                        </div>
                         <template x-for="e in g.entries" :key="e.key">
-                          <tr class="task-row" :data-cat="task(e.key).status === 'done' ? 'done' : null">
-                            <td class="tc-key"><a class="task-key type-id" href="task.html" x-text="e.key"></a></td>
-                            <td class="tc-title">
+                          <div class="task-row" :data-cat="task(e.key).status === 'done' ? 'done' : null" role="row">
+                            <span class="tc-key" role="cell"><a class="task-key type-id" href="task.html" x-text="e.key"></a></span>
+                            <span class="tc-title" role="cell">
                               <a class="task-title" href="task.html" x-text="task(e.key).title"></a><template x-if="task(e.key).epic"><span class="task-epic" x-text="task(e.key).epic"></span></template>
                               <template x-if="noteFor !== e">
                                 <p class="scrum-note" x-show="e.note">{{icon "message-2"}}<span x-text="e.note"></span></p>
@@ -232,9 +233,9 @@
                                   <div class="flex items-center gap-2"><button type="button" class="btn btn-primary btn-sm" @click="saveNote()">Save</button><button type="button" class="btn btn-ghost btn-sm" @click="noteFor = null">Cancel</button><span id="note-hint" class="type-caption text-ink-3">Ctrl + Enter saves</span></div>
                                 </div>
                               </template>
-                            </td>
-                            <td class="tc-project"><span class="task-project" :title="projectName(task(e.key).project)"><span class="task-swatch" :data-slot="slot(task(e.key).project)" aria-hidden="true"></span><span x-text="projectName(task(e.key).project)"></span></span></td>
-                            <td class="tc-status">
+                            </span>
+                            <span class="tc-project" role="cell"><span class="task-project" :title="projectName(task(e.key).project)"><span class="task-swatch" :data-slot="slot(task(e.key).project)" aria-hidden="true"></span><span x-text="projectName(task(e.key).project)"></span></span></span>
+                            <span class="tc-status" role="cell">
                               <template x-if="isToday">
                                 <div class="dropdown task-edit" x-data="dropdown">
                                   <button type="button" class="task-status task-status-btn" :data-tone="status(e.key).tone" x-bind="trigger" :aria-label="`Status: ${status(e.key).label}. Change status of ${e.key}`"><span x-text="status(e.key).label"></span>{{icon "chevron-down" class="task-edit-chev"}}</button>
@@ -247,11 +248,11 @@
                                 </div>
                               </template>
                               <template x-if="!isToday"><span class="task-status" :data-tone="status(e.key).tone" x-text="status(e.key).label"></span></template>
-                            </td>
-                            <td class="tc-plan num"><span class="scrum-plan" x-text="planOf(e) ? `${h(planOf(e))} h` : '–'"></span></td>
-                            <td class="tc-spent num"><span class="scrum-h" :class="{ 'is-zero': !spentOf(e), 'is-over': planOf(e) && spentOf(e) > planOf(e) }" :title="planOf(e) && spentOf(e) > planOf(e) ? 'More than planned' : 'Spent today'" x-text="`${h(spentOf(e))} h`"></span></td>
-                            <td class="tc-left num"><span class="task-hours" :class="left(e) < 0 && 'is-over'" :title="left(e) < 0 ? 'Over the estimate' : 'Hours left'" x-text="`${h(left(e))} h`"></span></td>
-                            <td class="tc-menu">
+                            </span>
+                            <span class="tc-plan num" role="cell"><span class="scrum-plan" x-text="planOf(e) ? `${h(planOf(e))} h` : '–'"></span></span>
+                            <span class="tc-spent num" role="cell"><span class="scrum-h" :class="{ 'is-zero': !spentOf(e), 'is-over': planOf(e) && spentOf(e) > planOf(e) }" :title="planOf(e) && spentOf(e) > planOf(e) ? 'More than planned' : 'Spent today'" x-text="`${h(spentOf(e))} h`"></span></span>
+                            <span class="tc-left num" role="cell"><span class="task-hours" :class="left(e) < 0 && 'is-over'" :title="left(e) < 0 ? 'Over the estimate' : 'Hours left'" x-text="`${h(left(e))} h`"></span></span>
+                            <span class="tc-menu" role="cell">
                               <div class="dropdown" x-data="dropdown">
                                 <button type="button" class="btn btn-ghost btn-icon btn-sm" x-bind="trigger" :aria-label="`Actions for ${e.key}`">{{icon "dots"}}</button>
                                 <div class="menu menu-end" x-bind="menu" x-cloak>
@@ -262,12 +263,12 @@
                                   <template x-if="isToday"><button type="button" class="menu-item is-danger" role="menuitem" @click="remove(e)">{{icon "x"}} Remove from today</button></template>
                                 </div>
                               </div>
-                            </td>
-                          </tr>
+                            </span>
+                          </div>
                         </template>
-                      </tbody>
+                      </div>
                     </template>
-                  </table>
+                  </div>
                 </div>
                 <div class="state" x-show="!day.entries.length" x-cloak>
                   <span class="state-mark" aria-hidden="true">{{icon "calendar-off"}}</span>

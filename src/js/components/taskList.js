@@ -58,7 +58,6 @@ export default (cfg = {}) => {
     groupBy: cfg.groupBy ?? ['project'],
     sortBy: cfg.sort ?? '',
     sortDir: 1,
-    cols: 9,
     groupOptions: Object.entries(GROUPS).map(([value, label]) => ({ value, label })),
     categories: CAT_ORDER.map((value) => ({ value, label: CATEGORY[value], tone: CAT_TONE[value] })),
 
@@ -86,13 +85,8 @@ export default (cfg = {}) => {
         if (t) t[e.detail.field] = e.detail.to
       })
       window.addEventListener('tasks:configure', (e) => e.detail?.target === root.id && this.configure(e.detail))
-      // Group headings span every visible column (hidden ones drop out of the table grid)
-      this.$nextTick(() => this.countCols())
     },
 
-    countCols() {
-      this.cols = [...root.querySelectorAll('thead th')].filter((th) => getComputedStyle(th).display !== 'none').length || 9
-    },
     /** The scoped task set: sprint/backlog scope, "mine", "over estimate", and (unless showDone) open tasks only. */
     get tasks() {
       const scope = cfg.scope ?? 'all'
@@ -112,7 +106,6 @@ export default (cfg = {}) => {
       if (hide !== undefined) {
         if (hide) root.dataset.hide = hide
         else delete root.dataset.hide
-        this.$nextTick(() => this.countCols())
       }
     },
 

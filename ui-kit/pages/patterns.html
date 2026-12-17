@@ -14,7 +14,7 @@
       <section class="sg-titleblock" aria-labelledby="page-title">
         <div class="sg-titleblock-main">
           <h1 id="page-title" class="type-title">Patterns</h1>
-          <p class="text-ink-2 mt-1 max-w-[65ch]">Whole page parts built from the components: the app shell, the title block, lists with revision marks and a detail panel, empty and error states, dashboards, the Kanban board, form pages and Telemetry's incident mode. Copy a pattern, change the content, and the page already behaves like every other BT24 page.</p>
+          <p class="text-ink-2 mt-1 max-w-[65ch]">Whole page parts built from the components: the app shell, the title block, lists with revision marks and a detail panel, work-package task lists, empty and error states, dashboards, the Kanban board, form pages and Telemetry's incident mode. Copy a pattern, change the content, and the page already behaves like every other BT24 page.</p>
         </div>
         <dl class="sg-titleblock-cells">
           <div><dt class="type-label">Ref</dt><dd class="type-id">DS-PAT-01</dd></div>
@@ -169,6 +169,28 @@ plain=true → no sheet · cells = number of header-cell items (1–4) · id / l
   \{{/patterns/detail-panel}}
 &lt;/div&gt;
 Row data: "_changed": { "status": "Active" } → status changed, it was "Active". Server tables send _changed too.</code>
+        </div>
+      </section>
+
+      <!-- ── Task list ──────────────────────────────────────────────────── -->
+      <section id="task-list" class="sg-section" aria-labelledby="h-task-list">
+        <header>
+          <h2 id="h-task-list" class="type-heading">Task list (work packages)</h2>
+          <p>A work-package list — not an HTML table but a CSS grid with table roles, so it reflows instead of squashing. Every row carries its own project and status, so a task reads on its own wherever it sits. Filter, switch "Group by", sort a column (click again to reverse, a third time to clear), select rows for bulk changes, or change a row's status or assignee inline (each change toasts with Undo). Below ~56rem each row becomes a card. Drives sprint boards, backlogs, "all tasks" and My page widgets.</p>
+        </header>
+        <div class="sg-panel">
+          <div class="sg-demo block">
+            {{#> patterns/task-list id="pat-tasks" label="Sprint tasks" selectable=true bulk="Move to backlog|backlog" opts="groupBy: ['project'], scope: 'sprint', taskHref: '#task-list'"}}
+              {{> docs/tasks-json}}
+            {{/patterns/task-list}}
+          </div>
+          <code class="sg-code">\{{#> patterns/task-list id="sprint" label="Sprint tasks" selectable=true opts="groupBy: ['project'], scope: 'sprint'"}}
+  &lt;script type="application/json"&gt;{ "people": { "AM": { "name": "Arjun Mitra" } }, "projects": { "WEB": { "name": "Company Website" } },
+    "tasks": [{ "key": "WEB-2", "title": "…", "project": "WEB", "status": "todo", "assignee": "AM", "estimate": 40, "spent": 12, "sprint": true, "type": "story", "priority": "medium" }] }&lt;/script&gt;
+\{{/patterns/task-list}}
+groupBy ['project' | 'status' | 'assignee' | 'priority' | 'epic'] · scope sprint | backlog | all · selectable=true adds checkboxes and a bulk bar
+filters=false hides the toolbar · hide="project assignee priority left" drops columns · @task-action / @bulk-action / task-change events
+Status pills and the assignee open a menu on the row; sortable columns; under ~56rem each row is a card.</code>
         </div>
       </section>
 

@@ -61,29 +61,31 @@
     <button type="button" class="btn btn-ghost btn-sm" @click="selected = []">{{icon "x"}}<span>Clear</span></button>
   </div>
 
+  {{!-- A work-package list, not an HTML table: a CSS grid with ARIA table roles. Every row repeats the same
+       grid-template-columns so columns line up; a hidden column collapses its track in every row at once. --}}
   <div class="tasks-frame">
-    <table class="tasks-table">
-      <caption class="sr-only">{{label}}</caption>
-      <thead>
-        <tr>
-          {{#if selectable}}<th scope="col" class="tc-check"><input type="checkbox" class="checkbox" :checked="allShownSelected" @change="selectAll($event.target.checked)" aria-label="Select all shown tasks" /></th>{{/if}}
-          <th scope="col" data-col="type" class="tc-type" :aria-sort="ariaSort('type')"><button type="button" class="tasks-sort" @click="sort('type')">Type<span class="tasks-sort-icon" :data-dir="sortBy === 'type' ? sortDir : 0" aria-hidden="true">{{icon "arrow-up"}}</span></button><span class="col-resize" aria-hidden="true"></span></th>
-          <th scope="col" data-col="key" class="tc-key" :aria-sort="ariaSort('key')"><button type="button" class="tasks-sort" @click="sort('key')">ID<span class="tasks-sort-icon" :data-dir="sortBy === 'key' ? sortDir : 0" aria-hidden="true">{{icon "arrow-up"}}</span></button><span class="col-resize" aria-hidden="true"></span></th>
-          <th scope="col" data-col="title" class="tc-title" :aria-sort="ariaSort('title')"><button type="button" class="tasks-sort" @click="sort('title')">Subject<span class="tasks-sort-icon" :data-dir="sortBy === 'title' ? sortDir : 0" aria-hidden="true">{{icon "arrow-up"}}</span></button><span class="col-resize" aria-hidden="true"></span></th>
-          <th scope="col" data-col="project" class="tc-project" :aria-sort="ariaSort('project')"><button type="button" class="tasks-sort" @click="sort('project')">Project<span class="tasks-sort-icon" :data-dir="sortBy === 'project' ? sortDir : 0" aria-hidden="true">{{icon "arrow-up"}}</span></button><span class="col-resize" aria-hidden="true"></span></th>
-          <th scope="col" data-col="status" class="tc-status" :aria-sort="ariaSort('status')"><button type="button" class="tasks-sort" @click="sort('status')">Status<span class="tasks-sort-icon" :data-dir="sortBy === 'status' ? sortDir : 0" aria-hidden="true">{{icon "arrow-up"}}</span></button><span class="col-resize" aria-hidden="true"></span></th>
-          <th scope="col" data-col="assignee" class="tc-assignee" :aria-sort="ariaSort('assignee')"><button type="button" class="tasks-sort" @click="sort('assignee')">Assignee<span class="tasks-sort-icon" :data-dir="sortBy === 'assignee' ? sortDir : 0" aria-hidden="true">{{icon "arrow-up"}}</span></button><span class="col-resize" aria-hidden="true"></span></th>
-          <th scope="col" data-col="prio" class="tc-prio" :aria-sort="ariaSort('priority')"><button type="button" class="tasks-sort" @click="sort('priority')">Priority<span class="tasks-sort-icon" :data-dir="sortBy === 'priority' ? sortDir : 0" aria-hidden="true">{{icon "arrow-up"}}</span></button><span class="col-resize" aria-hidden="true"></span></th>
-          <th scope="col" data-col="left" class="tc-left num" :aria-sort="ariaSort('left')"><button type="button" class="tasks-sort" @click="sort('left')" title="Remaining hours: estimate − spent">Left<span class="tasks-sort-icon" :data-dir="sortBy === 'left' ? sortDir : 0" aria-hidden="true">{{icon "arrow-up"}}</span></button><span class="col-resize" aria-hidden="true"></span></th>
-          <th scope="col" class="tc-menu"><span class="sr-only">Actions</span></th>
-        </tr>
-      </thead>
+    <div class="tasks-grid" role="table" aria-label="{{label}}"{{#if selectable}} style="--col-check: 2.5rem"{{/if}}>
+      <div class="tasks-head" role="rowgroup">
+        <div class="tasks-hrow" role="row">
+          {{#if selectable}}<span role="columnheader" class="tc-check"><input type="checkbox" class="checkbox" :checked="allShownSelected" @change="selectAll($event.target.checked)" aria-label="Select all shown tasks" /></span>{{/if}}
+          <span role="columnheader" data-col="type" class="tc-type" :aria-sort="ariaSort('type')"><button type="button" class="tasks-sort" @click="sort('type')">Type<span class="tasks-sort-icon" :data-dir="sortBy === 'type' ? sortDir : 0" aria-hidden="true">{{icon "arrow-up"}}</span></button></span>
+          <span role="columnheader" data-col="key" class="tc-key" :aria-sort="ariaSort('key')"><button type="button" class="tasks-sort" @click="sort('key')">ID<span class="tasks-sort-icon" :data-dir="sortBy === 'key' ? sortDir : 0" aria-hidden="true">{{icon "arrow-up"}}</span></button></span>
+          <span role="columnheader" data-col="title" class="tc-title" :aria-sort="ariaSort('title')"><button type="button" class="tasks-sort" @click="sort('title')">Subject<span class="tasks-sort-icon" :data-dir="sortBy === 'title' ? sortDir : 0" aria-hidden="true">{{icon "arrow-up"}}</span></button></span>
+          <span role="columnheader" data-col="project" class="tc-project" :aria-sort="ariaSort('project')"><button type="button" class="tasks-sort" @click="sort('project')">Project<span class="tasks-sort-icon" :data-dir="sortBy === 'project' ? sortDir : 0" aria-hidden="true">{{icon "arrow-up"}}</span></button></span>
+          <span role="columnheader" data-col="status" class="tc-status" :aria-sort="ariaSort('status')"><button type="button" class="tasks-sort" @click="sort('status')">Status<span class="tasks-sort-icon" :data-dir="sortBy === 'status' ? sortDir : 0" aria-hidden="true">{{icon "arrow-up"}}</span></button></span>
+          <span role="columnheader" data-col="assignee" class="tc-assignee" :aria-sort="ariaSort('assignee')"><button type="button" class="tasks-sort" @click="sort('assignee')">Assignee<span class="tasks-sort-icon" :data-dir="sortBy === 'assignee' ? sortDir : 0" aria-hidden="true">{{icon "arrow-up"}}</span></button></span>
+          <span role="columnheader" data-col="prio" class="tc-prio" :aria-sort="ariaSort('priority')"><button type="button" class="tasks-sort" @click="sort('priority')">Priority<span class="tasks-sort-icon" :data-dir="sortBy === 'priority' ? sortDir : 0" aria-hidden="true">{{icon "arrow-up"}}</span></button></span>
+          <span role="columnheader" data-col="left" class="tc-left num" :aria-sort="ariaSort('left')"><button type="button" class="tasks-sort" @click="sort('left')" title="Remaining hours: estimate − spent">Left<span class="tasks-sort-icon" :data-dir="sortBy === 'left' ? sortDir : 0" aria-hidden="true">{{icon "arrow-up"}}</span></button></span>
+          <span role="columnheader" class="tc-menu"><span class="sr-only">Actions</span></span>
+        </div>
+      </div>
+      <div class="tasks-body" role="rowgroup">
       <template x-for="r in rows" :key="r.id">
-        <tbody :class="r.kind === 'group' ? 'task-group-body' : 'task-body'">
+        <div class="task-line">
           {{!-- Group heading: marker · label · count … progress · remaining hours --}}
           <template x-if="r.kind === 'group'">
-            <tr class="task-group" :data-by="r.by" :data-depth="r.depth">
-              <th :colspan="cols" scope="colgroup">
+            <div class="task-group" :data-by="r.by" :data-depth="r.depth" role="row">
+              <span class="task-group-cell" role="cell">
                 <button type="button" class="task-group-btn" @click="toggle(r.id)" :aria-expanded="(!collapsed[r.id]).toString()">
                   {{icon "chevron-down" class="task-group-chev"}}
                   <template x-if="r.by === 'project'"><span class="task-swatch" :data-slot="projectSlot(r.key)" aria-hidden="true"></span></template>
@@ -100,18 +102,18 @@
                   </span>
                   <span class="task-group-hours num" :class="r.left < 0 && 'is-over'"><span x-text="`${hours(r.left)} h`"></span><span class="task-group-hours-label">left</span></span>
                 </button>
-              </th>
-            </tr>
+              </span>
+            </div>
           </template>
           {{!-- Task row --}}
           <template x-if="r.kind === 'task'">
-            <tr class="task-row" :class="isSelected(r.t) && 'is-selected'" :data-cat="status(r.t).cat">
-              {{#if selectable}}<td class="tc-check"><input type="checkbox" class="checkbox" :checked="isSelected(r.t)" @change="select(r.t, $event.target.checked)" :aria-label="`Select ${r.t.key}`" /></td>{{/if}}
-              <td class="tc-type"><span class="task-type" :data-type="r.t.type" x-text="r.t.type"></span></td>
-              <td class="tc-key"><a class="task-key type-id" :href="href(r.t)" x-text="r.t.key"></a></td>
-              <td class="tc-title"><a class="task-title" :href="href(r.t)"><span x-text="r.t.title"></span></a><template x-if="r.t.epic && grouping !== 'epic'"><span class="task-epic" x-text="r.t.epic"></span></template></td>
-              <td class="tc-project"><span class="task-project" :title="projectName(r.t.project)"><span class="task-swatch" :data-slot="projectSlot(r.t.project)" aria-hidden="true"></span><span x-text="projectName(r.t.project)"></span></span></td>
-              <td class="tc-status">
+            <div class="task-row" :class="isSelected(r.t) && 'is-selected'" :data-cat="status(r.t).cat" role="row">
+              {{#if selectable}}<span class="tc-check" role="cell"><input type="checkbox" class="checkbox" :checked="isSelected(r.t)" @change="select(r.t, $event.target.checked)" :aria-label="`Select ${r.t.key}`" /></span>{{/if}}
+              <span class="tc-type" role="cell"><span class="task-type" :data-type="r.t.type" x-text="r.t.type"></span></span>
+              <span class="tc-key" role="cell"><a class="task-key type-id" :href="href(r.t)" x-text="r.t.key"></a></span>
+              <span class="tc-title" role="cell"><a class="task-title" :href="href(r.t)"><span x-text="r.t.title"></span></a><template x-if="r.t.epic && grouping !== 'epic'"><span class="task-epic" x-text="r.t.epic"></span></template></span>
+              <span class="tc-project" role="cell"><span class="task-project" :title="projectName(r.t.project)"><span class="task-swatch" :data-slot="projectSlot(r.t.project)" aria-hidden="true"></span><span x-text="projectName(r.t.project)"></span></span></span>
+              <span class="tc-status" role="cell">
                 <div class="dropdown task-edit" x-data="dropdown">
                   <button type="button" class="task-status task-status-btn" :data-tone="status(r.t).tone" x-bind="trigger" :aria-label="`Status: ${status(r.t).label}. Change status of ${r.t.key}`"><span x-text="status(r.t).label"></span>{{icon "chevron-down" class="task-edit-chev"}}</button>
                   <div class="menu task-edit-menu" x-bind="menu" x-cloak>
@@ -123,8 +125,8 @@
                     </template>
                   </div>
                 </div>
-              </td>
-              <td class="tc-assignee">
+              </span>
+              <span class="tc-assignee" role="cell">
                 <div class="dropdown task-edit" x-data="dropdown">
                   <button type="button" class="task-who task-who-btn" :title="person(r.t.assignee)" x-bind="trigger" :aria-label="`Assignee: ${person(r.t.assignee)}. Change assignee of ${r.t.key}`"><span class="avatar avatar-xs" :class="!r.t.assignee && 'avatar-neutral'" aria-hidden="true"><span x-text="initials(r.t.assignee) || '–'"></span></span><span class="task-who-name" x-text="person(r.t.assignee)"></span>{{icon "chevron-down" class="task-edit-chev"}}</button>
                   <div class="menu task-edit-menu" x-bind="menu" x-cloak>
@@ -140,13 +142,13 @@
                     </button>
                   </div>
                 </div>
-              </td>
-              <td class="tc-prio"><span class="task-prio" :data-priority="r.t.priority" :title="`${priorityLabel(r.t)} priority`">
+              </span>
+              <span class="tc-prio" role="cell"><span class="task-prio" :data-priority="r.t.priority" :title="`${priorityLabel(r.t)} priority`">
                 <span x-show="r.t.priority === 'highest'">{{icon "chevrons-up"}}</span><span x-show="r.t.priority === 'high'">{{icon "arrow-up"}}</span><span x-show="r.t.priority === 'medium'">{{icon "equal"}}</span><span x-show="r.t.priority === 'low'">{{icon "arrow-down"}}</span>
                 <span class="task-prio-label" x-text="priorityLabel(r.t)"></span>
-              </span></td>
-              <td class="tc-left num"><span class="task-hours" :class="left(r.t) < 0 && 'is-over'" :title="left(r.t) < 0 ? 'Over the estimate' : 'Remaining hours'" x-text="`${hours(left(r.t))} h`"></span></td>
-              <td class="tc-menu">
+              </span></span>
+              <span class="tc-left num" role="cell"><span class="task-hours" :class="left(r.t) < 0 && 'is-over'" :title="left(r.t) < 0 ? 'Over the estimate' : 'Remaining hours'" x-text="`${hours(left(r.t))} h`"></span></span>
+              <span class="tc-menu" role="cell">
                 <div class="dropdown" x-data="dropdown">
                   <button type="button" class="btn btn-ghost btn-icon btn-sm" x-bind="trigger" :aria-label="`Actions for ${r.t.key}`">{{icon "dots"}}</button>
                   <div class="menu menu-end" x-bind="menu" x-cloak>
@@ -155,12 +157,13 @@
                     <button type="button" class="menu-item" role="menuitem" @click="act('move', r.t)">{{icon "arrows-exchange"}} <span x-text="r.t.sprint ? 'Move to backlog' : 'Move to sprint'"></span></button>
                   </div>
                 </div>
-              </td>
-            </tr>
+              </span>
+            </div>
           </template>
-        </tbody>
+        </div>
       </template>
-    </table>
+      </div>
+    </div>
     <template x-if="!rows.length">
       <div class="state state-sm"><span class="state-mark" aria-hidden="true">{{icon "search-off"}}</span><p class="state-title">No tasks match</p><p class="state-text">Try fewer filters, or reset them.</p><div class="state-actions"><button type="button" class="btn btn-secondary btn-sm" @click="clear()">Reset filters</button></div></div>
     </template>
