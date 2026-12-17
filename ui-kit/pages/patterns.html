@@ -194,6 +194,24 @@ Status pills and the assignee open a menu on the row; sortable columns; under ~5
         </div>
       </section>
 
+      <!-- ── Notifications ──────────────────────────────────────────────── -->
+      <section id="notifications" class="sg-section" aria-labelledby="h-notifications">
+        <header>
+          <h2 id="h-notifications" class="type-heading">Notifications</h2>
+          <p>A bell with an unread badge that opens a dropdown of recent items, each with its status, what it is, why it reached you and when. The badge and the list share one scope, so "Mark all read" clears both at once; "See all" opens the full inbox. It sits in the topbar — pass <code>notificationsHref</code> to <code>patterns/topbar</code> and the plain bell becomes this. Click the bell to open it.</p>
+        </header>
+        <div class="sg-panel">
+          <div class="sg-demo block">
+            <div class="flex justify-end">{{> patterns/notifications href="#notifications"}}</div>
+          </div>
+          <code class="sg-code">\{{> patterns/notifications href="notifications.html"}}
+In the topbar it replaces the plain bell when you pass notificationsHref:
+\{{#> patterns/topbar notificationsHref="notifications.html" …}} …breadcrumb… \{{/patterns/topbar}}
+Each item: key · project · type · title · status + tone · reason · who · when · unread. Swap the x-data `notifs` for the real feed.
+"Mark all read" clears the badge and the list together (one shared Alpine scope).</code>
+        </div>
+      </section>
+
       <!-- ── States ─────────────────────────────────────────────────────── -->
       <section id="states" class="sg-section" aria-labelledby="h-states">
         <header>
