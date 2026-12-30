@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en" data-module-fixed="suite">
+<head>
+  {{> layouts/head title="INC-718CE7 · BT24 Talk"}}
+</head>
+<body class="app" x-data="appShell" :data-rail="rail" :data-nav="navOpen && 'open'">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:px-3 focus:py-2 focus:rounded-sm">Skip to content</a>
+  {{!-- Talk · Incident detail. Matches the live Overview: header, status stepper, count tiles, description + rating,
+        recent activity, SLA gauge and the facts panel. Demo data. --}}
+  {{> talk/rail}}
+  <div class="app-main">
+    <div class="app-header">{{> talk/topbar}}</div>
+    <main id="main" class="app-content" tabindex="-1">
+      {{> talk/crumbs page="INC-718CE7" parent="Incidents" parentHref="incidents.html"}}
+
+      {{!-- Record header (title block). Red inset edge marks this as a live SEV1 critical. --}}
+      {{#> patterns/page-header title="Backlog page is not opening" ref="INC-718CE7" status="Reported" statusDot="info"
+            updated="Reported 1 h ago · Live" owner="Reporter: Rohit Banerjee" cells="3"
+            class="shadow-[inset_4px_0_0_0_var(--ds-danger)]"
+            primary="Assign to me" primaryIcon="user-check" secondary="Back to list" secondaryIcon="arrow-left" secondaryAction="location.href='incidents.html'"}}
+        {{> patterns/header-cell label="Severity" value="SEV1 · High" dot="critical"}}
+        {{> patterns/header-cell label="SLA" value="2 h 50 m left" note="of 4 h" tone="warning"}}
+        {{> patterns/header-cell label="Location" value="UAT Talk24 Widget"}}
+      {{/patterns/page-header}}
+
+      {{#> components/tabs active="overview" class="mt-6"}}
+        {{#> components/tablist label="Incident record"}}
+          {{> components/tab id="overview" label="Overview"}}
+          {{> components/tab id="timeline" label="Timeline"}}
+          {{> components/tab id="files" label="Files" count="2"}}
+          {{> components/tab id="people" label="People" count="3"}}
+          {{> components/tab id="collab" label="Collaboration"}}
+        {{/components/tablist}}
+
+        {{!-- OVERVIEW --}}
+        {{#> components/tabpanel id="overview" class="pt-6"}}
+          {{!-- Status stepper --}}
+          <div class="card mb-6">
+            <ol class="flex items-center pb-9 px-12" aria-label="Incident status: step 1 of 4, Reported">
+              <li class="relative flex justify-center shrink-0">
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded-full text-small font-semibold bg-accent text-accent-fg ring-4 ring-accent-soft">1</span>
+                <span class="absolute top-10 left-1/2 -translate-x-1/2 flex flex-col items-center leading-tight whitespace-nowrap"><span class="type-small font-semibold text-ink">Reported</span><span class="type-caption text-accent-ink">Current</span></span>
+              </li>
+              <li class="flex-1 h-0.5 min-w-8 bg-line mx-2" aria-hidden="true"></li>
+              <li class="relative flex justify-center shrink-0">
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded-full text-small font-semibold bg-surface border border-line-strong text-ink-3">2</span>
+                <span class="absolute top-10 left-1/2 -translate-x-1/2 flex flex-col items-center leading-tight whitespace-nowrap"><span class="type-small text-ink-2">Open</span><span class="type-caption text-ink-3">To come</span></span>
+              </li>
+              <li class="flex-1 h-0.5 min-w-8 bg-line mx-2" aria-hidden="true"></li>
+              <li class="relative flex justify-center shrink-0">
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded-full text-small font-semibold bg-surface border border-line-strong text-ink-3">3</span>
+                <span class="absolute top-10 left-1/2 -translate-x-1/2 flex flex-col items-center leading-tight whitespace-nowrap"><span class="type-small text-ink-2">Investigating</span><span class="type-caption text-ink-3">To come</span></span>
+              </li>
+              <li class="flex-1 h-0.5 min-w-8 bg-line mx-2" aria-hidden="true"></li>
+              <li class="relative flex justify-center shrink-0">
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded-full text-small font-semibold bg-surface border border-line-strong text-ink-3">4</span>
+                <span class="absolute top-10 left-1/2 -translate-x-1/2 flex flex-col items-center leading-tight whitespace-nowrap"><span class="type-small text-ink-2">Resolved</span><span class="type-caption text-ink-3">To come</span></span>
+              </li>
+            </ol>
+          </div>
+
+          {{!-- Count tiles --}}
+          <div class="stat-grid mb-6">
+            {{> components/stat label="Files" value="2" note="Screenshot and a log"}}
+            {{> components/stat label="People" value="3" note="On this incident"}}
+            {{> components/stat label="Sessions" value="0" note="No live sessions"}}
+          </div>
+
+          <div class="grid gap-6 lg:grid-cols-[2fr_1fr] items-start">
+            {{!-- Left --}}
+            <div class="grid gap-6">
+              {{#> components/card title="Description"}}
+                <p>In Works, the Backlog page stays blank after I click it in the menu; the other pages open normally. It started today around 14:00.</p>
+                <div class="rounded-md border border-line bg-surface-2 p-4 mt-4">
+                  <p class="type-label text-ink-3">{{icon "star" class="ti-sm"}} Rating</p>
+                  <p class="type-small text-ink-2 mt-1">Not rated. The reporter can rate it once the incident is resolved.</p>
+                </div>
+              {{/components/card}}
+
+              {{#> components/card title="Recent activity" actions='<a class="link type-small" href="#">View full timeline</a>'}}
+                <ol class="timeline">
+                  <li><span class="timeline-dot is-now" aria-hidden="true">{{icon "user-plus"}}</span><div><p><b>Rohan Singh</b> joined as a responder</p><p class="meta">Today, 2:18 PM · full access</p></div></li>
+                  <li><span class="timeline-dot" aria-hidden="true">{{icon "user-question"}}</span><div><p>Waiting for a manager to acknowledge</p><p class="meta">No handler yet · unassigned for 1 h</p></div></li>
+                  <li><span class="timeline-dot" aria-hidden="true">{{icon "flag"}}</span><div><p><b>Incident reported</b> at SEV1 by <b>Rohit Banerjee</b></p><p class="meta">Today, 4:33 PM · from the Talk24 widget on BT24 Works</p></div></li>
+                </ol>
+              {{/components/card}}
+
+              {{#> components/card title="Add an update"}}
+                <label class="sr-only" for="inc-note">Update</label>
+                <textarea id="inc-note" class="textarea" rows="3" placeholder="Post an update, @mention a manager, or paste a log line…"></textarea>
+                <div class="flex justify-end gap-2 mt-3">
+                  <button type="button" class="btn btn-secondary">{{icon "paperclip"}}<span>Attach</span></button>
+                  <button type="button" class="btn btn-primary">{{icon "send"}}<span>Post update</span></button>
+                </div>
+              {{/components/card}}
+            </div>
+
+            {{!-- Right --}}
+            <aside class="grid gap-6">
+              {{#> components/card title="SLA" subtitle="SEV1 · High — resolve within 4 h"}}
+                {{#> components/chart kind="gauge" bare=true noTools=true height=160 opts="unit: '%'" description="29% of the SLA time used; on track"}}
+                  <script type="application/json">{ "name": "SLA used", "value": 29, "min": 0, "max": 100,
+                    "thresholds": [ { "upTo": 75, "tone": "success", "label": "On track" }, { "upTo": 90, "tone": "warning", "label": "At risk" }, { "upTo": 100, "tone": "danger", "label": "Breaching" } ] }</script>
+                {{/components/chart}}
+                <p class="text-center type-title num mt-2">2:50:35 <span class="type-small text-ink-3 font-normal">left</span></p>
+                <p class="text-center type-caption text-ink-3">Time remaining · 29% of the 4 h SLA used</p>
+                <dl class="grid grid-cols-2 gap-2 mt-4 type-small">
+                  <div><dt class="type-label">Reported at</dt><dd>29 Dec, 16:33</dd></div>
+                  <div class="text-right"><dt class="type-label">SLA due</dt><dd>29 Dec, 20:33</dd></div>
+                </dl>
+              {{/components/card}}
+
+              {{#> components/card title="Details"}}
+                <p class="type-label text-ink-3 mb-1">People</p>
+                <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 items-center type-small mb-3">
+                  <dt class="text-ink-3">Reported by</dt><dd class="inline-flex items-center justify-end gap-1.5 text-right">{{> components/avatar name="Rohit Banerjee" initials="RB" size="sm"}}Rohit Banerjee</dd>
+                  <dt class="text-ink-3">Handled by</dt><dd class="text-right text-ink-3">No manager yet</dd>
+                </dl>
+                <p class="type-label text-ink-3 mb-1">Classification</p>
+                <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 items-center type-small mb-3">
+                  <dt class="text-ink-3">Location</dt><dd class="text-right">UAT Talk24 Widget</dd>
+                  <dt class="text-ink-3">Incident type</dt><dd class="text-right">Task or backlog problem</dd>
+                  <dt class="text-ink-3">Parent</dt><dd class="text-right">Work and Delivery</dd>
+                </dl>
+                <p class="type-label text-ink-3 mb-1">Timing</p>
+                <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 items-center type-small">
+                  <dt class="text-ink-3">Reported</dt><dd class="text-right">29 Dec 2026, 16:33</dd>
+                  <dt class="text-ink-3">Last updated</dt><dd class="text-right">29 Dec 2026, 16:33</dd>
+                </dl>
+              {{/components/card}}
+            </aside>
+          </div>
+        {{/components/tabpanel}}
+
+        {{!-- TIMELINE --}}
+        {{#> components/tabpanel id="timeline" class="pt-6"}}
+          {{#> components/card title="Timeline" subtitle="Everything that has happened on this incident"}}
+            <ol class="timeline">
+              <li><span class="timeline-dot is-now" aria-hidden="true">{{icon "user-plus"}}</span><div><p><b>Rohan Singh</b> added as a responder, full access</p><p class="meta">Rohan Singh · Today, 2:18 PM</p></div></li>
+              <li><span class="timeline-dot" aria-hidden="true">{{icon "photo"}}</span><div><p>Attached <a class="link" href="#">backlog-blank-screen.png</a></p><p class="meta">Rohit Banerjee · Today, 4:40 PM</p></div></li>
+              <li><span class="timeline-dot" aria-hidden="true">{{icon "robot"}}</span><div><p>Matched to runbook <a class="link" href="#">App returns a blank page</a></p><p class="meta">System · Today, 4:34 PM</p></div></li>
+              <li><span class="timeline-dot" aria-hidden="true">{{icon "clock-play"}}</span><div><p>SLA clock started · resolve by 8:33 PM</p><p class="meta">System · Today, 4:33 PM</p></div></li>
+              <li><span class="timeline-dot" aria-hidden="true">{{icon "flag"}}</span><div><p><b>Incident reported</b> at SEV1</p><p class="meta">Rohit Banerjee · Today, 4:33 PM · from the Talk24 widget</p></div></li>
+            </ol>
+          {{/components/card}}
+        {{/components/tabpanel}}
+
+        {{!-- FILES --}}
+        {{#> components/tabpanel id="files" class="pt-6"}}
+          {{#> components/card title="Files" subtitle="2 files on this incident" actions='<button type="button" class="btn btn-secondary btn-sm">Upload a file</button>'}}
+            <ul class="list-group">
+              <li><div class="list-item">
+                <span class="inline-flex items-center gap-3 min-w-0 flex-1">
+                  <span class="grid place-items-center size-9 rounded-md bg-surface-2 text-ink-3 shrink-0">{{icon "photo"}}</span>
+                  <span class="list-item-text min-w-0"><span class="truncate"><b>backlog-blank-screen.png</b></span><span class="meta">PNG · 248 KB · Rohit Banerjee · 23 h ago</span></span>
+                </span>
+                <button type="button" class="btn btn-ghost btn-icon btn-sm" aria-label="Download backlog-blank-screen.png">{{icon "download"}}</button>
+              </div></li>
+              <li><div class="list-item">
+                <span class="inline-flex items-center gap-3 min-w-0 flex-1">
+                  <span class="grid place-items-center size-9 rounded-md bg-surface-2 text-ink-3 shrink-0">{{icon "file-code"}}</span>
+                  <span class="list-item-text min-w-0"><span class="truncate"><b>works-console.log</b></span><span class="meta">LOG · 12 KB · Rohan Singh · 2 h ago</span></span>
+                </span>
+                <button type="button" class="btn btn-ghost btn-icon btn-sm" aria-label="Download works-console.log">{{icon "download"}}</button>
+              </div></li>
+            </ul>
+          {{/components/card}}
+        {{/components/tabpanel}}
+
+        {{!-- PEOPLE --}}
+        {{#> components/tabpanel id="people" class="pt-6"}}
+          {{#> components/card title="People on this incident" subtitle="3 people"}}
+            <ul class="list-group">
+              <li><div class="list-item"><span class="inline-flex items-center gap-2">{{> components/avatar name="Rohit Banerjee" initials="RB" size="sm"}}<span class="list-item-text"><span><b>Rohit Banerjee</b></span><span class="meta">Reporter · from BT24 Works</span></span></span>{{> components/badge label="Reporter" tone="info"}}</div></li>
+              <li><div class="list-item"><span class="inline-flex items-center gap-2">{{> components/avatar name="Rohan Singh" initials="RS" size="sm"}}<span class="list-item-text"><span><b>Rohan Singh</b></span><span class="meta">Responder · full access · added 2 h ago</span></span></span>{{> components/badge label="Responder" tone="accent"}}</div></li>
+              <li><div class="list-item"><span class="inline-flex items-center gap-2">{{> components/avatar name="Priya Das" initials="PD" size="sm"}}<span class="list-item-text"><span><b>Priya Das</b></span><span class="meta">Talk Manager · watching, not assigned</span></span></span>{{> components/badge label="Watching" tone="outline"}}</div></li>
+            </ul>
+            <div class="flex gap-2 mt-4">
+              <button type="button" class="btn btn-primary">{{icon "user-check"}}<span>Assign a manager</span></button>
+              <button type="button" class="btn btn-secondary">{{icon "user-plus"}}<span>Invite a guest</span></button>
+            </div>
+          {{/components/card}}
+        {{/components/tabpanel}}
+
+        {{!-- COLLABORATION --}}
+        {{#> components/tabpanel id="collab" class="pt-6"}}
+          <div class="card">
+            {{> patterns/state kind="empty" icon="video" title="No live sessions" text="Start a meeting, screen share or co-browse with the reporter to work the incident together. Sessions and their recordings are listed here." action="Start a session" actionIcon="video-plus"}}
+          </div>
+        {{/components/tabpanel}}
+      {{/components/tabs}}
+    </main>
+  </div>
+  {{> components/toast-region}}
+</body>
+</html>
