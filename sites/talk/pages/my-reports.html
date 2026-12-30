@@ -17,15 +17,6 @@
             primary="Report incident" primaryIcon="plus"}}
       {{/patterns/page-header}}
 
-
-      <div class="segmented mb-4" role="group" aria-label="Incident view">
-        <button type="button" aria-pressed="false" onclick="location.href='incidents.html'">{{icon "inbox"}}<span>All incidents</span></button>
-        <button type="button" aria-pressed="false" onclick="location.href='incidents.html'">{{icon "user-off"}}<span>Unassigned</span></button>
-        <button type="button" aria-pressed="false" onclick="location.href='incidents.html'">{{icon "user-check"}}<span>Assigned</span></button>
-        <button type="button" aria-pressed="true">{{icon "flame"}}<span>My reports</span></button>
-        <button type="button" aria-pressed="false">{{icon "archive"}}<span>Archived</span></button>
-      </div>
-
       <div class="card" style="padding:0; overflow:hidden">
         {{> talk/incident-filters}}
         <div class="table-wrap" style="border:0; border-radius:0">

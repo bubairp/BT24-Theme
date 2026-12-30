@@ -19,15 +19,6 @@
       {{/patterns/page-header}}
 
 
-      {{!-- View tabs --}}
-      <div class="segmented mb-4" role="group" aria-label="Incident view">
-        <button type="button" aria-pressed="true">{{icon "inbox"}}<span>All incidents</span></button>
-        <button type="button" aria-pressed="false">{{icon "user-off"}}<span>Unassigned</span></button>
-        <button type="button" aria-pressed="false">{{icon "user-check"}}<span>Assigned</span></button>
-        <button type="button" aria-pressed="false" onclick="location.href='my-reports.html'">{{icon "flame"}}<span>My reports</span></button>
-        <button type="button" aria-pressed="false">{{icon "archive"}}<span>Archived</span></button>
-      </div>
-
       {{!-- Incident list: toolbar (search + filters + sort) sits at the top of the same card --}}
       <div class="card" style="padding:0; overflow:hidden">
         {{!-- Search + searchable filters (Select2 comboboxes) — shared with My reports --}}

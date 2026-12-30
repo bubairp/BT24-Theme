@@ -1,6 +1,12 @@
 {{!--
-  Talk topbar: suite quick-links, a search, notifications, theme and the signed-in person.   {{> talk/topbar}}
+  Talk topbar: a search, notifications, theme and the signed-in person.   {{> talk/topbar}}
   The live Talk24 keeps the user in the rail foot; here it sits in the topbar, the BT24 shell convention.
+  Talk has no breadcrumb in the topbar, so the search is pulled to the left (see the scoped style below).
 --}}
 {{> patterns/topbar user="Bubai Majumder" initials="BM" role="Talk Manager" notifications="5" notificationsHref="notifications.html" showName=true
     search="Search incidents, people, INC number…"}}
+{{!-- Only Talk includes this partial, so these overrides land on Talk pages only. --}}
+<style>
+  .app-topbar .app-topbar-end { margin-left: 0; flex: 1 1 auto; }
+  .app-topbar .app-search { margin-right: auto; }
+</style>
