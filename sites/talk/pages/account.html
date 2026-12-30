@@ -12,7 +12,7 @@
     <main id="main" class="app-content" tabindex="-1">
       {{> talk/crumbs page="Account"}}
 
-      <div class="grid gap-6 max-w-6xl">
+      <div class="grid gap-6">
         {{!-- Who you are --}}
         <div class="card" style="padding:1.25rem 1.5rem">
           <div class="flex items-center gap-4">
@@ -73,10 +73,14 @@
           </div>
 
           {{!-- Chat look (demo preferences) --}}
-          <div class="mt-6" x-data="{ size: 'medium', font: 'default', mine: 'midnight', theirs: 'ice' }">
+          <div class="mt-6" x-data="{ size: 'medium', font: 'default', mine: 'midnight', theirs: 'ice',
+                 get mineColor() { return ({ midnight:'#1e293b', teal:'#0d9488', violet:'#7c3aed', slate:'#475569' })[this.mine] },
+                 get theirsColor() { return ({ ice:'#dbeafe', grey:'#e5e7eb', white:'#ffffff' })[this.theirs] },
+                 get sizeClass() { return ({ small:'text-xs', medium:'text-sm', large:'text-base', xl:'text-lg' })[this.size] },
+                 get fontClass() { return ({ default:'', system:'font-sans', serif:'font-serif', mono:'font-mono' })[this.font] } }">
             <p class="type-label text-ink-3 mb-2">Chat</p>
             <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_17rem] items-start">
-              <div class="grid gap-4">
+              <div class="grid gap-5 sm:grid-cols-2">
                 <div>
                   <p class="type-small font-medium text-ink mb-1.5">Text size</p>
                   <div class="segmented" role="group" aria-label="Chat text size">
@@ -112,18 +116,18 @@
                     {{> talk/swatch group="theirs" value="white" label="White" color="#ffffff"}}
                   </div>
                 </div>
-                <div><button type="button" class="btn btn-ghost btn-sm text-ink-2">{{icon "refresh"}}<span>Reset to default</span></button></div>
+                <div class="sm:col-span-2"><button type="button" class="btn btn-ghost btn-sm text-ink-2">{{icon "refresh"}}<span>Reset to default</span></button></div>
               </div>
 
               {{!-- Live-ish preview --}}
-              <aside class="rounded-lg border border-[var(--ds-line)] bg-[var(--ds-surface-2)] p-4">
+              <aside class="rounded-lg border border-[var(--ds-line)] bg-[var(--ds-surface-2)] p-4 lg:sticky lg:top-4">
                 <p class="type-label text-ink-3 mb-3">Preview</p>
-                <div class="flex gap-2 mb-3">
+                <div class="flex gap-2 mb-2.5">
                   {{> components/avatar name="Tania Rahman" initials="TR" size="sm"}}
-                  <div class="inline-block rounded-lg rounded-tl-sm px-3 py-2 type-small text-ink border border-[var(--ds-line)]" style="background:#dbeafe">The work log in Works is saving again. Can you check?</div>
+                  <div class="inline-block rounded-2xl rounded-tl-sm px-3 py-2 text-ink border border-[var(--ds-line)]" :class="sizeClass + ' ' + fontClass" :style="'background:' + theirsColor">The work log in Works is saving again. Can you check?</div>
                 </div>
                 <div class="flex justify-end">
-                  <div class="inline-block rounded-lg rounded-tr-sm px-3 py-2 type-small text-white" style="background:#1e293b">Checked, all good. Thank you!</div>
+                  <div class="inline-block rounded-2xl rounded-tr-sm px-3 py-2 text-white" :class="sizeClass + ' ' + fontClass" :style="'background:' + mineColor">Checked, all good. Thank you!</div>
                 </div>
               </aside>
             </div>
