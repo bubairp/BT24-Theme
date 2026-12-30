@@ -65,6 +65,23 @@
             </a>
           </div>
         {{/patterns/dash-section}}
+
+        {{#> patterns/dash-section id="d-perman" title="Incidents per manager" caption="Everyone assigned incidents, most open first. Resolved includes archived." span="12" panel=true}}
+          <div class="table-wrap">
+            <table class="table">
+              <caption class="sr-only">Incidents per manager</caption>
+              <thead><tr><th scope="col">Manager</th><th scope="col" class="num">Open</th><th scope="col" class="num">Resolved</th><th scope="col" class="num">Total</th><th scope="col">Load</th></tr></thead>
+              <tbody>
+                <tr><td><span class="inline-flex items-center gap-2">{{> components/avatar name="Priya Das" initials="PD" size="sm"}}<b>Priya Das</b></span></td><td class="num">2</td><td class="num">5</td><td class="num">7</td><td><span class="task-mix" aria-hidden="true" style="max-width:120px"><i style="flex-grow:2;background:var(--ds-accent)"></i><i style="flex-grow:5;background:var(--ds-surface-3)"></i></span></td></tr>
+                <tr><td><span class="inline-flex items-center gap-2">{{> components/avatar name="Nadia Karim" initials="NK" size="sm"}}<b>Nadia Karim</b></span></td><td class="num">2</td><td class="num">3</td><td class="num">5</td><td><span class="task-mix" aria-hidden="true" style="max-width:120px"><i style="flex-grow:2;background:var(--ds-accent)"></i><i style="flex-grow:3;background:var(--ds-surface-3)"></i></span></td></tr>
+                <tr><td><span class="inline-flex items-center gap-2">{{> components/avatar name="Rafiq Islam" initials="RI" size="sm"}}<b>Rafiq Islam</b></span></td><td class="num">1</td><td class="num">4</td><td class="num">5</td><td><span class="task-mix" aria-hidden="true" style="max-width:120px"><i style="flex-grow:1;background:var(--ds-accent)"></i><i style="flex-grow:4;background:var(--ds-surface-3)"></i></span></td></tr>
+                <tr><td><span class="inline-flex items-center gap-2">{{> components/avatar name="Arjun Mitra" initials="AM" size="sm"}}<b>Arjun Mitra</b></span></td><td class="num">1</td><td class="num">6</td><td class="num">7</td><td><span class="task-mix" aria-hidden="true" style="max-width:120px"><i style="flex-grow:1;background:var(--ds-accent)"></i><i style="flex-grow:6;background:var(--ds-surface-3)"></i></span></td></tr>
+                <tr><td><span class="inline-flex items-center gap-2">{{> components/avatar name="Sourav Ghosh" initials="SG" size="sm"}}<b>Sourav Ghosh</b></span></td><td class="num">1</td><td class="num">3</td><td class="num">4</td><td><span class="task-mix" aria-hidden="true" style="max-width:120px"><i style="flex-grow:1;background:var(--ds-accent)"></i><i style="flex-grow:3;background:var(--ds-surface-3)"></i></span></td></tr>
+                <tr><td><span class="inline-flex items-center gap-2">{{> components/avatar name="Lutfal Hoque" initials="LH" size="sm"}}<b>Lutfal Hoque</b></span></td><td class="num text-ink-3">0</td><td class="num">8</td><td class="num">8</td><td><span class="task-mix" aria-hidden="true" style="max-width:120px"><i style="flex-grow:0"></i><i style="flex-grow:8;background:var(--ds-surface-3)"></i></span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        {{/patterns/dash-section}}
       </div>
     </main>
   </div>
