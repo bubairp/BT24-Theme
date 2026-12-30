@@ -1,16 +1,14 @@
 <!doctype html>
 <html lang="en" data-module-fixed="hr">
 <head>
-  {{> layouts/head title="Employees · BT24 People"}}
+  {{> layouts/head title="Employees · BT24 HR"}}
 </head>
 <body class="app" x-data="appShell" :data-rail="rail" :data-nav="navOpen && 'open'">
   <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:px-3 focus:py-2 focus:rounded-sm">Skip to content</a>
-  {{!-- Sample page (Phase 5). Illustrative data: sites/hr/partials/employees-data.hbs --}}
+  {{!-- HR · Employees. Structure from the live HR app; the directory is illustrative. --}}
   {{> hr/rail current="employees"}}
   <div class="app-main">
-    <div class="app-header">
-      {{> hr/topbar}}
-    </div>
+    <div class="app-header">{{> hr/topbar}}</div>
 
     <main id="main" class="app-content" tabindex="-1"
           x-data="{ who: {} }"
