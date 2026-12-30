@@ -1,0 +1,8 @@
+{{!--
+  Talk · a selectable scope chip (locations, incident types) in the person detail scope editor.
+    {{> talk/scope-chip label="BT24 HR"}}   {{> talk/scope-chip label="Any location" on=true}}
+  label · on (starts selected). Click toggles it (demo — no persistence).
+--}}
+<button type="button" x-data="{ on: {{#if on}}true{{else}}false{{/if}} }" @click="on = !on" :aria-pressed="on.toString()"
+        class="rounded-full px-3 py-1 type-small border transition-colors shrink-0"
+        :class="on ? 'bg-[var(--ds-accent)] text-white border-[var(--ds-accent)] font-medium' : 'bg-surface border-[var(--ds-line-input)] text-ink-2 hover:border-[var(--ds-ink-3)] hover:text-ink'">{{label}}</button>

@@ -5,85 +5,126 @@
 </head>
 <body class="app" x-data="appShell" :data-rail="rail" :data-nav="navOpen && 'open'">
   <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:px-3 focus:py-2 focus:rounded-sm">Skip to content</a>
-  {{!-- Talk · Access control · a person's roles and scopes (the live app shows this as a modal). Demo data. --}}
+  {{!-- Talk · Access control · a person's roles and scopes (the live app shows this as a modal with an
+        expand/collapse scope editor; here it is a full page). Demo data. --}}
   {{> talk/rail}}
   <div class="app-main">
     <div class="app-header">{{> talk/topbar}}</div>
     <main id="main" class="app-content" tabindex="-1">
       {{> talk/crumbs page="Lutfal Hoque" parent="People & roles" parentHref="people.html"}}
 
-      <div class="max-w-2xl">
-        {{!-- Who --}}
-        <div class="flex items-start gap-4 mb-7">
-          {{> components/avatar name="Lutfal Hoque" initials="LH" size="xl" neutral=true}}
-          <div class="min-w-0 flex-1">
-            <h1 class="type-heading font-semibold text-ink">Lutfal Hoque</h1>
-            <p class="flex flex-wrap items-center gap-x-4 gap-y-1 type-small text-ink-3 mt-1">
-              <span class="flex items-center gap-1.5 [&>svg]:size-4">{{icon "mail"}}lutfal.hoque@bt24.example</span>
-              <span class="flex items-center gap-1.5 [&>svg]:size-4">{{icon "clock"}}Last used 28 Dec 2026</span>
-            </p>
+      <div class="grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)] items-start">
+        {{!-- Who: identity panel, sticks beside the roles on wide screens --}}
+        <div class="lg:sticky lg:top-[calc(var(--ds-topbar-h)+1rem)] grid gap-4">
+        <aside class="card" style="padding:1.5rem 1.25rem">
+          <div class="flex flex-col items-center text-center gap-3">
+            {{> components/avatar name="Lutfal Hoque" initials="LH" size="xl" neutral=true class="size-16 text-xl"}}
+            <div class="min-w-0">
+              <h1 class="type-subheading font-semibold text-ink">Lutfal Hoque</h1>
+              <p class="type-small text-ink-3 break-all">lutfal.hoque@bt24.example</p>
+            </div>
           </div>
-          <button type="button" class="btn btn-ghost btn-icon shrink-0" aria-label="More actions">{{icon "dots-vertical"}}</button>
+          <dl class="grid gap-2.5 mt-5 pt-5 border-t border-[var(--ds-line)] type-small">
+            <div class="flex items-center justify-between gap-2">
+              <dt class="text-ink-3">Roles</dt><dd class="font-medium text-ink">3</dd>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <dt class="text-ink-3">Scope</dt><dd class="font-medium text-ink">Everywhere</dd>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <dt class="text-ink-3">Last used</dt><dd class="font-medium text-ink">28 Dec 2026</dd>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <dt class="text-ink-3">Status</dt><dd>{{> components/badge label="Active" tone="success" dot="ok"}}</dd>
+            </div>
+          </dl>
+        </aside>
+
+        {{!-- Roles menu — jump to a role (scrollspy highlights the one in view), like the Settings side menu --}}
+        <nav class="card" style="padding:0.5rem" x-data="scrollspy({ root: null, offset: '-70px 0px -78% 0px' })" aria-label="Roles">
+          <p class="px-2 pt-1 pb-1.5 type-label text-ink-3">Roles</p>
+          {{> talk/setting-link href="#role-admin" icon="shield-check" label="Talk Admin"}}
+          {{> talk/setting-link href="#role-manager" icon="users" label="Talk Manager"}}
+          {{> talk/setting-link href="#role-im" icon="urgent" label="Incident Manager"}}
+        </nav>
         </div>
 
         {{!-- Their roles --}}
-        <div class="flex items-center gap-2 mb-3">
-          <h2 class="type-label text-ink-3">Their roles</h2>
-          <span class="badge badge-count">3</span>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 mb-3">
+            <h2 class="type-label text-ink-3">Their roles</h2>
+            <span class="badge badge-count">3</span>
+          </div>
+
+          <div class="grid gap-3">
+            {{!-- Talk Admin: inherited, managed on the Talk Admins page — no scope to edit --}}
+            <div id="role-admin" class="card scroll-mt-[calc(var(--ds-topbar-h)+1rem)]" style="padding:1rem">
+              <div class="flex items-center gap-2 flex-wrap [&>svg]:size-[1.125rem] [&>svg]:text-ink-3">
+                {{icon "shield-check"}}<span class="font-semibold text-ink">Talk Admin</span>{{> components/badge label="Setup only" tone="outline"}}
+              </div>
+              <p class="type-small text-ink-3 mt-2">The Org Admin gives this role, on <a href="talk-admins.html" class="text-accent-ink hover:underline">Talk Admins</a>.</p>
+            </div>
+
+            {{!-- Talk Manager: on, reaches everywhere --}}
+            <div id="role-manager" class="card scroll-mt-[calc(var(--ds-topbar-h)+1rem)]" style="padding:1rem" x-data="{ open: false }">
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-2 flex-wrap min-w-0 [&>svg]:size-[1.125rem] [&>svg]:text-ink-3">
+                  {{icon "users"}}<span class="font-semibold text-ink">Talk Manager</span>{{> components/badge label="All incidents in scope" tone="outline"}}
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" class="switch" x-data="toggle(true)" x-bind="control" aria-checked="true" aria-label="Talk Manager role"></button>
+                  <button type="button" class="btn btn-ghost btn-icon btn-sm" aria-label="More">{{icon "dots-vertical"}}</button>
+                </div>
+              </div>
+              <p class="flex items-center gap-1.5 type-small text-ink-2 mt-2 [&>svg]:size-4 [&>svg]:text-ink-3">{{icon "world"}}Everywhere</p>
+              <div class="-mx-4 -mb-4 mt-3">
+                <button type="button" @click="open = !open" :aria-expanded="open.toString()"
+                        class="w-full flex items-center justify-between gap-2 px-4 py-2.5 border-t border-[var(--ds-line)] text-accent-ink hover:bg-[var(--ds-surface-2)] transition-colors">
+                  <span class="flex items-center gap-1.5 type-small [&>svg]:size-4">{{icon "pencil"}}Edit scope</span>
+                  <span class="text-ink-3 transition-transform" :class="open && 'rotate-180'">{{icon "chevron-down"}}</span>
+                </button>
+                <div x-show="open" x-collapse>
+                  <div class="px-4 pb-4 pt-3 border-t border-[var(--ds-line)]">
+                    {{> talk/scope-editor summary="Lutfal Hoque covers every incident in the organisation." anyOn=true specOn=false}}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {{!-- Incident Manager: on, scoped to some locations and types --}}
+            <div id="role-im" class="card scroll-mt-[calc(var(--ds-topbar-h)+1rem)]" style="padding:1rem" x-data="{ open: false }">
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-2 flex-wrap min-w-0 [&>svg]:size-[1.125rem] [&>svg]:text-ink-3">
+                  {{icon "urgent"}}<span class="font-semibold text-ink">Incident Manager</span>{{> components/badge label="Only assigned incidents" tone="outline"}}
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" class="switch" x-data="toggle(true)" x-bind="control" aria-checked="true" aria-label="Incident Manager role"></button>
+                  <button type="button" class="btn btn-ghost btn-icon btn-sm" aria-label="More">{{icon "dots-vertical"}}</button>
+                </div>
+              </div>
+              <p class="flex items-start gap-1.5 type-small text-ink-2 mt-2 [&>svg]:size-4 [&>svg]:text-ink-3 [&>svg]:mt-0.5">{{icon "map-pin"}}<span>BT24 Account, BT24 HR, BT24 Reports</span></p>
+              <p class="flex items-start gap-1.5 type-small text-ink-2 mt-1.5 [&>svg]:size-4 [&>svg]:text-ink-3 [&>svg]:mt-0.5">{{icon "tags"}}<span>Attendance correction, Cannot sign in, Idle time justification review, Leave…</span></p>
+              <div class="-mx-4 -mb-4 mt-3">
+                <button type="button" @click="open = !open" :aria-expanded="open.toString()"
+                        class="w-full flex items-center justify-between gap-2 px-4 py-2.5 border-t border-[var(--ds-line)] text-accent-ink hover:bg-[var(--ds-surface-2)] transition-colors">
+                  <span class="flex items-center gap-1.5 type-small [&>svg]:size-4">{{icon "pencil"}}Edit scope</span>
+                  <span class="text-ink-3 transition-transform" :class="open && 'rotate-180'">{{icon "chevron-down"}}</span>
+                </button>
+                <div x-show="open" x-collapse>
+                  <div class="px-4 pb-4 pt-3 border-t border-[var(--ds-line)]">
+                    {{> talk/scope-editor summary="Lutfal Hoque handles incidents in 3 locations, across 8 incident types." anyOn=false specOn=true}}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {{!-- Add a role --}}
+          <h2 class="type-label text-ink-3 mt-7 mb-3">Add a role</h2>
+          <button type="button" class="w-full flex items-center justify-center gap-2 px-4 py-4 rounded-md border border-dashed border-[var(--ds-line-strong)] text-ink-3 hover:text-ink hover:border-[var(--ds-ink-3)] hover:bg-[var(--ds-surface-2)] transition-colors [&>svg]:size-4">
+            {{icon "circle-plus"}}<span class="type-small">They have every role you can give.</span>
+          </button>
         </div>
-
-        <div class="grid gap-3">
-          {{!-- Talk Admin: inherited, managed on the Talk Admins page — no switch here --}}
-          <div class="card" style="padding:1rem">
-            <div class="flex items-center gap-2 flex-wrap [&>svg]:size-[1.125rem] [&>svg]:text-ink-3">
-              {{icon "shield-check"}}<span class="font-semibold text-ink">Talk Admin</span>{{> components/badge label="Setup only" tone="outline"}}
-            </div>
-            <p class="type-small text-ink-3 mt-2">The Org Admin gives this role, on <a href="talk-admins.html" class="text-accent-ink hover:underline">Talk Admins</a>.</p>
-          </div>
-
-          {{!-- Talk Manager: on, scope Everywhere --}}
-          <div class="card" style="padding:1rem">
-            <div class="flex items-start justify-between gap-3">
-              <div class="flex items-center gap-2 flex-wrap min-w-0 [&>svg]:size-[1.125rem] [&>svg]:text-ink-3">
-                {{icon "users"}}<span class="font-semibold text-ink">Talk Manager</span>{{> components/badge label="All incidents in scope" tone="outline"}}
-              </div>
-              <div class="flex items-center gap-1 shrink-0">
-                <button type="button" class="switch" x-data="toggle(true)" x-bind="control" aria-checked="true" aria-label="Talk Manager role"></button>
-                <button type="button" class="btn btn-ghost btn-icon btn-sm" aria-label="More">{{icon "dots-vertical"}}</button>
-              </div>
-            </div>
-            <p class="flex items-center gap-1.5 type-small text-ink-2 mt-2 [&>svg]:size-4 [&>svg]:text-ink-3">{{icon "world"}}Everywhere</p>
-            <a href="#" class="flex items-center justify-between gap-2 -mx-4 -mb-4 mt-3 px-4 py-2.5 border-t border-[var(--ds-line)] text-accent-ink hover:bg-[var(--ds-surface-2)] transition-colors rounded-b-[inherit]">
-              <span class="flex items-center gap-1.5 type-small [&>svg]:size-4">{{icon "pencil"}}Edit scope</span>
-              <span class="text-ink-3">{{icon "chevron-right"}}</span>
-            </a>
-          </div>
-
-          {{!-- Incident Manager: on, scoped to some locations and types --}}
-          <div class="card" style="padding:1rem">
-            <div class="flex items-start justify-between gap-3">
-              <div class="flex items-center gap-2 flex-wrap min-w-0 [&>svg]:size-[1.125rem] [&>svg]:text-ink-3">
-                {{icon "urgent"}}<span class="font-semibold text-ink">Incident Manager</span>{{> components/badge label="Only assigned incidents" tone="outline"}}
-              </div>
-              <div class="flex items-center gap-1 shrink-0">
-                <button type="button" class="switch" x-data="toggle(true)" x-bind="control" aria-checked="true" aria-label="Incident Manager role"></button>
-                <button type="button" class="btn btn-ghost btn-icon btn-sm" aria-label="More">{{icon "dots-vertical"}}</button>
-              </div>
-            </div>
-            <p class="flex items-start gap-1.5 type-small text-ink-2 mt-2 [&>svg]:size-4 [&>svg]:text-ink-3 [&>svg]:mt-0.5">{{icon "map-pin"}}<span>BT24 Account, BT24 HR, BT24 Reports</span></p>
-            <p class="flex items-start gap-1.5 type-small text-ink-2 mt-1.5 [&>svg]:size-4 [&>svg]:text-ink-3 [&>svg]:mt-0.5">{{icon "tags"}}<span>Attendance correction, Cannot sign in, Idle time justification review, Leave…</span></p>
-            <a href="#" class="flex items-center justify-between gap-2 -mx-4 -mb-4 mt-3 px-4 py-2.5 border-t border-[var(--ds-line)] text-accent-ink hover:bg-[var(--ds-surface-2)] transition-colors rounded-b-[inherit]">
-              <span class="flex items-center gap-1.5 type-small [&>svg]:size-4">{{icon "pencil"}}Edit scope</span>
-              <span class="text-ink-3">{{icon "chevron-right"}}</span>
-            </a>
-          </div>
-        </div>
-
-        {{!-- Add a role --}}
-        <h2 class="type-label text-ink-3 mt-7 mb-3">Add a role</h2>
-        <button type="button" class="w-full flex items-center justify-center gap-2 px-4 py-4 rounded-md border border-dashed border-[var(--ds-line-strong)] text-ink-3 hover:text-ink hover:border-[var(--ds-ink-3)] hover:bg-[var(--ds-surface-2)] transition-colors [&>svg]:size-4">
-          {{icon "circle-plus"}}<span class="type-small">They have every role you can give.</span>
-        </button>
       </div>
     </main>
   </div>

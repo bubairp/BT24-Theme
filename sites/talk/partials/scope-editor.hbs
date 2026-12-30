@@ -1,0 +1,83 @@
+{{!--
+  Talk · the inline scope editor revealed by "Edit scope" on a role card (person detail).
+    {{> talk/scope-editor summary="…" specOn=false}}
+  summary  one-line description of the current reach (shown at the top)
+  specOn   start in "Specific" mode with the sample chips preselected (a scoped role);
+           otherwise start in "All" mode (an unscoped role).
+  Each dimension (Locations, Incident types) is an "All vs Specific" choice — the chips only
+  appear once you pick "Specific", so the meaning stays obvious. Demo only — nothing is saved.
+--}}
+<p class="type-small text-ink-2 mb-5">{{summary}}</p>
+
+{{!-- Locations --}}
+<section class="mb-6" x-data="{ mode: '{{#if specOn}}specific{{else}}all{{/if}}' }">
+  <div class="flex items-center gap-2 [&>svg]:size-[1.125rem] [&>svg]:text-ink-3">
+    {{icon "map-pin"}}<h3 class="font-semibold text-ink">Locations</h3>
+  </div>
+  <p class="type-small text-ink-3 mt-0.5 mb-3">Which locations’ incidents can they work on?</p>
+  <div class="segmented mb-3" role="group" aria-label="Location scope">
+    <button type="button" @click="mode = 'all'" :aria-pressed="(mode === 'all').toString()">{{icon "world"}}<span>All locations</span></button>
+    <button type="button" @click="mode = 'specific'" :aria-pressed="(mode === 'specific').toString()">{{icon "map-pin"}}<span>Specific locations</span></button>
+  </div>
+  <p x-show="mode === 'all'" class="flex items-center gap-1.5 type-small text-ink-2 [&>svg]:size-4 [&>svg]:text-ink-3">{{icon "circle-check"}}Every location, including ones added later.</p>
+  <div x-show="mode === 'specific'" x-collapse>
+    <p class="type-small text-ink-3 mb-2">Pick the locations they cover:</p>
+    <div class="flex flex-wrap gap-2">
+      {{> talk/scope-chip label="BT24 Account" on=specOn}}
+      {{> talk/scope-chip label="BT24 HR" on=specOn}}
+      {{> talk/scope-chip label="BT24 Reports" on=specOn}}
+      {{> talk/scope-chip label="BT24 Watch"}}
+      {{> talk/scope-chip label="BT24 Works"}}
+      {{> talk/scope-chip label="UAT Talk24 Widget"}}
+    </div>
+  </div>
+</section>
+
+<hr class="border-t border-[var(--ds-line)] mb-6" />
+
+{{!-- Incident types --}}
+<section x-data="{ mode: '{{#if specOn}}specific{{else}}all{{/if}}' }">
+  <div class="flex items-center gap-2 [&>svg]:size-[1.125rem] [&>svg]:text-ink-3">
+    {{icon "tags"}}<h3 class="font-semibold text-ink">Incident types</h3>
+  </div>
+  <p class="type-small text-ink-3 mt-0.5 mb-3">Which kinds of incidents can they handle?</p>
+  <div class="segmented mb-3" role="group" aria-label="Incident type scope">
+    <button type="button" @click="mode = 'all'" :aria-pressed="(mode === 'all').toString()">{{icon "stack-2"}}<span>All types</span></button>
+    <button type="button" @click="mode = 'specific'" :aria-pressed="(mode === 'specific').toString()">{{icon "tags"}}<span>Specific types</span></button>
+  </div>
+  <p x-show="mode === 'all'" class="flex items-center gap-1.5 type-small text-ink-2 [&>svg]:size-4 [&>svg]:text-ink-3">{{icon "circle-check"}}Every incident type, including ones added later.</p>
+  <div x-show="mode === 'specific'" x-collapse>
+    <p class="type-small text-ink-3 mb-2">Search and pick the types they cover:</p>
+    <div class="input-group mb-4"><span class="lead">{{icon "search"}}</span>
+      <input class="input" type="search" placeholder="Search incident types" aria-label="Search incident types" />
+    </div>
+
+    {{#> talk/scope-group label="Technical Issue"}}
+      {{> talk/scope-chip label="App down or not loading"}}
+      {{> talk/scope-chip label="App slow"}}
+      {{> talk/scope-chip label="Error when saving"}}
+      {{> talk/scope-chip label="Screenshots not uploading"}}
+      {{> talk/scope-chip label="Watch app not tracking time"}}
+    {{/talk/scope-group}}
+
+    {{#> talk/scope-group label="Access and Accounts"}}
+      {{> talk/scope-chip label="Cannot sign in" on=specOn}}
+      {{> talk/scope-chip label="New user or team access"}}
+      {{> talk/scope-chip label="Password or verification code problem"}}
+      {{> talk/scope-chip label="Role or permission change"}}
+    {{/talk/scope-group}}
+
+    {{#> talk/scope-group label="Case Management"}}
+      {{> talk/scope-chip label="Attendance correction" on=specOn}}
+      {{> talk/scope-chip label="Idle time justification review" on=specOn}}
+      {{> talk/scope-chip label="Leave or time off dispute" on=specOn}}
+      {{> talk/scope-chip label="Logged hours dispute"}}
+    {{/talk/scope-group}}
+
+    {{#> talk/scope-group label="Data and Reports" last=true}}
+      {{> talk/scope-chip label="Data missing from a report"}}
+      {{> talk/scope-chip label="Report not loading"}}
+      {{> talk/scope-chip label="Report totals look wrong"}}
+    {{/talk/scope-group}}
+  </div>
+</section>

@@ -1,0 +1,18 @@
+{{!--
+  Talk · one incident-type category in the scope editor. Chips go in the block.
+    {{#> talk/scope-group label="Technical Issue"}} …chips… {{/talk/scope-group}}
+  label · last (no bottom divider)
+--}}
+<div class="py-3 {{#unless last}}border-b border-[var(--ds-line)]{{/unless}}">
+  <div class="flex items-center justify-between gap-2 mb-2">
+    <p class="type-small font-medium text-ink">{{label}}</p>
+    <span class="flex items-center gap-2 type-small shrink-0">
+      <button type="button" class="text-accent-ink hover:underline">All</button>
+      <span class="text-ink-3" aria-hidden="true">·</span>
+      <button type="button" class="text-ink-3 hover:text-ink">None</button>
+    </span>
+  </div>
+  <div class="flex flex-wrap gap-2">
+    {{> @partial-block}}
+  </div>
+</div>
