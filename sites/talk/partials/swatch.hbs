@@ -1,0 +1,10 @@
+{{!--
+  Talk · a colour swatch option (Account chat prefs). The parent holds the selection in `group`.
+    {{> talk/swatch group="mine" value="teal" label="Teal" color="#0d9488"}}
+--}}
+<button type="button" @click="{{group}} = '{{value}}'" :aria-pressed="({{group}} === '{{value}}').toString()"
+        class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 type-small transition-colors"
+        :class="{{group}} === '{{value}}' ? 'border-[var(--ds-accent)] text-ink' : 'border-[var(--ds-line-input)] text-ink-2 hover:border-[var(--ds-ink-3)]'">
+  <span class="size-3.5 rounded-full border border-[var(--ds-line)]" style="background:{{color}}"></span>{{label}}
+  <span x-show="{{group}} === '{{value}}'" class="[&>svg]:size-3.5" style="color:var(--ds-accent)">{{icon "check"}}</span>
+</button>

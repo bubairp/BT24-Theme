@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en" data-module-fixed="suite">
+<head>
+  {{> layouts/head title="Account · BT24 Talk"}}
+</head>
+<body class="app" x-data="appShell" :data-rail="rail" :data-nav="navOpen && 'open'">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:px-3 focus:py-2 focus:rounded-sm">Skip to content</a>
+  {{!-- Talk · Account: the signed-in person's preferences and notifications. Demo data. --}}
+  {{> talk/rail}}
+  <div class="app-main">
+    <div class="app-header">{{> talk/topbar}}</div>
+    <main id="main" class="app-content" tabindex="-1">
+      {{> talk/crumbs page="Account"}}
+
+      <div class="grid gap-6 max-w-5xl">
+        {{!-- Who you are --}}
+        <div class="card" style="padding:1.25rem 1.5rem">
+          <div class="flex items-center gap-4">
+            {{> components/avatar name="Bubai Majumder" initials="BM" size="xl" class="size-14 text-xl"}}
+            <div class="min-w-0 flex-1">
+              <p class="type-heading font-semibold text-ink">Bubai Majumder <span class="type-small font-normal text-ink-3">bubai.majumder@bt24.example</span></p>
+              <p class="flex items-center gap-x-3 gap-y-1 flex-wrap mt-1 type-small text-ink-2 [&_svg]:size-4 [&_svg]:text-ink-3">
+                <span class="inline-flex items-center gap-1">{{icon "shield-check"}}Talk Admin</span>
+                <span class="inline-flex items-center gap-1">{{icon "shield-check"}}Talk Manager</span>
+              </p>
+            </div>
+            <button type="button" class="btn btn-ghost btn-icon shrink-0" aria-label="Sign out">{{icon "power"}}</button>
+          </div>
+        </div>
+
+        {{!-- Preferences --}}
+        {{#> components/card title="Preferences" subtitle="How Talk24 looks for you. Remembered in this browser."}}
+          {{!-- Appearance: wired to the real theme store --}}
+          <p class="type-label text-ink-3 mt-1 mb-2">Appearance</p>
+          <div class="grid gap-3 sm:grid-cols-3">
+            <button type="button" @click="$store.ui.setTheme('light')" :aria-pressed="($store.ui.theme === 'light').toString()"
+                    class="text-left rounded-lg border-2 p-2.5 transition-colors" :class="$store.ui.theme === 'light' ? 'border-[var(--ds-accent)]' : 'border-[var(--ds-line)] hover:border-[var(--ds-ink-3)]'">
+              <div class="flex h-16 rounded-md overflow-hidden border border-[var(--ds-line)] mb-2">
+                <div class="w-1/3" style="background:#15314f"></div>
+                <div class="flex-1 p-2 flex flex-col gap-1" style="background:#ffffff"><span class="h-1.5 w-2/3 rounded-full" style="background:#2563eb"></span><span class="h-1.5 w-full rounded-full" style="background:#e5e7eb"></span><span class="h-1.5 w-5/6 rounded-full" style="background:#e5e7eb"></span></div>
+              </div>
+              <div class="flex items-center justify-between gap-1">
+                <span class="inline-flex items-center gap-1.5 font-medium text-ink [&>svg]:size-4 [&>svg]:text-ink-3">{{icon "sun"}}Light</span>
+                <span x-show="$store.ui.theme === 'light'" class="[&>svg]:size-4" style="color:var(--ds-accent)">{{icon "circle-check"}}</span>
+              </div>
+              <p class="type-caption text-ink-3">Bright surfaces, dark text.</p>
+            </button>
+            <button type="button" @click="$store.ui.setTheme('dark')" :aria-pressed="($store.ui.theme === 'dark').toString()"
+                    class="text-left rounded-lg border-2 p-2.5 transition-colors" :class="$store.ui.theme === 'dark' ? 'border-[var(--ds-accent)]' : 'border-[var(--ds-line)] hover:border-[var(--ds-ink-3)]'">
+              <div class="flex h-16 rounded-md overflow-hidden border border-[var(--ds-line)] mb-2">
+                <div class="w-1/3" style="background:#0d1b2e"></div>
+                <div class="flex-1 p-2 flex flex-col gap-1" style="background:#111827"><span class="h-1.5 w-2/3 rounded-full" style="background:#3b82f6"></span><span class="h-1.5 w-full rounded-full" style="background:#374151"></span><span class="h-1.5 w-5/6 rounded-full" style="background:#374151"></span></div>
+              </div>
+              <div class="flex items-center justify-between gap-1">
+                <span class="inline-flex items-center gap-1.5 font-medium text-ink [&>svg]:size-4 [&>svg]:text-ink-3">{{icon "moon"}}Dark</span>
+                <span x-show="$store.ui.theme === 'dark'" class="[&>svg]:size-4" style="color:var(--ds-accent)">{{icon "circle-check"}}</span>
+              </div>
+              <p class="type-caption text-ink-3">Easy on the eyes at night.</p>
+            </button>
+            <button type="button" @click="$store.ui.setTheme('system')" :aria-pressed="($store.ui.theme === 'system').toString()"
+                    class="text-left rounded-lg border-2 p-2.5 transition-colors" :class="$store.ui.theme === 'system' ? 'border-[var(--ds-accent)]' : 'border-[var(--ds-line)] hover:border-[var(--ds-ink-3)]'">
+              <div class="flex h-16 rounded-md overflow-hidden border border-[var(--ds-line)] mb-2">
+                <div class="w-1/3" style="background:#0d1b2e"></div>
+                <div class="w-1/3 p-2 flex flex-col gap-1" style="background:#ffffff"><span class="h-1.5 w-full rounded-full" style="background:#2563eb"></span><span class="h-1.5 w-2/3 rounded-full" style="background:#e5e7eb"></span></div>
+                <div class="flex-1 p-2 flex flex-col gap-1" style="background:#111827"><span class="h-1.5 w-full rounded-full" style="background:#3b82f6"></span><span class="h-1.5 w-2/3 rounded-full" style="background:#374151"></span></div>
+              </div>
+              <div class="flex items-center justify-between gap-1">
+                <span class="inline-flex items-center gap-1.5 font-medium text-ink [&>svg]:size-4 [&>svg]:text-ink-3">{{icon "device-desktop"}}System</span>
+                <span x-show="$store.ui.theme === 'system'" class="[&>svg]:size-4" style="color:var(--ds-accent)">{{icon "circle-check"}}</span>
+              </div>
+              <p class="type-caption text-ink-3">Follows your computer's setting.</p>
+            </button>
+          </div>
+
+          {{!-- Chat look (demo preferences) --}}
+          <div class="mt-6" x-data="{ size: 'medium', font: 'default', mine: 'midnight', theirs: 'ice' }">
+            <p class="type-label text-ink-3 mb-2">Chat</p>
+            <div class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_16rem] items-start">
+              <div class="grid gap-4">
+                <div>
+                  <p class="type-small font-medium text-ink mb-1.5">Text size</p>
+                  <div class="segmented" role="group" aria-label="Chat text size">
+                    <button type="button" @click="size='small'" :aria-pressed="(size==='small').toString()"><span class="font-serif">Aa</span><span>Small</span></button>
+                    <button type="button" @click="size='medium'" :aria-pressed="(size==='medium').toString()"><span class="font-serif">Aa</span><span>Medium</span></button>
+                    <button type="button" @click="size='large'" :aria-pressed="(size==='large').toString()"><span class="font-serif">Aa</span><span>Large</span></button>
+                    <button type="button" @click="size='xl'" :aria-pressed="(size==='xl').toString()"><span class="font-serif">Aa</span><span>Extra large</span></button>
+                  </div>
+                </div>
+                <div>
+                  <p class="type-small font-medium text-ink mb-1.5">Font</p>
+                  <div class="segmented" role="group" aria-label="Chat font">
+                    <button type="button" @click="font='default'" :aria-pressed="(font==='default').toString()">Default (Inter)</button>
+                    <button type="button" @click="font='system'" :aria-pressed="(font==='system').toString()">System</button>
+                    <button type="button" @click="font='serif'" :aria-pressed="(font==='serif').toString()">Serif</button>
+                    <button type="button" @click="font='mono'" :aria-pressed="(font==='mono').toString()">Monospace</button>
+                  </div>
+                </div>
+                <div>
+                  <p class="type-small font-medium text-ink mb-1.5">Your messages</p>
+                  <div class="flex flex-wrap gap-2">
+                    {{> talk/swatch group="mine" value="midnight" label="Midnight" color="#1e293b"}}
+                    {{> talk/swatch group="mine" value="teal" label="Teal" color="#0d9488"}}
+                    {{> talk/swatch group="mine" value="violet" label="Violet" color="#7c3aed"}}
+                    {{> talk/swatch group="mine" value="slate" label="Slate" color="#475569"}}
+                  </div>
+                </div>
+                <div>
+                  <p class="type-small font-medium text-ink mb-1.5">Other people's messages</p>
+                  <div class="flex flex-wrap gap-2">
+                    {{> talk/swatch group="theirs" value="ice" label="Ice blue" color="#dbeafe"}}
+                    {{> talk/swatch group="theirs" value="grey" label="Grey" color="#e5e7eb"}}
+                    {{> talk/swatch group="theirs" value="white" label="White" color="#ffffff"}}
+                  </div>
+                </div>
+                <div><button type="button" class="btn btn-ghost btn-sm text-ink-2">{{icon "refresh"}}<span>Reset to default</span></button></div>
+              </div>
+
+              {{!-- Live-ish preview --}}
+              <aside class="rounded-lg border border-[var(--ds-line)] bg-[var(--ds-surface-2)] p-4">
+                <p class="type-label text-ink-3 mb-3">Preview</p>
+                <div class="flex gap-2 mb-3">
+                  {{> components/avatar name="Tania Rahman" initials="TR" size="sm"}}
+                  <div class="inline-block rounded-lg rounded-tl-sm px-3 py-2 type-small text-ink border border-[var(--ds-line)]" style="background:#dbeafe">The work log in Works is saving again. Can you check?</div>
+                </div>
+                <div class="flex justify-end">
+                  <div class="inline-block rounded-lg rounded-tr-sm px-3 py-2 type-small text-white" style="background:#1e293b">Checked, all good. Thank you!</div>
+                </div>
+              </aside>
+            </div>
+          </div>
+        {{/components/card}}
+
+        {{!-- Notifications --}}
+        {{#> components/card title="Notifications" subtitle="Choose what Talk24 tells you about. Saved to your account, on every device."}}
+          {{> components/toggle id="n-inc" on=true label="Incident updates" desc="New reports, assignments, status changes, closure requests and answers, follow-ups, people and guests added."}}
+          {{> components/toggle id="n-files" on=true label="Files" desc="A new file on an incident you are on, when you may see it." class="mt-3"}}
+          {{> components/toggle id="n-meet" on=true label="Meetings" desc="Meetings, screen shares and co-browsing: requests, decisions on your requests, and sessions you may join." class="mt-3"}}
+          {{> components/toggle id="n-ment" on=true label="Mentions" desc="When someone mentions you (@you or @all) in an incident chat." class="mt-3"}}
+          {{> components/toggle id="n-chat" on=true label="Chat" desc="New messages in an incident chat: one notification per incident with the number you have not read." class="mt-3"}}
+          <p class="type-caption text-ink-3 mt-4">A muted category is not delivered at all: nothing is kept for later. Notifications you already have stay in your inbox.</p>
+        {{/components/card}}
+      </div>
+    </main>
+  </div>
+  {{> components/toast-region}}
+</body>
+</html>
