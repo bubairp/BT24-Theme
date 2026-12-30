@@ -5,22 +5,23 @@
 </head>
 <body class="app" x-data="appShell" :data-rail="rail" :data-nav="navOpen && 'open'">
   <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:px-3 focus:py-2 focus:rounded-sm">Skip to content</a>
-  {{!-- Talk · Incident detail. Matches the live Overview: header, status stepper, count tiles, description + rating,
-        recent activity, SLA gauge and the facts panel. Demo data. --}}
+  {{!-- Talk · Incident detail. Matches the live Overview/Collaboration: a SEV1 that is assigned to a manager
+        and past its SLA. Header, status stepper, count tiles, description, activity, SLA gauge, facts, chat.
+        One consistent story: reported 29 Dec 16:33, assigned to Rohan Singh, overdue ~19 h. Demo data. --}}
   {{> talk/rail}}
   <div class="app-main">
     <div class="app-header">{{> talk/topbar}}</div>
     <main id="main" class="app-content" tabindex="-1">
       {{> talk/crumbs page="INC-718CE7" parent="Incidents" parentHref="incidents.html"}}
 
-      {{!-- Record header (title block). Red inset edge marks this as a live SEV1 critical. --}}
-      {{#> patterns/page-header title="Backlog page is not opening" ref="INC-718CE7" status="Reported" statusDot="info"
-            updated="Reported 1 h ago · Live" owner="Reporter: Rohit Banerjee" cells="3"
+      {{!-- Record header. Red inset edge marks this as a live SEV1 critical. --}}
+      {{#> patterns/page-header title="Backlog page is not opening" ref="INC-718CE7" status="Assigned" statusTone="accent"
+            updated="Reported 23 h ago · Live" owner="Handler: Rohan Singh" cells="3"
             class="shadow-[inset_4px_0_0_0_var(--ds-danger)]"
-            primary="Assign to me" primaryIcon="user-check" secondary="Back to list" secondaryIcon="arrow-left" secondaryAction="location.href='incidents.html'"}}
+            primary="Follow up" primaryIcon="bell" secondary="Back to list" secondaryIcon="arrow-left" secondaryAction="location.href='incidents.html'"}}
         {{> patterns/header-cell label="Severity" value="SEV1 · High" dot="critical"}}
-        {{> patterns/header-cell label="SLA" value="2 h 50 m left" note="of 4 h" tone="warning"}}
-        {{> patterns/header-cell label="Location" value="UAT Talk24 Widget"}}
+        {{> patterns/header-cell label="SLA" value="Overdue 19 h" note="4 h SLA breached" tone="danger"}}
+        {{> patterns/header-cell label="Location" value="BT24 Works"}}
       {{/patterns/page-header}}
 
       {{#> components/tabs active="overview" class="mt-6"}}
@@ -34,17 +35,22 @@
 
         {{!-- OVERVIEW --}}
         {{#> components/tabpanel id="overview" class="pt-6"}}
-          {{!-- Status stepper --}}
+          {{!-- What needs doing right now: assigned, but the SLA has already been breached. --}}
+          {{#> components/alert tone="danger" class="mb-6" title="SLA breached" actions='<button type="button" class="btn btn-primary btn-sm">Follow up</button><button type="button" class="btn btn-secondary btn-sm">Resolve</button>'}}
+            This SEV1 is overdue by 19 h — the 4 h SLA passed at 20:33 yesterday. Push for a resolution or escalate.
+          {{/components/alert}}
+
+          {{!-- Status stepper: Reported done, now Open and assigned. --}}
           <div class="card mb-6">
-            <ol class="flex items-center pb-9 px-12" aria-label="Incident status: step 1 of 4, Reported">
+            <ol class="flex items-center pb-9 px-12" aria-label="Incident status: step 2 of 4, Open">
               <li class="relative flex justify-center shrink-0">
-                <span class="inline-flex items-center justify-center w-8 h-8 rounded-full text-small font-semibold bg-accent text-accent-fg ring-4 ring-accent-soft">1</span>
-                <span class="absolute top-10 left-1/2 -translate-x-1/2 flex flex-col items-center leading-tight whitespace-nowrap"><span class="type-small font-semibold text-ink">Reported</span><span class="type-caption text-accent-ink">Current</span></span>
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded-full [&>svg]:size-5" style="background:var(--ds-success);color:var(--ds-success-fg,#fff)">{{icon "check"}}</span>
+                <span class="absolute top-10 left-1/2 -translate-x-1/2 flex flex-col items-center leading-tight whitespace-nowrap"><span class="type-small font-semibold text-ink">Reported</span><span class="type-caption text-ink-3">Yesterday, 16:33</span></span>
               </li>
-              <li class="flex-1 h-0.5 min-w-8 bg-line mx-2" aria-hidden="true"></li>
+              <li class="flex-1 h-0.5 min-w-8 bg-accent mx-2" aria-hidden="true"></li>
               <li class="relative flex justify-center shrink-0">
-                <span class="inline-flex items-center justify-center w-8 h-8 rounded-full text-small font-semibold bg-surface border border-line-strong text-ink-3">2</span>
-                <span class="absolute top-10 left-1/2 -translate-x-1/2 flex flex-col items-center leading-tight whitespace-nowrap"><span class="type-small text-ink-2">Open</span><span class="type-caption text-ink-3">To come</span></span>
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded-full text-small font-semibold bg-accent text-accent-fg ring-4 ring-accent-soft">2</span>
+                <span class="absolute top-10 left-1/2 -translate-x-1/2 flex flex-col items-center leading-tight whitespace-nowrap"><span class="type-small font-semibold text-ink">Open</span><span class="type-caption text-accent-ink">Assigned to Rohan Singh</span></span>
               </li>
               <li class="flex-1 h-0.5 min-w-8 bg-line mx-2" aria-hidden="true"></li>
               <li class="relative flex justify-center shrink-0">
@@ -62,7 +68,7 @@
           {{!-- Count tiles --}}
           <div class="stat-grid mb-6">
             {{> components/stat label="Files" value="2" note="Screenshot and a log"}}
-            {{> components/stat label="People" value="3" note="On this incident"}}
+            {{> components/stat label="People" value="3" note="Reporter, manager and you"}}
             {{> components/stat label="Sessions" value="0" note="No live sessions"}}
           </div>
 
@@ -70,7 +76,7 @@
             {{!-- Left --}}
             <div class="grid gap-6">
               {{#> components/card title="Description"}}
-                <p>In Works, the Backlog page stays blank after I click it in the menu; the other pages open normally. It started today around 14:00.</p>
+                <p>In Works, the Backlog page stays blank after I click it in the menu; the other pages open normally. It started yesterday around 14:00.</p>
                 <div class="rounded-md border border-line bg-surface-2 p-4 mt-4">
                   <p class="type-label text-ink-3">{{icon "star" class="ti-sm"}} Rating</p>
                   <p class="type-small text-ink-2 mt-1">Not rated. The reporter can rate it once the incident is resolved.</p>
@@ -79,34 +85,26 @@
 
               {{#> components/card title="Recent activity" actions='<a class="link type-small" href="#">View full timeline</a>'}}
                 <ol class="timeline">
-                  <li><span class="timeline-dot is-now" aria-hidden="true">{{icon "user-plus"}}</span><div><p><b>Rohan Singh</b> joined as a responder</p><p class="meta">Today, 2:18 PM · full access</p></div></li>
-                  <li><span class="timeline-dot" aria-hidden="true">{{icon "user-question"}}</span><div><p>Waiting for a manager to acknowledge</p><p class="meta">No handler yet · unassigned for 1 h</p></div></li>
-                  <li><span class="timeline-dot" aria-hidden="true">{{icon "flag"}}</span><div><p><b>Incident reported</b> at SEV1 by <b>Rohit Banerjee</b></p><p class="meta">Today, 4:33 PM · from the Talk24 widget on BT24 Works</p></div></li>
+                  <li><span class="timeline-dot is-now" aria-hidden="true">{{icon "message-2"}}</span><div><p><b>Rohan Singh</b> posted an update in Collaboration</p><p class="meta">Today, 2:12 PM · “rollback fixes it on staging, preparing a hotfix”</p></div></li>
+                  <li><span class="timeline-dot" aria-hidden="true">{{icon "alert-octagon"}}</span><div><p class="text-danger-ink font-medium">SLA breached — overdue</p><p class="meta">Yesterday, 8:33 PM · 4 h SLA passed</p></div></li>
+                  <li><span class="timeline-dot" aria-hidden="true">{{icon "user-check"}}</span><div><p><b>Rohan Singh</b> took the incident</p><p class="meta">Yesterday, 5:02 PM · assigned to themselves</p></div></li>
+                  <li><span class="timeline-dot" aria-hidden="true">{{icon "flag"}}</span><div><p><b>Incident reported</b> at SEV1 by <b>Rohit Banerjee</b></p><p class="meta">Yesterday, 4:33 PM · from the Talk24 widget on BT24 Works</p></div></li>
                 </ol>
-              {{/components/card}}
-
-              {{#> components/card title="Add an update"}}
-                <label class="sr-only" for="inc-note">Update</label>
-                <textarea id="inc-note" class="textarea" rows="3" placeholder="Post an update, @mention a manager, or paste a log line…"></textarea>
-                <div class="flex justify-end gap-2 mt-3">
-                  <button type="button" class="btn btn-secondary">{{icon "paperclip"}}<span>Attach</span></button>
-                  <button type="button" class="btn btn-primary">{{icon "send"}}<span>Post update</span></button>
-                </div>
               {{/components/card}}
             </div>
 
             {{!-- Right --}}
             <aside class="grid gap-6">
               {{#> components/card title="SLA" subtitle="SEV1 · High — resolve within 4 h"}}
-                {{#> components/chart kind="gauge" bare=true noTools=true height=160 opts="unit: '%'" description="29% of the SLA time used; on track"}}
-                  <script type="application/json">{ "name": "SLA used", "value": 29, "min": 0, "max": 100,
-                    "thresholds": [ { "upTo": 75, "tone": "success", "label": "On track" }, { "upTo": 90, "tone": "warning", "label": "At risk" }, { "upTo": 100, "tone": "danger", "label": "Breaching" } ] }</script>
+                {{#> components/chart kind="gauge" bare=true noTools=true height=160 opts="unit: '%'" description="100% of the SLA time used; breached"}}
+                  <script type="application/json">{ "name": "SLA used", "value": 100, "min": 0, "max": 100,
+                    "thresholds": [ { "upTo": 75, "tone": "success", "label": "On track" }, { "upTo": 90, "tone": "warning", "label": "At risk" }, { "upTo": 100, "tone": "danger", "label": "Breached" } ] }</script>
                 {{/components/chart}}
-                <p class="text-center type-title num mt-2">2:50:35 <span class="type-small text-ink-3 font-normal">left</span></p>
-                <p class="text-center type-caption text-ink-3">Time remaining · 29% of the 4 h SLA used</p>
+                <p class="text-center type-title num mt-2 text-danger-ink">+19:04:23 <span class="type-small text-ink-3 font-normal">overdue</span></p>
+                <p class="text-center type-caption text-ink-3">Breached · 100% of the 4 h SLA used</p>
                 <dl class="grid grid-cols-2 gap-2 mt-4 type-small">
                   <div><dt class="type-label">Reported at</dt><dd>29 Dec, 16:33</dd></div>
-                  <div class="text-right"><dt class="type-label">SLA due</dt><dd>29 Dec, 20:33</dd></div>
+                  <div class="text-right"><dt class="type-label">SLA due</dt><dd class="text-danger-ink">29 Dec, 20:33</dd></div>
                 </dl>
               {{/components/card}}
 
@@ -114,18 +112,18 @@
                 <p class="type-label text-ink-3 mb-1">People</p>
                 <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 items-center type-small mb-3">
                   <dt class="text-ink-3">Reported by</dt><dd class="inline-flex items-center justify-end gap-1.5 text-right">{{> components/avatar name="Rohit Banerjee" initials="RB" size="sm"}}Rohit Banerjee</dd>
-                  <dt class="text-ink-3">Handled by</dt><dd class="text-right text-ink-3">No manager yet</dd>
+                  <dt class="text-ink-3">Handled by</dt><dd class="inline-flex items-center justify-end gap-1.5 text-right">{{> components/avatar name="Rohan Singh" initials="RS" size="sm"}}Rohan Singh</dd>
                 </dl>
                 <p class="type-label text-ink-3 mb-1">Classification</p>
                 <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 items-center type-small mb-3">
-                  <dt class="text-ink-3">Location</dt><dd class="text-right">UAT Talk24 Widget</dd>
+                  <dt class="text-ink-3">Location</dt><dd class="text-right">BT24 Works</dd>
                   <dt class="text-ink-3">Incident type</dt><dd class="text-right">Task or backlog problem</dd>
                   <dt class="text-ink-3">Parent</dt><dd class="text-right">Work and Delivery</dd>
                 </dl>
                 <p class="type-label text-ink-3 mb-1">Timing</p>
                 <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 items-center type-small">
                   <dt class="text-ink-3">Reported</dt><dd class="text-right">29 Dec 2026, 16:33</dd>
-                  <dt class="text-ink-3">Last updated</dt><dd class="text-right">29 Dec 2026, 16:33</dd>
+                  <dt class="text-ink-3">Last updated</dt><dd class="text-right">30 Dec 2026, 14:12</dd>
                 </dl>
               {{/components/card}}
             </aside>
@@ -136,11 +134,14 @@
         {{#> components/tabpanel id="timeline" class="pt-6"}}
           {{#> components/card title="Timeline" subtitle="Everything that has happened on this incident"}}
             <ol class="timeline">
-              <li><span class="timeline-dot is-now" aria-hidden="true">{{icon "user-plus"}}</span><div><p><b>Rohan Singh</b> added as a responder, full access</p><p class="meta">Rohan Singh · Today, 2:18 PM</p></div></li>
-              <li><span class="timeline-dot" aria-hidden="true">{{icon "photo"}}</span><div><p>Attached <a class="link" href="#">backlog-blank-screen.png</a></p><p class="meta">Rohit Banerjee · Today, 4:40 PM</p></div></li>
-              <li><span class="timeline-dot" aria-hidden="true">{{icon "robot"}}</span><div><p>Matched to runbook <a class="link" href="#">App returns a blank page</a></p><p class="meta">System · Today, 4:34 PM</p></div></li>
-              <li><span class="timeline-dot" aria-hidden="true">{{icon "clock-play"}}</span><div><p>SLA clock started · resolve by 8:33 PM</p><p class="meta">System · Today, 4:33 PM</p></div></li>
-              <li><span class="timeline-dot" aria-hidden="true">{{icon "flag"}}</span><div><p><b>Incident reported</b> at SEV1</p><p class="meta">Rohit Banerjee · Today, 4:33 PM · from the Talk24 widget</p></div></li>
+              <li><span class="timeline-dot is-now" aria-hidden="true">{{icon "message-2"}}</span><div><p><b>Rohan Singh</b>: “Confirmed — rollback fixes it on staging. Preparing a hotfix.”</p><p class="meta">Rohan Singh · Today, 2:12 PM · in Collaboration</p></div></li>
+              <li><span class="timeline-dot" aria-hidden="true">{{icon "photo"}}</span><div><p>Attached <a class="link" href="#">works-console.log</a></p><p class="meta">Rohan Singh · Today, 2:04 PM</p></div></li>
+              <li><span class="timeline-dot" aria-hidden="true">{{icon "alert-octagon"}}</span><div><p class="text-danger-ink font-medium">SLA breached — incident is now overdue</p><p class="meta">System · Yesterday, 8:33 PM</p></div></li>
+              <li><span class="timeline-dot" aria-hidden="true">{{icon "user-check"}}</span><div><p><b>Rohan Singh</b> took the incident</p><p class="meta">Rohan Singh · Yesterday, 5:02 PM</p></div></li>
+              <li><span class="timeline-dot" aria-hidden="true">{{icon "photo"}}</span><div><p>Attached <a class="link" href="#">backlog-blank-screen.png</a></p><p class="meta">Rohit Banerjee · Yesterday, 4:40 PM</p></div></li>
+              <li><span class="timeline-dot" aria-hidden="true">{{icon "robot"}}</span><div><p>Matched to runbook <a class="link" href="#">App returns a blank page</a></p><p class="meta">System · Yesterday, 4:34 PM</p></div></li>
+              <li><span class="timeline-dot" aria-hidden="true">{{icon "clock-play"}}</span><div><p>SLA clock started · resolve by 8:33 PM</p><p class="meta">System · Yesterday, 4:33 PM</p></div></li>
+              <li><span class="timeline-dot" aria-hidden="true">{{icon "flag"}}</span><div><p><b>Incident reported</b> at SEV1</p><p class="meta">Rohit Banerjee · Yesterday, 4:33 PM · from the Talk24 widget</p></div></li>
             </ol>
           {{/components/card}}
         {{/components/tabpanel}}
@@ -152,7 +153,7 @@
               <li><div class="list-item">
                 <span class="inline-flex items-center gap-3 min-w-0 flex-1">
                   <span class="grid place-items-center size-9 rounded-md bg-surface-2 text-ink-3 shrink-0">{{icon "photo"}}</span>
-                  <span class="list-item-text min-w-0"><span class="truncate"><b>backlog-blank-screen.png</b></span><span class="meta">PNG · 248 KB · Rohit Banerjee · 23 h ago</span></span>
+                  <span class="list-item-text min-w-0"><span class="truncate"><b>backlog-blank-screen.png</b></span><span class="meta">PNG · 248 KB · Rohit Banerjee · Yesterday</span></span>
                 </span>
                 <button type="button" class="btn btn-ghost btn-icon btn-sm" aria-label="Download backlog-blank-screen.png">{{icon "download"}}</button>
               </div></li>
@@ -172,11 +173,10 @@
           {{#> components/card title="People on this incident" subtitle="3 people"}}
             <ul class="list-group">
               <li><div class="list-item"><span class="inline-flex items-center gap-2">{{> components/avatar name="Rohit Banerjee" initials="RB" size="sm"}}<span class="list-item-text"><span><b>Rohit Banerjee</b></span><span class="meta">Reporter · from BT24 Works</span></span></span>{{> components/badge label="Reporter" tone="info"}}</div></li>
-              <li><div class="list-item"><span class="inline-flex items-center gap-2">{{> components/avatar name="Rohan Singh" initials="RS" size="sm"}}<span class="list-item-text"><span><b>Rohan Singh</b></span><span class="meta">Responder · full access · added 2 h ago</span></span></span>{{> components/badge label="Responder" tone="accent"}}</div></li>
-              <li><div class="list-item"><span class="inline-flex items-center gap-2">{{> components/avatar name="Priya Das" initials="PD" size="sm"}}<span class="list-item-text"><span><b>Priya Das</b></span><span class="meta">Talk Manager · watching, not assigned</span></span></span>{{> components/badge label="Watching" tone="outline"}}</div></li>
+              <li><div class="list-item"><span class="inline-flex items-center gap-2">{{> components/avatar name="Rohan Singh" initials="RS" size="sm"}}<span class="list-item-text"><span><b>Rohan Singh</b></span><span class="meta">Talk Manager · handling this incident</span></span></span>{{> components/badge label="Handler" tone="accent"}}</div></li>
+              <li><div class="list-item"><span class="inline-flex items-center gap-2">{{> components/avatar name="Bubai Majumder" initials="BM" size="sm"}}<span class="list-item-text"><span><b>Bubai Majumder</b> <span class="text-ink-3 font-normal">(you)</span></span><span class="meta">Talk Admin · joined the collaboration</span></span></span>{{> components/badge label="Participant" tone="outline"}}</div></li>
             </ul>
             <div class="flex gap-2 mt-4">
-              <button type="button" class="btn btn-primary">{{icon "user-check"}}<span>Assign a manager</span></button>
               <button type="button" class="btn btn-secondary">{{icon "user-plus"}}<span>Invite a guest</span></button>
             </div>
           {{/components/card}}
@@ -184,8 +184,75 @@
 
         {{!-- COLLABORATION --}}
         {{#> components/tabpanel id="collab" class="pt-6"}}
-          <div class="card">
-            {{> patterns/state kind="empty" icon="video" title="No live sessions" text="Start a meeting, screen share or co-browse with the reporter to work the incident together. Sessions and their recordings are listed here." action="Start a session" actionIcon="video-plus"}}
+          <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_17rem] items-start">
+            {{!-- Chat thread --}}
+            <div class="card flex flex-col" style="padding:0; min-height:28rem">
+              <div class="flex items-center justify-between gap-2 px-4 py-2.5 border-b border-line">
+                <p class="font-semibold text-ink flex items-center gap-2 [&>svg]:size-4 [&>svg]:text-ink-3">{{icon "message-2"}}Incident chat</p>
+                <div class="segmented" role="group" aria-label="Collaboration view">
+                  <button type="button" aria-pressed="true">Chat</button>
+                  <button type="button" aria-pressed="false">Sessions</button>
+                  <button type="button" aria-pressed="false">History</button>
+                </div>
+              </div>
+
+              <div class="flex-1 flex flex-col gap-4 p-4 overflow-y-auto">
+                <p class="text-center"><span class="type-caption text-ink-3 bg-surface-2 rounded-full px-2.5 py-0.5">Today</span></p>
+
+                <div class="flex gap-3">
+                  {{> components/avatar name="Rohan Singh" initials="RS" size="sm"}}
+                  <div class="min-w-0">
+                    <p class="flex items-baseline gap-2"><b class="text-ink">Rohan Singh</b><span class="type-caption text-ink-3">Manager · 2:01 PM</span></p>
+                    <div class="mt-1 inline-block rounded-lg rounded-tl-sm bg-surface-2 px-3 py-2 type-small text-ink-2">Taking this one. The Backlog route 500s on Works — looks like last night’s saved-filter migration. Digging in now.</div>
+                    <div class="flex gap-1.5 mt-1.5">
+                      <span class="inline-flex items-center gap-1 rounded-full border border-line bg-surface px-2 py-0.5 type-caption">👍 2</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex gap-3">
+                  {{> components/avatar name="Bubai Majumder" initials="BM" size="sm"}}
+                  <div class="min-w-0">
+                    <p class="flex items-baseline gap-2"><b class="text-ink">Bubai Majumder</b><span class="type-caption text-ink-3">You · 2:06 PM</span></p>
+                    <div class="mt-1 inline-block rounded-lg rounded-tl-sm bg-surface-2 px-3 py-2 type-small text-ink-2">Thanks Rohan. I’ll roll back the migration on staging to confirm.</div>
+                  </div>
+                </div>
+
+                <div class="flex gap-3">
+                  {{> components/avatar name="Rohan Singh" initials="RS" size="sm"}}
+                  <div class="min-w-0">
+                    <p class="flex items-baseline gap-2"><b class="text-ink">Rohan Singh</b><span class="type-caption text-ink-3">Manager · 2:12 PM</span></p>
+                    <div class="mt-1 inline-block rounded-lg rounded-tl-sm bg-surface-2 px-3 py-2 type-small text-ink-2">Confirmed — the rollback fixes it on staging. Preparing a hotfix and I’ll post here before it ships.</div>
+                    <div class="flex gap-1.5 mt-1.5">
+                      <span class="inline-flex items-center gap-1 rounded-full border border-line bg-surface px-2 py-0.5 type-caption">✅ 1</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 p-3 border-t border-line">
+                <button type="button" class="btn btn-ghost btn-icon btn-sm" aria-label="Attach a file">{{icon "paperclip"}}</button>
+                <button type="button" class="btn btn-ghost btn-icon btn-sm" aria-label="Add emoji">{{icon "mood-smile"}}</button>
+                <label class="sr-only" for="chat-msg">Message</label>
+                <input id="chat-msg" class="input flex-1" type="text" placeholder="Write a message… (@ to mention)" />
+                <button type="button" class="btn btn-primary btn-icon" aria-label="Send">{{icon "send"}}</button>
+              </div>
+            </div>
+
+            {{!-- Presence --}}
+            <aside class="card" style="padding:1rem">
+              <p class="flex items-center justify-between type-label text-ink-3 mb-3">People <span class="type-caption normal-case font-normal">2 online</span></p>
+              <p class="type-caption text-ink-3 mb-1.5">Online</p>
+              <ul class="grid gap-2 mb-4">
+                <li class="flex items-center gap-2">{{> components/avatar name="Bubai Majumder" initials="BM" size="sm" status="online"}}<span class="min-w-0"><span class="block text-ink truncate"><b>Bubai Majumder</b> <span class="text-ink-3 font-normal">(you)</span></span><span class="block type-caption text-ink-3">Participant</span></span></li>
+                <li class="flex items-center gap-2">{{> components/avatar name="Rohan Singh" initials="RS" size="sm" status="online"}}<span class="min-w-0"><span class="block text-ink truncate"><b>Rohan Singh</b></span><span class="block type-caption text-ink-3">Manager</span></span></li>
+              </ul>
+              <p class="type-caption text-ink-3 mb-1.5">Offline</p>
+              <ul class="grid gap-2">
+                <li class="flex items-center gap-2">{{> components/avatar name="Rohit Banerjee" initials="RB" size="sm" status="offline"}}<span class="min-w-0"><span class="block text-ink truncate"><b>Rohit Banerjee</b></span><span class="block type-caption text-ink-3">Reporter</span></span></li>
+              </ul>
+              <button type="button" class="btn btn-secondary btn-sm w-full mt-4">{{icon "video"}}<span>Start a session</span></button>
+            </aside>
           </div>
         {{/components/tabpanel}}
       {{/components/tabs}}
