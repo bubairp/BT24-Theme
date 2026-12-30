@@ -1,0 +1,13 @@
+{{!--
+  Talk · one row in the incident timeline. The parent holds the filter in `f` (all | status | people);
+  a row hides itself when it doesn't match.   {{> talk/event-row kind="status" icon="flag" text="…" time="4:33 PM"}}
+  kind status|people · icon · text (raw HTML allowed) · time · danger (red tone)
+--}}
+<li x-show="f==='all' || f==='{{kind}}'" class="flex items-center gap-3 py-2.5 border-b border-line last:border-0">
+  <span class="grid place-items-center size-7 rounded-full shrink-0 [&>svg]:size-3.5 {{#if danger}}bg-[var(--ds-danger-soft)] text-[var(--ds-danger-ink)]{{else}}bg-surface-2 text-ink-3{{/if}}">{{icon this.icon}}</span>
+  <div class="flex-1 min-w-0 flex items-center gap-2 flex-wrap">
+    <span class="inline-flex items-center gap-1.5 rounded-full border border-line px-2 py-0.5 type-caption font-semibold uppercase tracking-wide text-ink-3 shrink-0"><span class="size-1.5 rounded-full" style="background:var(--ds-{{#if (eq kind 'status')}}success{{else}}ink-3{{/if}})"></span>{{#if (eq kind 'status')}}Status{{else}}People{{/if}}</span>
+    <span class="type-small {{#if danger}}text-danger-ink font-medium{{else}}text-ink-2{{/if}}">{{{text}}}</span>
+  </div>
+  <span class="type-caption text-ink-3 shrink-0 tabular-nums">{{time}}</span>
+</li>

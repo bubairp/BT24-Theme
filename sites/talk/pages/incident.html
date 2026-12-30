@@ -61,10 +61,25 @@
           </div>
 
           {{!-- Count tiles --}}
-          <div class="stat-grid mb-6">
-            {{> components/stat label="Files" value="2" note="Screenshot and a log"}}
-            {{> components/stat label="People" value="3" note="Reporter, manager and you"}}
-            {{> components/stat label="Sessions" value="0" note="No live sessions"}}
+          <div class="grid gap-4 sm:grid-cols-3 mb-6">
+            <div class="card" style="padding:1.25rem">
+              <span class="grid place-items-center size-10 rounded-lg bg-surface-2 text-ink-3 [&>svg]:size-5">{{icon "file-text"}}</span>
+              <p class="type-title num text-ink mt-3 leading-none">2</p>
+              <p class="type-small text-ink-2 mt-1">Files</p>
+              <p class="type-caption text-ink-3">Screenshot and a log</p>
+            </div>
+            <div class="card" style="padding:1.25rem">
+              <span class="grid place-items-center size-10 rounded-lg bg-surface-2 text-ink-3 [&>svg]:size-5">{{icon "users"}}</span>
+              <p class="type-title num text-ink mt-3 leading-none">3</p>
+              <p class="type-small text-ink-2 mt-1">People</p>
+              <p class="type-caption text-ink-3">Reporter, manager and you</p>
+            </div>
+            <div class="card" style="padding:1.25rem">
+              <span class="grid place-items-center size-10 rounded-lg bg-surface-2 text-ink-3 [&>svg]:size-5">{{icon "video"}}</span>
+              <p class="type-title num text-ink mt-3 leading-none">0</p>
+              <p class="type-small text-ink-2 mt-1">Sessions</p>
+              <p class="type-caption text-ink-3">No live sessions</p>
+            </div>
           </div>
 
           <div class="grid gap-6 lg:grid-cols-[2fr_1fr] items-start">
@@ -125,20 +140,38 @@
           </div>
         {{/components/tabpanel}}
 
-        {{!-- TIMELINE --}}
+        {{!-- TIMELINE: filter by kind, grouped by day, time on the right --}}
         {{#> components/tabpanel id="timeline" class="pt-6"}}
-          {{#> components/card title="Timeline" subtitle="Everything that has happened on this incident"}}
-            <ol class="timeline">
-              <li><span class="timeline-dot is-now" aria-hidden="true">{{icon "message-2"}}</span><div><p><b>Rohan Singh</b>: “Confirmed — rollback fixes it on staging. Preparing a hotfix.”</p><p class="meta">Rohan Singh · Today, 2:12 PM · in Collaboration</p></div></li>
-              <li><span class="timeline-dot" aria-hidden="true">{{icon "photo"}}</span><div><p>Attached <a class="link" href="#">works-console.log</a></p><p class="meta">Rohan Singh · Today, 2:04 PM</p></div></li>
-              <li><span class="timeline-dot" aria-hidden="true">{{icon "alert-octagon"}}</span><div><p class="text-danger-ink font-medium">SLA breached — incident is now overdue</p><p class="meta">System · Yesterday, 8:33 PM</p></div></li>
-              <li><span class="timeline-dot" aria-hidden="true">{{icon "user-check"}}</span><div><p><b>Rohan Singh</b> took the incident</p><p class="meta">Rohan Singh · Yesterday, 5:02 PM</p></div></li>
-              <li><span class="timeline-dot" aria-hidden="true">{{icon "photo"}}</span><div><p>Attached <a class="link" href="#">backlog-blank-screen.png</a></p><p class="meta">Rohit Banerjee · Yesterday, 4:40 PM</p></div></li>
-              <li><span class="timeline-dot" aria-hidden="true">{{icon "robot"}}</span><div><p>Matched to runbook <a class="link" href="#">App returns a blank page</a></p><p class="meta">System · Yesterday, 4:34 PM</p></div></li>
-              <li><span class="timeline-dot" aria-hidden="true">{{icon "clock-play"}}</span><div><p>SLA clock started · resolve by 8:33 PM</p><p class="meta">System · Yesterday, 4:33 PM</p></div></li>
-              <li><span class="timeline-dot" aria-hidden="true">{{icon "flag"}}</span><div><p><b>Incident reported</b> at SEV1</p><p class="meta">Rohit Banerjee · Yesterday, 4:33 PM · from the Talk24 widget</p></div></li>
-            </ol>
-          {{/components/card}}
+          <div class="card" style="padding:0" x-data="{ f: 'all' }">
+            {{!-- Filters --}}
+            <div class="flex flex-wrap items-center gap-2 px-4 py-3 border-b border-line">
+              <button type="button" @click="f='all'" class="inline-flex items-center gap-2 rounded-full border px-3 py-1 type-small font-medium transition-colors" :class="f==='all' ? 'bg-[var(--ds-accent)] text-white border-[var(--ds-accent)]' : 'bg-surface border-[var(--ds-line-input)] text-ink-2 hover:border-[var(--ds-ink-3)]'">All <span class="type-caption opacity-80">7</span></button>
+              <button type="button" @click="f='status'" class="inline-flex items-center gap-2 rounded-full border px-3 py-1 type-small font-medium transition-colors" :class="f==='status' ? 'bg-[var(--ds-accent)] text-white border-[var(--ds-accent)]' : 'bg-surface border-[var(--ds-line-input)] text-ink-2 hover:border-[var(--ds-ink-3)]'"><span class="size-1.5 rounded-full" style="background:var(--ds-success)"></span>Status <span class="type-caption opacity-80">5</span></button>
+              <button type="button" @click="f='people'" class="inline-flex items-center gap-2 rounded-full border px-3 py-1 type-small font-medium transition-colors" :class="f==='people' ? 'bg-[var(--ds-accent)] text-white border-[var(--ds-accent)]' : 'bg-surface border-[var(--ds-line-input)] text-ink-2 hover:border-[var(--ds-ink-3)]'"><span class="size-1.5 rounded-full" style="background:var(--ds-ink-3)"></span>People &amp; access <span class="type-caption opacity-80">2</span></button>
+            </div>
+
+            <div class="px-4 pb-2">
+              {{!-- Today --}}
+              <div x-show="f==='all' || f==='people'">
+                <p class="type-label text-ink-3 pt-4 pb-1">Today</p>
+                <ul>
+                  {{> talk/event-row kind="people" icon="user-plus" text="<b class='text-ink'>Bubai Majumder</b> joined the collaboration · You" time="2:04 PM"}}
+                </ul>
+              </div>
+              {{!-- Yesterday --}}
+              <div>
+                <p class="type-label text-ink-3 pt-4 pb-1">Yesterday</p>
+                <ul>
+                  {{> talk/event-row kind="status" icon="alert-octagon" danger=true text="SLA breached — the incident is now overdue" time="8:33 PM"}}
+                  {{> talk/event-row kind="people" icon="user-check" text="<b class='text-ink'>Rohan Singh</b> took the incident · Rohan Singh" time="5:02 PM"}}
+                  {{> talk/event-row kind="status" icon="user-check" text="Incident assigned to <b class='text-ink'>Rohan Singh</b>" time="5:02 PM"}}
+                  {{> talk/event-row kind="status" icon="robot" text="Matched to runbook App returns a blank page" time="4:34 PM"}}
+                  {{> talk/event-row kind="status" icon="clock-play" text="SLA clock started · resolve by 8:33 PM" time="4:33 PM"}}
+                  {{> talk/event-row kind="status" icon="flag" text="Incident reported (SEV1) · <b class='text-ink'>Rohit Banerjee</b>" time="4:33 PM"}}
+                </ul>
+              </div>
+            </div>
+          </div>
         {{/components/tabpanel}}
 
         {{!-- FILES --}}
