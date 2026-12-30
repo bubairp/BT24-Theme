@@ -12,7 +12,7 @@
     <main id="main" class="app-content" tabindex="-1">
       {{> talk/crumbs page="Account"}}
 
-      <div class="grid gap-6">
+      <div class="grid gap-6 max-w-6xl">
         {{!-- Who you are --}}
         <div class="card" style="padding:1.25rem 1.5rem">
           <div class="flex items-center gap-4">
@@ -75,7 +75,7 @@
           {{!-- Chat look (demo preferences) --}}
           <div class="mt-6" x-data="{ size: 'medium', font: 'default', mine: 'midnight', theirs: 'ice' }">
             <p class="type-label text-ink-3 mb-2">Chat</p>
-            <div class="grid gap-6 lg:grid-cols-[minmax(0,34rem)_17rem] items-start">
+            <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_17rem] items-start">
               <div class="grid gap-4">
                 <div>
                   <p class="type-small font-medium text-ink mb-1.5">Text size</p>
