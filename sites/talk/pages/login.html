@@ -55,6 +55,8 @@
 
     /* Right: form */
     .login-form { display:flex; align-items:center; justify-content:center; padding:2rem 1.5rem; background:var(--ds-surface); }
+    /* On phones the graphic is hidden, so lift the form toward the top instead of vertically centring it. */
+    @media (max-width:899px){ .login-form{ align-items:flex-start; padding-top:3.5rem; } }
     .login-box { width:100%; max-width:24rem; }
     .login-box .mobile-brand { display:flex; align-items:center; gap:0.5rem; font-weight:600; margin-bottom:2rem; }
     @media (min-width:900px){ .login-box .mobile-brand{ display:none; } }
