@@ -1,18 +1,73 @@
 <!doctype html>
-<html lang="en" data-module-fixed="suite">
+<html lang="en" data-module-fixed="suite"
+      data-incident="critical" data-incident-ref="INC-718CE7" data-incident-title="Backlog page is not opening" data-incident-started="2026-12-29T16:33:00">
 <head>
-  {{> layouts/head title="Overview · BT24 Talk"}}
+  {{> layouts/head title="Dashboard · BT24 Talk"}}
 </head>
-<body>
-  <main class="container py-8">
-    {{!-- This site's own partial: sites/talk/partials/page-header.hbs --}}
-    {{> talk/page-header title="Overview" desc="Starting point for the Talk site. Copy this page to begin a new one."}}
+<body class="app" x-data="appShell" :data-rail="rail" :data-nav="navOpen && 'open'">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:px-3 focus:py-2 focus:rounded-sm">Skip to content</a>
+  {{!-- Talk · Dashboard. Structure from the live Talk24 incident-desk app; people, incidents and numbers are demo data.
+        The live SEV1 incident is drawn with the design system's incident bar (data-incident on <html>), not a gradient hero. --}}
+  {{> talk/rail}}
+  <div class="app-main">
+    <div class="app-header">{{> talk/topbar}}{{> patterns/incident-bar room="incident.html" me="Bubai Majumder"}}</div>
+    <main id="main" class="app-content" tabindex="-1">
+      {{> talk/crumbs page="Dashboard"}}
+      {{#> patterns/page-header title="Dashboard" plain=true
+            desc="Counts cover your Talk Manager scope (the whole organisation if you have none)."
+            updated="Updated just now" secondary="Refresh" secondaryIcon="refresh"}}
+      {{/patterns/page-header}}
 
-    {{!-- UI kit components: ui-kit/components --}}
-    {{#> components/alert tone="info" title="How to build pages here"}}
-      Use components from the UI kit: open <a href="../../../ui-kit/pages/components.html">the examples</a> and copy the code under any one.
-      Put templates only this site needs in <code>sites/talk/partials/</code>.
-    {{/components/alert}}
-  </main>
+      {{!-- Key figures: one joined strip --}}
+      <div class="stat-grid mb-6">
+        {{> components/stat label="Active SEV1" value="2" note="High-severity incidents open now" href="incidents.html?sev=1"}}
+        {{> components/stat label="Open incidents" value="9" note="Not resolved or archived" href="incidents.html"}}
+        {{> components/stat label="Average resolution" value="4h 37m" note="Median, last 30 days"}}
+        {{> components/stat label="SLA compliance" value="94%" note="Resolved within SLA, last 30 days"}}
+      </div>
+
+      <div class="dash-grid">
+        {{!-- The chart's own header is the section header — no duplicate title above it. --}}
+        <section class="dash-section dash-span-8">
+          {{#> components/chart kind="bar" title="Incident volume" caption="Opened and resolved per day, last 14 days (UTC) · 24 opened, 18 resolved" opts="labels: false"}}
+            <script type="application/json">{
+              "categories": ["16 Dec","17 Dec","18 Dec","19 Dec","20 Dec","21 Dec","22 Dec","23 Dec","24 Dec","25 Dec","26 Dec","27 Dec","28 Dec","29 Dec"],
+              "xName": "Day",
+              "series": [
+                { "name": "Opened", "data": [2,1,0,1,2,1,3,1,2,0,2,1,3,5], "slot": 1 },
+                { "name": "Resolved", "data": [1,1,0,2,1,0,2,1,1,2,1,2,2,2], "slot": 4 }
+              ] }</script>
+          {{/components/chart}}
+        </section>
+
+        {{#> patterns/dash-section id="d-sev" title="Open by severity" caption="9 open · not resolved or archived" span="4" panel=true class="self-start"}}
+          <div class="p-4 grid gap-4">
+            <a href="incidents.html?sev=1" class="block rounded-sm -mx-2 px-2 py-1 hover:bg-surface-2">
+              <div class="flex items-baseline justify-between gap-2 mb-1.5">
+                <span class="inline-flex items-center gap-1.5"><span class="sev sev-critical" aria-hidden="true"></span><b class="type-small text-ink">SEV1 · High</b><span class="type-caption text-ink-3">1 h target</span></span>
+                <b class="num text-ink">2</b>
+              </div>
+              <span class="block h-1.5 rounded-full bg-surface-3"><span class="block h-full rounded-full bg-accent" style="width:50%"></span></span>
+            </a>
+            <a href="incidents.html?sev=2" class="block rounded-sm -mx-2 px-2 py-1 hover:bg-surface-2">
+              <div class="flex items-baseline justify-between gap-2 mb-1.5">
+                <span class="inline-flex items-center gap-1.5"><span class="sev sev-warning" aria-hidden="true"></span><b class="type-small text-ink">SEV2 · Medium</b><span class="type-caption text-ink-3">same-day</span></span>
+                <b class="num text-ink">4</b>
+              </div>
+              <span class="block h-1.5 rounded-full bg-surface-3"><span class="block h-full rounded-full bg-accent" style="width:100%"></span></span>
+            </a>
+            <a href="incidents.html?sev=3" class="block rounded-sm -mx-2 px-2 py-1 hover:bg-surface-2">
+              <div class="flex items-baseline justify-between gap-2 mb-1.5">
+                <span class="inline-flex items-center gap-1.5"><span class="sev sev-info" aria-hidden="true"></span><b class="type-small text-ink">SEV3 · Low</b><span class="type-caption text-ink-3">within 3 days</span></span>
+                <b class="num text-ink">3</b>
+              </div>
+              <span class="block h-1.5 rounded-full bg-surface-3"><span class="block h-full rounded-full bg-accent" style="width:75%"></span></span>
+            </a>
+          </div>
+        {{/patterns/dash-section}}
+      </div>
+    </main>
+  </div>
+  {{> components/toast-region}}
 </body>
 </html>
