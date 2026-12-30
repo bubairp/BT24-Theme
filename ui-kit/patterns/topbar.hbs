@@ -71,8 +71,9 @@
       <div class="menu menu-end" x-bind="menu" x-cloak>
         <p class="menu-text"><b class="block text-ink">{{user}}</b>{{#if role}}<span class="type-caption text-ink-3">{{role}}</span>{{/if}}</p>
         <div class="menu-sep" role="separator"></div>
-        <a class="menu-item" role="menuitem" href="#">{{icon "user"}} Profile</a>
-        <a class="menu-item" role="menuitem" href="#">{{icon "settings"}} Settings</a>
+        {{#if accountHref}}<a class="menu-item" role="menuitem" href="{{accountHref}}">{{icon "user-circle"}} Account</a>{{/if}}
+        {{#unless hideProfile}}<a class="menu-item" role="menuitem" href="#">{{icon "user"}} Profile</a>{{/unless}}
+        {{#unless hideSettings}}<a class="menu-item" role="menuitem" href="#">{{icon "settings"}} Settings</a>{{/unless}}
         <button type="button" class="menu-item" role="menuitem" @click="$store.ui.setDensity($store.ui.density === 'compact' ? 'comfortable' : 'compact')">{{icon "baseline-density-medium"}} <span x-text="$store.ui.density === 'compact' ? 'Comfortable rows' : 'Compact rows'">Compact rows</span></button>
         <div class="menu-sep" role="separator"></div>
         <a class="menu-item" role="menuitem" href="#">{{icon "logout"}} Sign out</a>
