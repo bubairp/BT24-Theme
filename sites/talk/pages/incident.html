@@ -179,26 +179,18 @@
 
         {{!-- COLLABORATION --}}
         {{#> components/tabpanel id="collab" class="pt-6"}}
-          <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_17rem] items-start">
-            {{!-- Chat thread --}}
-            <div class="card flex flex-col" style="padding:0; min-height:28rem" x-data="{ view: 'chat' }">
-              <div class="flex items-center justify-between gap-2 px-4 py-2.5 border-b border-line">
-                <p class="font-semibold text-ink flex items-center gap-2 [&>svg]:size-4 [&>svg]:text-ink-3">{{icon "message-2"}}<span x-text="({chat:'Incident chat',sessions:'Sessions',history:'History'})[view]">Incident chat</span></p>
-                <div class="segmented" role="group" aria-label="Collaboration view">
-                  <button type="button" @click="view='chat'" :aria-pressed="(view==='chat').toString()">{{icon "message-2"}}<span>Chat</span></button>
-                  <button type="button" @click="view='sessions'" :aria-pressed="(view==='sessions').toString()">{{icon "video"}}<span>Sessions</span></button>
-                  <button type="button" @click="view='history'" :aria-pressed="(view==='history').toString()">{{icon "history"}}<span>History</span></button>
-                </div>
-              </div>
-
+          <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] items-start" x-data="{ view: 'chat' }">
+            {{!-- Left: the selected view --}}
+            <div class="card flex flex-col" style="padding:0; min-height:30rem">
               {{!-- Chat view --}}
               <div x-show="view==='chat'" class="flex-1 flex flex-col min-h-0">
               <div class="flex-1 flex flex-col gap-4 p-4 overflow-y-auto">
                 <p class="text-center"><span class="type-caption text-ink-3 bg-surface-2 rounded-full px-2.5 py-0.5">Today</span></p>
 
+                {{!-- Incoming: left, avatar, grey bubble --}}
                 <div class="flex gap-3">
                   {{> components/avatar name="Rohan Singh" initials="RS" size="sm"}}
-                  <div class="min-w-0">
+                  <div class="min-w-0 max-w-[85%]">
                     <p class="flex items-baseline gap-2"><b class="text-ink">Rohan Singh</b><span class="type-caption text-ink-3">Manager · 2:01 PM</span></p>
                     <div class="mt-1 inline-block rounded-lg rounded-tl-sm bg-surface-2 px-3 py-2 type-small text-ink-2">Taking this one. The Backlog route 500s on Works — looks like last night’s saved-filter migration. Digging in now.</div>
                     <div class="flex gap-1.5 mt-1.5">
@@ -207,17 +199,15 @@
                   </div>
                 </div>
 
-                <div class="flex gap-3">
-                  {{> components/avatar name="Bubai Majumder" initials="BM" size="sm"}}
-                  <div class="min-w-0">
-                    <p class="flex items-baseline gap-2"><b class="text-ink">Bubai Majumder</b><span class="type-caption text-ink-3">You · 2:06 PM</span></p>
-                    <div class="mt-1 inline-block rounded-lg rounded-tl-sm bg-surface-2 px-3 py-2 type-small text-ink-2">Thanks Rohan. I’ll roll back the migration on staging to confirm.</div>
-                  </div>
+                {{!-- Outgoing (you): right, accent bubble, no avatar --}}
+                <div class="flex flex-col items-end">
+                  <p class="type-caption text-ink-3 mb-1 mr-1">You · 2:06 PM</p>
+                  <div class="inline-block rounded-lg rounded-tr-sm bg-accent text-accent-fg px-3 py-2 type-small max-w-[85%]">Thanks Rohan. I’ll roll back the migration on staging to confirm.</div>
                 </div>
 
                 <div class="flex gap-3">
                   {{> components/avatar name="Rohan Singh" initials="RS" size="sm"}}
-                  <div class="min-w-0">
+                  <div class="min-w-0 max-w-[85%]">
                     <p class="flex items-baseline gap-2"><b class="text-ink">Rohan Singh</b><span class="type-caption text-ink-3">Manager · 2:12 PM</span></p>
                     <div class="mt-1 inline-block rounded-lg rounded-tl-sm bg-surface-2 px-3 py-2 type-small text-ink-2">Confirmed — the rollback fixes it on staging. Preparing a hotfix and I’ll post here before it ships.</div>
                     <div class="flex gap-1.5 mt-1.5">
@@ -262,7 +252,13 @@
               </div>
             </div>
 
-            {{!-- Presence --}}
+            {{!-- Right: switch the view, and see who is here --}}
+            <div class="grid gap-4">
+              <div class="segmented w-full [&>button]:flex-1" role="group" aria-label="Collaboration view">
+                <button type="button" @click="view='chat'" :aria-pressed="(view==='chat').toString()">{{icon "message-2"}}<span>Chat</span></button>
+                <button type="button" @click="view='sessions'" :aria-pressed="(view==='sessions').toString()">{{icon "video"}}<span>Sessions</span></button>
+                <button type="button" @click="view='history'" :aria-pressed="(view==='history').toString()">{{icon "history"}}<span>History</span></button>
+              </div>
             <aside class="card" style="padding:1rem">
               <p class="flex items-center justify-between type-label text-ink-3 mb-3">People <span class="type-caption normal-case font-normal">2 online</span></p>
               <p class="type-caption text-ink-3 mb-1.5">Online</p>
@@ -276,6 +272,7 @@
               </ul>
               <button type="button" class="btn btn-secondary btn-sm w-full mt-4">{{icon "video"}}<span>Start a session</span></button>
             </aside>
+            </div>
           </div>
         {{/components/tabpanel}}
       {{/components/tabs}}
