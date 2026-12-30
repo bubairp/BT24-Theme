@@ -98,9 +98,26 @@
             {{/talk/perm-group}}
           </div>
 
-          <button type="button" class="flex items-center gap-2 w-full px-5 py-3 border-t border-[var(--ds-line)] text-ink-3 type-small hover:bg-[var(--ds-surface-2)] transition-colors">
-            {{icon "chevron-right"}}<span>Not available without a reach</span>
-          </button>
+          <div class="border-t border-[var(--ds-line)]" x-data="{ open: false }">
+            <button type="button" @click="open = !open" :aria-expanded="open.toString()" class="flex items-center gap-2 w-full px-5 py-3 text-ink-3 type-small hover:bg-[var(--ds-surface-2)] transition-colors">
+              <span class="transition-transform [&>svg]:size-4" :class="open && 'rotate-90'">{{icon "chevron-right"}}</span>
+              <span>Not available without a reach</span>
+            </button>
+            <div x-show="open" x-collapse>
+              <div class="px-5 pb-4">
+                <p class="type-small text-ink-3 mb-1">These switch on only once the role is given a reach (a scope) on incidents. Talk Admin is setup-only, so they stay off.</p>
+                {{#> talk/perm-group icon="urgent" name="Handle incidents" count="0/3"}}
+                  {{> components/toggle id="na-h1" disabled=true label="View assigned incidents" desc="See incidents within the role's scope"}}
+                  {{> components/toggle id="na-h2" disabled=true label="Act on incidents" desc="Acknowledge, update and resolve"}}
+                  {{> components/toggle id="na-h3" disabled=true label="Reassign" desc="Hand an incident to another manager"}}
+                {{/talk/perm-group}}
+                {{#> talk/perm-group icon="message-2" name="Collaboration" count="0/2" last=true}}
+                  {{> components/toggle id="na-c1" disabled=true label="Chat and sessions" desc="Post messages, start a meeting or screen share"}}
+                  {{> components/toggle id="na-c2" disabled=true label="Invite guests" desc="Bring in someone from outside the team"}}
+                {{/talk/perm-group}}
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </main>
