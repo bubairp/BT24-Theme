@@ -40,7 +40,7 @@
   .table td.muted { color: var(--ds-ink-3); }
   .table tbody tr[aria-selected="true"] { background: color-mix(in oklch, var(--ds-accent-soft) 70%, var(--ds-surface)); }
   .table-hover tbody tr { transition: background-color var(--ds-dur-fast); }
-  .table-hover tbody tr:hover { background: var(--ds-surface-2); }
+  .table-hover tbody tr:hover { background: var(--ds-surface-3); }
   .table-striped tbody tr:nth-child(even) { background: color-mix(in oklch, var(--ds-surface-2) 60%, var(--ds-surface)); }
   .table-bordered :is(th, td) + :is(th, td) { border-left: 1px solid var(--ds-line); }
   .table-compact td { height: 2rem; padding-block: 0.125rem; }
