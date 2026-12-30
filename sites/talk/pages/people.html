@@ -22,13 +22,14 @@
         <div class="input-group w-full sm:w-72"><span class="lead">{{icon "search"}}</span>
           <input class="input" type="search" placeholder="Search people" aria-label="Search people" />
         </div>
-        <div class="segmented" role="group" aria-label="Filter by role">
-          <button type="button" aria-pressed="true">{{icon "users"}}<span>Everyone</span><span class="badge badge-count ml-1">11</span></button>
-          <button type="button" aria-pressed="false">{{icon "shield-check"}}<span>Talk Admin</span><span class="badge badge-count ml-1">4</span></button>
-          <button type="button" aria-pressed="false">{{icon "users"}}<span>Talk Manager</span><span class="badge badge-count ml-1">4</span></button>
-          <button type="button" aria-pressed="false">{{icon "urgent"}}<span>Incident Manager</span><span class="badge badge-count ml-1">1</span></button>
-          <button type="button" aria-pressed="false">{{icon "user-off"}}<span>No role</span><span class="badge badge-count ml-1">7</span></button>
-        </div>
+        <label class="sr-only" for="people-role">Filter by role</label>
+        <select id="people-role" class="select w-full sm:w-56">
+          <option>Everyone (11)</option>
+          <option>Talk Admin (4)</option>
+          <option>Talk Manager (4)</option>
+          <option>Incident Manager (1)</option>
+          <option>No role (7)</option>
+        </select>
       </div>
 
       <div class="card" style="padding:0; overflow:hidden">

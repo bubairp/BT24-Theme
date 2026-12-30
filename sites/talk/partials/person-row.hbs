@@ -6,7 +6,7 @@
   Up to three roles: roleN + roleNscope. No roles → pass noRole=true.
   href defaults to # (demo). Every row is a link to that person's detail.
 --}}
-<a href="{{#if href}}{{href}}{{else}}#{{/if}}"
+<a href="{{#if href}}{{href}}{{else}}person.html{{/if}}"
    class="flex items-center gap-3 px-4 py-3 border-b border-[var(--ds-line)] last:border-0 hover:bg-[var(--ds-surface-2)] transition-colors">
   {{> components/avatar name=name initials=initials neutral=true}}
   <span class="min-w-0 sm:w-72 shrink-0">
