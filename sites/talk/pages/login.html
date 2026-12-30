@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en" data-module-fixed="suite">
+<head>
+  {{> layouts/head title="Sign in · BT24 Talk"}}
+  {{!-- Self-contained styling: this splash is always dark and doesn't use the app shell, so it carries
+        its own layout/type rules rather than leaning on utility classes. --}}
+  <style>
+    .lg { min-height:100vh; color:#fff; overflow-x:hidden;
+      background:radial-gradient(1100px 560px at 80% 10%, #163560 0%, transparent 55%), linear-gradient(135deg, #0a1426 0%, #0c1a2e 55%, #0a1120 100%); }
+    .lg-wrap { position:relative; max-width:88rem; margin:0 auto; padding:1.75rem 2rem; }
+    @media (min-width:640px){ .lg-wrap{ padding:2rem 2.5rem; } }
+    .lg-top { display:flex; align-items:center; justify-content:space-between; gap:1rem; }
+    .lg-brand { display:flex; align-items:center; gap:0.625rem; font-size:1.125rem; font-weight:600; letter-spacing:-0.01em; }
+    .lg-logo { display:grid; place-items:center; width:2.25rem; height:2.25rem; border-radius:0.75rem; background:linear-gradient(135deg,#2563eb,#1e3a8a); }
+    .lg-logo svg, .lg-brand svg { width:1.25rem; height:1.25rem; }
+
+    .lg-grid { display:grid; gap:2.5rem; align-items:center; margin-top:3rem; }
+    @media (min-width:1024px){ .lg-grid{ grid-template-columns:1fr 1fr; margin-top:5rem; } }
+
+    .lg-hero { max-width:34rem; }
+    .lg-hero h1 { font-size:clamp(2.75rem, 5.2vw, 3.9rem); line-height:1.04; font-weight:600; letter-spacing:-0.025em; margin-top:1.25rem; }
+    .lg-hero p { margin-top:1.25rem; font-size:1.125rem; line-height:1.6; color:rgba(255,255,255,0.65); max-width:30rem; }
+    .lg-accent { color:#60a5fa; }
+
+    .lg-pill { display:inline-flex; align-items:center; gap:0.5rem; border-radius:999px; padding:0.3rem 0.8rem; font-size:0.8125rem; color:rgba(255,255,255,0.8);
+      background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.11); }
+    .lg-pill svg { width:1rem; height:1rem; }
+    .lg-dot { width:0.5rem; height:0.5rem; border-radius:999px; }
+
+    .lg-btn { display:inline-flex; align-items:center; gap:0.5rem; margin-top:2rem; border-radius:0.9rem; padding:0.85rem 1.6rem; font-weight:500; font-size:1rem;
+      color:#0a1426; background:#fff; box-shadow:0 12px 36px rgba(96,165,250,0.28); transition:transform .15s ease; }
+    .lg-btn:hover { transform:translateY(-2px); }
+    .lg-btn svg { width:1.15rem; height:1.15rem; }
+
+    .lg-cards { position:relative; height:560px; display:none; }
+    @media (min-width:1024px){ .lg-cards{ display:block; } }
+    .lg-card { position:absolute; border-radius:1rem; padding:1rem;
+      background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); backdrop-filter:blur(8px); box-shadow:0 20px 50px rgba(0,0,0,0.3); }
+    .lg-label { display:flex; align-items:center; gap:0.375rem; font-size:0.72rem; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; color:rgba(255,255,255,0.6); }
+    .lg-label svg { width:0.9rem; height:0.9rem; }
+    .lg-float { position:absolute; }
+    .lg-av { display:grid; place-items:center; border-radius:999px; font-weight:600; font-size:0.72rem; flex:none; }
+    .lg-tag { display:inline-flex; align-items:center; gap:0.25rem; border-radius:999px; padding:0.1rem 0.5rem; font-size:0.72rem; font-weight:600; }
+
+    .lg-foot { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:0.75rem; margin-top:3rem; }
+    @media (min-width:1024px){ .lg-foot{ margin-top:4rem; } }
+  </style>
+</head>
+<body class="lg">
+  {{!-- Talk · sign-in splash. The pitch and a Sign in button on the left, a scatter of product cards
+        on the right. Standalone — no app shell. Demo data. --}}
+  <div class="lg-wrap">
+    <header class="lg-top">
+      <div class="lg-brand"><span class="lg-logo">{{icon "message-2"}}</span>Talk24</div>
+      <span class="lg-pill" style="color:rgba(255,255,255,0.8)"><span style="color:#fcd34d;display:inline-flex">{{icon "bell"}}</span>You were assigned · INC-4F2A9C</span>
+    </header>
+
+    <div class="lg-grid">
+      {{!-- Pitch --}}
+      <div class="lg-hero">
+        <span class="lg-pill"><span class="lg-dot" style="background:#22c55e"></span>Live incident collaboration</span>
+        <h1>Every incident,<br><span class="lg-accent">one shared room.</span></h1>
+        <p>Report it, talk it through, meet on a call or share a screen, and see it resolved, together and in real time.</p>
+        <a href="index.html" class="lg-btn">{{icon "login"}}<span>Sign in</span>{{icon "arrow-right"}}</a>
+      </div>
+
+      {{!-- Product cards: a decorative scatter (wide screens only) --}}
+      <div class="lg-cards" aria-hidden="true">
+        {{!-- AI summary --}}
+        <div class="lg-card" style="left:0; top:8px; width:14rem">
+          <p class="lg-label" style="color:#c4b5fd">{{icon "sparkles"}}AI summary</p>
+          <ul style="margin-top:0.5rem; display:grid; gap:0.25rem; font-size:0.85rem; color:rgba(255,255,255,0.7)">
+            <li>• Cause: last deploy</li><li>• Rolled back at 14:05</li><li>• Customers told</li>
+          </ul>
+        </div>
+        {{!-- SEV1 incident --}}
+        <div class="lg-card" style="left:50%; transform:translateX(-50%); top:64px; width:18rem">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; margin-bottom:0.5rem">
+            <span class="lg-tag" style="background:rgba(239,68,68,0.18); color:#fca5a5">{{icon "flame"}}SEV1</span>
+            <span class="lg-tag" style="background:rgba(245,158,11,0.18); color:#fcd34d"><span class="lg-dot" style="background:#f59e0b"></span>Investigating</span>
+          </div>
+          <p style="font-weight:600">Checkout payments timing out</p>
+          <p style="display:flex; align-items:center; justify-content:space-between; font-size:0.85rem; color:rgba(255,255,255,0.55); margin-top:0.25rem"><span>INC-4F2A9C</span><span style="display:inline-flex; align-items:center; gap:0.25rem">1 h 12 m left</span></p>
+        </div>
+        {{!-- Incident room --}}
+        <div class="lg-card" style="right:0; top:0; width:16rem">
+          <p class="lg-label" style="margin-bottom:0.65rem">{{icon "message-2"}}Incident room</p>
+          <div style="display:flex; align-items:flex-start; gap:0.5rem; margin-bottom:0.5rem">
+            <span class="lg-av" style="width:1.5rem; height:1.5rem; background:#2563eb">AK</span>
+            <span style="border-radius:0.75rem 0.75rem 0.75rem 0.25rem; padding:0.375rem 0.625rem; font-size:0.85rem; background:rgba(255,255,255,0.08)">Rolling back the last deploy now.</span>
+          </div>
+          <div style="display:flex; align-items:center; justify-content:flex-end; gap:0.5rem">
+            <span style="border-radius:0.75rem 0.75rem 0.25rem 0.75rem; padding:0.375rem 0.625rem; font-size:0.85rem; background:#2563eb">Customer update sent ✓</span>
+            <span class="lg-av" style="width:1.5rem; height:1.5rem; background:#7c3aed">MR</span>
+          </div>
+        </div>
+        {{!-- Bridge call --}}
+        <div class="lg-card" style="left:50%; transform:translateX(-50%); bottom:24px; width:20rem">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.75rem">
+            <p class="lg-label">{{icon "video"}}Bridge call</p>
+            <span class="lg-tag" style="background:rgba(239,68,68,0.2); color:#fca5a5"><span class="lg-dot" style="background:#ef4444"></span>Live</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:0.625rem">
+            <span class="lg-av" style="width:2.5rem; height:2.5rem; background:#2563eb">AK</span>
+            <span class="lg-av" style="width:2.5rem; height:2.5rem; background:#7c3aed">MR</span>
+            <span class="lg-av" style="width:2.5rem; height:2.5rem; background:#0d9488">JS</span>
+            <span class="lg-av" style="width:2.5rem; height:2.5rem; background:#db2777">PN</span>
+          </div>
+        </div>
+        {{!-- SLA --}}
+        <div class="lg-card" style="left:8px; bottom:96px; width:12rem">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.5rem"><span style="font-size:0.85rem; font-weight:600; color:rgba(255,255,255,0.7)">SLA</span><span style="display:inline-flex; align-items:center; gap:0.25rem; font-size:0.72rem; color:#6ee7b7">{{icon "circle-check"}}Met</span></div>
+          <div style="height:0.4rem; border-radius:999px; background:rgba(255,255,255,0.1)"><div style="height:100%; width:66%; border-radius:999px; background:#22c55e"></div></div>
+          <p style="font-size:0.72rem; color:rgba(255,255,255,0.5); margin-top:0.5rem">Resolved in 2 h 40 m of 4 h</p>
+        </div>
+        {{!-- floating pills --}}
+        <span class="lg-pill lg-float" style="left:40px; top:232px">{{icon "world"}}Reported from your website</span>
+        <span class="lg-pill lg-float" style="right:8px; top:216px">{{icon "device-desktop"}}Screen sharing</span>
+        <span class="lg-pill lg-float" style="right:96px; bottom:168px">{{icon "browser"}}Co-browsing</span>
+        <span class="lg-pill lg-float" style="right:0; bottom:88px">{{icon "users-plus"}}Guest joined · view only</span>
+      </div>
+    </div>
+
+    {{!-- Footer trust strip --}}
+    <div class="lg-foot">
+      <span class="lg-pill"><span style="color:#fcd34d">★★★★★</span>Reporter confirmed the fix</span>
+      <span class="lg-pill">{{icon "clock"}}Recording saved · 32 min</span>
+    </div>
+  </div>
+</body>
+</html>
