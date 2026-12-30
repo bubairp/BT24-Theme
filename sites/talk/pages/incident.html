@@ -14,15 +14,42 @@
     <main id="main" class="app-content" tabindex="-1">
       {{> talk/crumbs page="INC-718CE7" parent="Incidents" parentHref="incidents.html"}}
 
-      {{!-- Record header. Red inset edge marks this as a live SEV1 critical. --}}
-      {{#> patterns/page-header title="Backlog page is not opening" ref="INC-718CE7" status="Assigned" statusTone="accent"
-            updated="Reported 23 h ago · Live" owner="Handler: Rohan Singh" cells="3"
-            class="shadow-[inset_4px_0_0_0_var(--ds-danger)]"
-            primary="Follow up" primaryIcon="bell" secondary="Back to list" secondaryIcon="arrow-left" secondaryAction="location.href='incidents.html'"}}
-        {{> patterns/header-cell label="Severity" value="SEV1 · High" dot="critical"}}
-        {{> patterns/header-cell label="SLA" value="Overdue 19 h" note="4 h SLA breached" tone="danger"}}
-        {{> patterns/header-cell label="Location" value="BT24 Works"}}
-      {{/patterns/page-header}}
+      {{!-- Record header: id · title, status/severity/SLA badges, and the Follow up / More menus.
+            Red inset edge marks this as a live SEV1 critical. --}}
+      <div class="card mb-6 shadow-[inset_4px_0_0_0_var(--ds-danger)]" style="padding:1rem 1.25rem">
+        <div class="flex items-start justify-between gap-4 flex-wrap">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="type-id text-ink-3">INC-718CE7</span>
+              <h1 class="type-heading font-semibold text-ink">Backlog page is not opening</h1>
+            </div>
+            <div class="flex items-center gap-x-2 gap-y-1 flex-wrap mt-2 type-small">
+              {{> components/badge label="Assigned" tone="accent" dot="info"}}
+              {{> components/badge label="SEV1 · High" tone="danger" dot="critical"}}
+              {{> components/badge label="Overdue 19 h" tone="danger"}}
+              <span class="text-ink-3">Reported 29 Dec</span>
+              <span class="inline-flex items-center gap-1 text-ink-3"><span class="size-1.5 rounded-full" style="background:var(--ds-success)"></span>Live</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            {{!-- Follow up --}}
+            <div class="dropdown" x-data="dropdown">
+              <button type="button" class="btn btn-primary" x-bind="trigger">{{icon "bell"}}<span>Follow up</span>{{icon "chevron-down"}}</button>
+              <div class="menu menu-end" x-bind="menu" x-cloak>
+                <a class="menu-item" role="menuitem" href="#">{{icon "bell"}} Follow up with Incident Manager</a>
+                <a class="menu-item" role="menuitem" href="#">{{icon "send"}} Meet the Incident Manager</a>
+              </div>
+            </div>
+            {{!-- More --}}
+            <div class="dropdown" x-data="dropdown">
+              <button type="button" class="btn btn-secondary" x-bind="trigger">{{icon "dots"}}<span>More</span></button>
+              <div class="menu menu-end" x-bind="menu" x-cloak>
+                <a class="menu-item" role="menuitem" href="#">{{icon "user-plus"}} Reassign</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
 
       {{#> components/tabs active="overview" class="mt-6"}}
         {{#> components/tablist label="Incident record"}}
