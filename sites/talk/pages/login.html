@@ -10,19 +10,48 @@
 
     /* Left: graphic */
     .login-art { position:relative; display:none; flex-direction:column; justify-content:space-between; overflow:hidden; color:#fff; padding:2.5rem;
-      background:radial-gradient(900px 480px at 80% 8%, #1a3b68 0%, transparent 55%), linear-gradient(140deg, #0a1426 0%, #0c1a2e 55%, #0a1120 100%); }
+      background:linear-gradient(145deg, #0a1426 0%, #0c1c33 52%, #0a1120 100%); }
     @media (min-width:900px){ .login-art{ display:flex; } }
+    /* depth: soft glows + a faint dot grid, all behind the content */
+    .login-art::before { content:""; position:absolute; inset:0; z-index:0; pointer-events:none;
+      background:
+        radial-gradient(640px 420px at 82% 4%, rgba(59,130,246,0.30) 0%, transparent 60%),
+        radial-gradient(520px 520px at 8% 98%, rgba(37,99,235,0.18) 0%, transparent 60%); }
+    .login-art::after { content:""; position:absolute; inset:0; z-index:0; pointer-events:none; opacity:0.5;
+      background-image:radial-gradient(rgba(255,255,255,0.055) 1px, transparent 1px); background-size:22px 22px;
+      -webkit-mask-image:linear-gradient(180deg, #000 0%, transparent 72%); mask-image:linear-gradient(180deg, #000 0%, transparent 72%); }
+    .login-art > * { position:relative; z-index:1; }
     .login-art .brand { display:flex; align-items:center; gap:0.625rem; font-size:1.125rem; font-weight:600; }
-    .login-art .logo { display:grid; place-items:center; width:2.25rem; height:2.25rem; border-radius:0.75rem; background:linear-gradient(135deg,#2563eb,#1e3a8a); }
+    .login-art .logo { display:grid; place-items:center; width:2.25rem; height:2.25rem; border-radius:0.75rem; background:linear-gradient(135deg,#2563eb,#1e3a8a); box-shadow:0 8px 24px -8px rgba(37,99,235,0.7); }
     .login-art .logo svg, .login-art .brand svg { width:1.25rem; height:1.25rem; }
-    .login-art h2 { font-size:clamp(2.25rem,3.6vw,3.1rem); line-height:1.07; font-weight:600; letter-spacing:-0.025em; }
+    .login-art h2 { font-size:clamp(2.1rem,3.4vw,2.9rem); line-height:1.08; font-weight:600; letter-spacing:-0.025em; }
     .login-art .accent { color:#60a5fa; }
-    .login-art .sub { margin-top:1rem; font-size:1.05rem; line-height:1.6; color:rgba(255,255,255,0.65); max-width:28rem; }
+    .login-art .sub { margin-top:0.9rem; font-size:1.02rem; line-height:1.6; color:rgba(255,255,255,0.62); max-width:27rem; }
     .login-chip { display:inline-flex; align-items:center; gap:0.5rem; border-radius:999px; padding:0.35rem 0.8rem; font-size:0.8125rem; color:rgba(255,255,255,0.8);
       background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.11); }
     .login-chip svg { width:1rem; height:1rem; }
-    .login-chips { display:flex; flex-wrap:wrap; gap:0.5rem; margin-top:1.75rem; }
-    .login-dot { width:0.5rem; height:0.5rem; border-radius:999px; background:#22c55e; }
+    .login-chips { display:flex; flex-wrap:wrap; gap:0.5rem; margin-top:1.4rem; }
+    .login-dot { width:0.5rem; height:0.5rem; border-radius:999px; background:#22c55e; box-shadow:0 0 0 3px rgba(34,197,94,0.22); }
+
+    /* Glassy "live incident room" preview — gives the product a face */
+    .lg-card { margin-top:2rem; max-width:27rem; border-radius:1rem; padding:1rem 1.1rem;
+      background:linear-gradient(180deg, rgba(255,255,255,0.09), rgba(255,255,255,0.045));
+      border:1px solid rgba(255,255,255,0.12); box-shadow:0 24px 60px -24px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.08); backdrop-filter:blur(6px); }
+    .lg-card-top { display:flex; align-items:center; gap:0.6rem; }
+    .lg-sev { display:inline-flex; align-items:center; gap:0.35rem; font-size:0.7rem; font-weight:600; letter-spacing:0.02em; color:#fecaca;
+      background:rgba(239,68,68,0.16); border:1px solid rgba(239,68,68,0.4); border-radius:999px; padding:0.15rem 0.5rem; }
+    .lg-live { margin-left:auto; display:inline-flex; align-items:center; gap:0.35rem; font-size:0.72rem; color:rgba(255,255,255,0.7); }
+    .lg-live .d { width:0.45rem; height:0.45rem; border-radius:999px; background:#22c55e; box-shadow:0 0 0 3px rgba(34,197,94,0.25); }
+    .lg-title { margin-top:0.55rem; font-size:0.95rem; font-weight:600; color:#fff; }
+    .lg-meta { margin-top:0.15rem; font-size:0.74rem; color:rgba(255,255,255,0.5); }
+    .lg-row { margin-top:0.85rem; padding-top:0.8rem; border-top:1px solid rgba(255,255,255,0.09); display:flex; align-items:center; gap:0.6rem; }
+    .lg-avs { display:flex; }
+    .lg-av { width:1.7rem; height:1.7rem; border-radius:999px; display:grid; place-items:center; font-size:0.66rem; font-weight:600; color:#fff; border:2px solid #0c1c33; margin-left:-0.5rem; }
+    .lg-av:first-child { margin-left:0; }
+    .lg-bubble { flex:1; min-width:0; font-size:0.78rem; color:rgba(255,255,255,0.82); background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.08);
+      border-radius:0.6rem 0.6rem 0.6rem 0.2rem; padding:0.4rem 0.6rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .lg-call { margin-top:0.6rem; display:inline-flex; align-items:center; gap:0.4rem; font-size:0.74rem; color:rgba(255,255,255,0.62); }
+    .lg-call svg { width:0.95rem; height:0.95rem; }
 
     /* Right: form */
     .login-form { display:flex; align-items:center; justify-content:center; padding:2rem 1.5rem; background:var(--ds-surface); }
@@ -48,6 +77,26 @@
         <span class="login-chip"><span class="login-dot"></span>Live incident collaboration</span>
         <h2 style="margin-top:1.25rem">Every incident,<br><span class="accent">one shared room.</span></h2>
         <p class="sub">Report it, talk it through, meet on a call or share a screen, and see it resolved — together and in real time.</p>
+
+        {{!-- A small, decorative preview of a live incident room --}}
+        <div class="lg-card">
+          <div class="lg-card-top">
+            <span class="lg-sev">{{icon "urgent"}}SEV1</span>
+            <span class="lg-live"><span class="d"></span>Live · 3 here</span>
+          </div>
+          <p class="lg-title">INC-4821 · Payments API returning 503</p>
+          <p class="lg-meta">Open · reported 6 min ago · SLA 54m left</p>
+          <div class="lg-row">
+            <div class="lg-avs">
+              <span class="lg-av" style="background:linear-gradient(135deg,#2563eb,#1e3a8a)">RS</span>
+              <span class="lg-av" style="background:linear-gradient(135deg,#0d9488,#115e59)">TR</span>
+              <span class="lg-av" style="background:linear-gradient(135deg,#7c3aed,#5b21b6)">AK</span>
+            </div>
+            <span class="lg-bubble">Rolling back the 14:20 deploy now — watching error rate.</span>
+          </div>
+          <p class="lg-call">{{icon "video"}}Bridge call in progress · screen shared</p>
+        </div>
+
         <div class="login-chips">
           <span class="login-chip">{{icon "urgent"}}SEV triage</span>
           <span class="login-chip">{{icon "video"}}Bridge calls</span>
