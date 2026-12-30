@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en" data-module-fixed="suite"
+      data-incident="critical" data-incident-ref="INC-718CE7" data-incident-title="Backlog page is not opening" data-incident-started="2026-12-29T16:33:00">
+<head>
+  {{> layouts/head title="Assigned · BT24 Talk"}}
+</head>
+<body class="app" x-data="appShell" :data-rail="rail" :data-nav="navOpen && 'open'">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:px-3 focus:py-2 focus:rounded-sm">Skip to content</a>
+  {{!-- Talk · Incidents · Assigned: open incidents someone is handling. Demo data. --}}
+  {{> talk/rail}}
+  <div class="app-main">
+    <div class="app-header">{{> talk/topbar}}{{> talk/incident-bar-multi}}</div>
+    <main id="main" class="app-content" tabindex="-1">
+      {{> talk/crumbs page="Assigned" parent="Incidents" parentHref="incidents.html"}}
+      {{#> patterns/page-header title="Assigned" plain=true
+            desc="Open incidents a handler is already on. 7 being worked."
+            primary="Report incident" primaryIcon="plus"}}
+      {{/patterns/page-header}}
+
+      <div class="card" style="padding:0; overflow:hidden">
+        {{> talk/incident-filters}}
+        <div class="table-wrap" style="border:0; border-radius:0">
+          <table class="table table-hover">
+            <caption class="sr-only">Assigned incidents, 7 shown</caption>
+            <thead><tr>
+              <th scope="col">Incident</th><th scope="col">Severity</th><th scope="col">Status</th>
+              <th scope="col">Handler</th><th scope="col">SLA due</th><th scope="col">Reported</th>
+            </tr></thead>
+            <tbody>
+              {{> talk/incident-row title="Watch app not tracking time, Mobile team" id="INC-7102A4" loc="BT24 Watch" type="Watch app not tracking time" sev="1" status="Investigating" statusTone="accent" handler="Rafiq Islam" initials="RI" sla="At risk · 1 h 40 m left" slaTone="warning" slaDue="Due 29 Dec 2026, 19:08" reported="2 h ago"}}
+              {{> talk/incident-row title="Payroll export totals look wrong" id="INC-70F9B1" loc="BT24 Reports" type="Report totals look wrong" sev="2" status="Assigned" statusDot="info" handler="Priya Das" initials="PD" sla="On track" slaTone="ok" slaDue="Due 30 Dec 2026, 11:00" reported="3 h ago"}}
+              {{> talk/incident-row title="Cannot sign in after password reset" id="INC-70E7C8" loc="BT24 Account" type="Password or verification code problem" sev="2" status="Open" statusDot="info" handler="Nadia Karim" initials="NK" sla="On track · 4 h 30 m left" slaTone="ok" slaDue="Due 29 Dec 2026, 21:58" reported="4 h ago"}}
+              {{> talk/incident-row title="Attendance correction stuck in review" id="INC-70D512" loc="BT24 HR" type="Attendance correction" sev="3" status="Monitoring" statusTone="accent" handler="Arjun Mitra" initials="AM" sla="On track" slaTone="ok" slaDue="Due 31 Dec 2026, 18:00" reported="6 h ago"}}
+              {{> talk/incident-row title="App slow during daily scrum" id="INC-70C0F6" loc="BT24 Works" type="App slow" sev="2" status="Investigating" statusTone="accent" handler="Sourav Ghosh" initials="SG" sla="At risk · 2 h 20 m left" slaTone="warning" slaDue="Due 29 Dec 2026, 19:48" reported="7 h ago"}}
+              {{> talk/incident-row title="Report not loading for Finance" id="INC-70A287" loc="BT24 Reports" type="Report not loading" sev="2" status="Open" statusDot="info" handler="Priya Das" initials="PD" sla="On track · 6 h left" slaTone="ok" slaDue="Due 29 Dec 2026, 23:30" reported="9 h ago"}}
+              {{> talk/incident-row title="New user access for Platform team" id="INC-709F43" loc="BT24 Account" type="New user or team access" sev="3" status="Pending closure" statusDot="info" handler="Nadia Karim" initials="NK" sla="Met" slaTone="ok" slaDue="Resolved within SLA" reported="Yesterday"}}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <p class="text-ink-3 type-small mt-3">Showing 7 of 7</p>
+    </main>
+  </div>
+  {{> components/toast-region}}
+</body>
+</html>

@@ -5,9 +5,13 @@
 --}}
 <tr onclick="location.href='incident.html'" style="cursor:pointer">
   <td>
-    <a class="link" href="incident.html"><b>{{title}}</b></a>
-    <span class="block type-id text-ink-3 mt-0.5">{{id}}</span>
-    <span class="meta">{{loc}} · {{type}}</span>
+    {{!-- Long title/location/category clip to an ellipsis; the full text is in the tooltip. --}}
+    <a class="link block truncate max-w-[26rem]" href="incident.html" title="{{title}}"><b>{{title}}</b></a>
+    <span class="meta flex items-center gap-x-3 mt-1 [&_svg]:size-3.5 [&_svg]:text-ink-3 [&_svg]:shrink-0">
+      <span class="type-id shrink-0">{{id}}</span>
+      <span class="inline-flex items-center gap-1 min-w-0 max-w-[11rem]" title="{{loc}}">{{icon "map-pin"}}<span class="truncate">{{loc}}</span></span>
+      <span class="inline-flex items-center gap-1 min-w-0 max-w-[17rem]" title="{{type}}">{{icon "tag"}}<span class="truncate">{{type}}</span></span>
+    </span>
   </td>
   <td>{{#if (eq sev "1")}}{{> components/badge label="SEV1" dot="critical"}}{{else if (eq sev "2")}}{{> components/badge label="SEV2" dot="warning"}}{{else}}{{> components/badge label="SEV3" dot="info"}}{{/if}}</td>
   {{!-- One consistent pill style for every workflow state: a dot carries the stage, Resolved reads green, Archived is quiet. --}}

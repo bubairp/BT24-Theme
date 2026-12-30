@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en" data-module-fixed="suite"
+      data-incident="critical" data-incident-ref="INC-718CE7" data-incident-title="Backlog page is not opening" data-incident-started="2026-12-29T16:33:00">
+<head>
+  {{> layouts/head title="Archived · BT24 Talk"}}
+</head>
+<body class="app" x-data="appShell" :data-rail="rail" :data-nav="navOpen && 'open'">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:px-3 focus:py-2 focus:rounded-sm">Skip to content</a>
+  {{!-- Talk · Incidents · Archived: resolved and closed incidents, kept for the record. Demo data. --}}
+  {{> talk/rail}}
+  <div class="app-main">
+    <div class="app-header">{{> talk/topbar}}{{> talk/incident-bar-multi}}</div>
+    <main id="main" class="app-content" tabindex="-1">
+      {{> talk/crumbs page="Archived" parent="Incidents" parentHref="incidents.html"}}
+      {{#> patterns/page-header title="Archived" plain=true
+            desc="Resolved and closed incidents, kept for the record. 6 shown."
+            primary="Report incident" primaryIcon="plus"}}
+      {{/patterns/page-header}}
+
+      <div class="card" style="padding:0; overflow:hidden">
+        {{> talk/incident-filters}}
+        <div class="table-wrap" style="border:0; border-radius:0">
+          <table class="table table-hover">
+            <caption class="sr-only">Archived incidents, 6 shown</caption>
+            <thead><tr>
+              <th scope="col">Incident</th><th scope="col">Severity</th><th scope="col">Status</th>
+              <th scope="col">Handler</th><th scope="col">SLA due</th><th scope="col">Reported</th>
+            </tr></thead>
+            <tbody>
+              {{> talk/incident-row title="Daily scrum problem, missing entries" id="INC-7077E5" loc="BT24 Works" type="Daily scrum problem" sev="3" status="Resolved" statusTone="success" statusDot="ok" handler="Sourav Ghosh" initials="SG" sla="Met" slaTone="ok" slaDue="Resolved within SLA" reported="2 days ago"}}
+              {{> talk/incident-row title="Suspicious sign-in flagged and cleared" id="INC-7051B9" loc="BT24 Account" type="Suspicious sign-in" sev="2" status="Resolved" statusTone="success" statusDot="ok" handler="Nadia Karim" initials="NK" sla="Met" slaTone="ok" slaDue="Resolved within SLA" reported="3 days ago"}}
+              {{> talk/incident-row title="Report totals fixed after patch" id="INC-7042C7" loc="BT24 Reports" type="Report totals look wrong" sev="2" status="Resolved" statusTone="success" statusDot="ok" handler="Priya Das" initials="PD" sla="Met" slaTone="ok" slaDue="Resolved within SLA" reported="4 days ago"}}
+              {{> talk/incident-row title="Holiday calendar correction applied" id="INC-7033A8" loc="BT24 HR" type="Holiday calendar correction" sev="3" status="Archived" statusDot="info" handler="Arjun Mitra" initials="AM" sla="Met" slaTone="ok" slaDue="Resolved within SLA" reported="5 days ago"}}
+              {{> talk/incident-row title="App down during overnight deploy" id="INC-7020F4" loc="BT24 Works" type="App down or not loading" sev="1" status="Resolved" statusTone="success" statusDot="ok" handler="Rafiq Islam" initials="RI" sla="Breached" slaTone="danger" slaDue="Resolved 42 m late" reported="6 days ago"}}
+              {{> talk/incident-row title="Old onboarding widget retired" id="INC-7011D5" loc="UAT Talk24 Widget" type="Settings change request" sev="3" status="Archived" statusDot="info" handler="Lutfal Hoque" initials="LH" sla="Met" slaTone="ok" slaDue="Closed, no SLA" reported="1 week ago"}}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <p class="text-ink-3 type-small mt-3">Showing 6 of 6</p>
+    </main>
+  </div>
+  {{> components/toast-region}}
+</body>
+</html>

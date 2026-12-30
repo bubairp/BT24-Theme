@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en" data-module-fixed="suite"
+      data-incident="critical" data-incident-ref="INC-718CE7" data-incident-title="Backlog page is not opening" data-incident-started="2026-12-29T16:33:00">
+<head>
+  {{> layouts/head title="Unassigned · BT24 Talk"}}
+</head>
+<body class="app" x-data="appShell" :data-rail="rail" :data-nav="navOpen && 'open'">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:px-3 focus:py-2 focus:rounded-sm">Skip to content</a>
+  {{!-- Talk · Incidents · Unassigned: open incidents with no handler yet. Demo data. --}}
+  {{> talk/rail}}
+  <div class="app-main">
+    <div class="app-header">{{> talk/topbar}}{{> talk/incident-bar-multi}}</div>
+    <main id="main" class="app-content" tabindex="-1">
+      {{> talk/crumbs page="Unassigned" parent="Incidents" parentHref="incidents.html"}}
+      {{#> patterns/page-header title="Unassigned" plain=true
+            desc="Open incidents with no handler yet. Pick one up, or assign it to someone. 4 waiting."
+            primary="Report incident" primaryIcon="plus"}}
+      {{/patterns/page-header}}
+
+      <div class="card" style="padding:0; overflow:hidden">
+        {{> talk/incident-filters}}
+        <div class="table-wrap" style="border:0; border-radius:0">
+          <table class="table table-hover">
+            <caption class="sr-only">Unassigned incidents, 4 shown</caption>
+            <thead><tr>
+              <th scope="col">Incident</th><th scope="col">Severity</th><th scope="col">Status</th>
+              <th scope="col">Handler</th><th scope="col">SLA due</th><th scope="col">Reported</th>
+            </tr></thead>
+            <tbody>
+              {{> talk/incident-row title="Backlog page is not opening" id="INC-718CE7" loc="BT24 Works" type="Task or backlog problem" sev="1" status="Reported" statusDot="info" handler="" sla="At risk · 3 h 5 m left" slaTone="warning" slaDue="Due 29 Dec 2026, 20:33" reported="55 min ago"}}
+              {{> talk/incident-row title="Lost phone reported by field staff" id="INC-7098C4" loc="BT24 Account" type="Lost or stolen device" sev="1" status="Reported" statusDot="info" handler="" sla="At risk · 1 h 10 m left" slaTone="warning" slaDue="Due 29 Dec 2026, 18:40" reported="1 h ago"}}
+              {{> talk/incident-row title="Error when saving a timesheet" id="INC-709D88" loc="BT24 Works" type="Error when saving" sev="2" status="Open" statusDot="info" handler="" sla="On track · 5 h left" slaTone="ok" slaDue="Due 29 Dec 2026, 22:30" reported="5 h ago"}}
+              {{> talk/incident-row title="Screenshots not uploading from Watch" id="INC-70B3A9" loc="BT24 Watch" type="Screenshots not uploading" sev="3" status="Reported" statusDot="info" handler="" sla="On track" slaTone="ok" slaDue="Due 30 Dec 2026, 18:00" reported="8 h ago"}}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <p class="text-ink-3 type-small mt-3">Showing 4 of 4</p>
+    </main>
+  </div>
+  {{> components/toast-region}}
+</body>
+</html>
