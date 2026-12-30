@@ -1,0 +1,56 @@
+{{!--
+  Talk · incident bar that holds MORE THAN ONE open critical incident.   {{> talk/incident-bar-multi}}
+  One red row at a time: it shows the incident in focus, a "n / total" stepper to move between them,
+  and a "+N more" menu to jump straight to any of the others. Resolve drops the focused one and the
+  next takes its place; when none are left the bar hides. Self-contained demo data (no store).
+  NB: the data is held in `incidents`, not `items` — the dropdown component already owns `items`.
+--}}
+<div class="incident-bar" role="region" aria-label="Open critical incidents" x-cloak
+     x-data="{
+       index: 0,
+       incidents: [
+         { ref: 'INC-718CE7', severity: 'critical', title: 'Backlog page is not opening', started: '16:33', elapsed: '21 h 25 min', owner: '' },
+         { ref: 'INC-7102A4', severity: 'critical', title: 'Watch app not tracking time, Mobile team', started: '17:08', elapsed: '1 h 40 min', owner: 'Rafiq Islam' },
+         { ref: 'INC-70C0F6', severity: 'critical', title: 'App slow during daily scrum', started: '09:12', elapsed: '7 h', owner: '' },
+       ],
+       get current() { return this.incidents[this.index] },
+       next() { this.index = (this.index + 1) % this.incidents.length },
+       prev() { this.index = (this.index - 1 + this.incidents.length) % this.incidents.length },
+       pick(i) { this.index = i },
+       resolve() { this.incidents.splice(this.index, 1); if (this.index >= this.incidents.length) this.index = Math.max(0, this.incidents.length - 1) },
+     }"
+     :data-severity="current?.severity || 'critical'" x-show="incidents.length">
+
+  {{!-- Stepper: only when more than one is open --}}
+  <div class="flex items-center gap-0.5 -ml-1" x-show="incidents.length > 1">
+    <button type="button" class="btn btn-sm btn-icon" @click="prev()" aria-label="Previous incident">{{icon "chevron-left"}}</button>
+    <span class="tabular-nums font-semibold px-0.5" x-text="`${index + 1} / ${incidents.length}`"></span>
+    <button type="button" class="btn btn-sm btn-icon" @click="next()" aria-label="Next incident">{{icon "chevron-right"}}</button>
+  </div>
+
+  <p class="incident-bar-id"><span class="sev sev-critical" aria-hidden="true"></span><span x-text="`${current?.ref} · ${current?.severity}`"></span></p>
+  <p class="incident-bar-title" x-text="current?.title"></p>
+  <p class="incident-bar-clock">Started <span x-text="current?.started"></span> · <span x-text="current?.elapsed"></span> · <span x-text="current?.owner ? `Owner: ${current.owner}` : 'No owner yet'"></span></p>
+
+  <div class="incident-bar-actions">
+    {{!-- Jump straight to any of the other open incidents --}}
+    <template x-if="incidents.length > 1">
+      <div class="dropdown" x-data="dropdown">
+        <button type="button" class="btn btn-sm" x-bind="trigger"><span x-text="`+${incidents.length - 1} more`"></span>{{icon "chevron-down"}}</button>
+        <div class="menu menu-end" x-bind="menu" x-cloak style="min-width:19rem">
+          <p class="menu-label type-label" aria-hidden="true">Open critical incidents</p>
+          <template x-for="(it, i) in incidents" :key="it.ref">
+            <button type="button" class="menu-item" @click="pick(i); close()" :aria-current="i === index ? 'true' : null">
+              <span aria-hidden="true" style="width:8px;height:8px;border-radius:999px;background:var(--ds-danger);flex:none"></span>
+              <span class="min-w-0 flex-1 truncate"><b class="text-ink" x-text="it.ref"></b> <span class="text-ink-3" x-text="it.title"></span></span>
+              <span class="type-caption text-ink-3 tabular-nums shrink-0" x-text="it.elapsed"></span>
+            </button>
+          </template>
+        </div>
+      </div>
+    </template>
+    <button type="button" class="btn btn-sm btn-solid" x-show="!current?.owner" @click="current.owner = 'You'">{{icon "hand-stop"}}<span>Acknowledge</span></button>
+    <a class="btn btn-sm" href="incident.html">{{icon "door-enter"}}<span>Incident room</span></a>
+    <button type="button" class="btn btn-sm" @click="resolve()">{{icon "circle-check"}}<span>Resolve</span></button>
+  </div>
+</div>
