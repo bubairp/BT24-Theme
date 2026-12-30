@@ -10,6 +10,8 @@
   updated   freshness line: "Updated 2 min ago" · owner: "Owner: Nusrat Jahan"
   changes   "3 changed since your last visit" (shows a revision mark; pair with the table's revision rows)
   primary · primaryIcon · primaryAction (raw JS) · secondary · secondaryIcon · secondaryAction
+  iconBtn   an optional trailing ghost icon-button after the text actions (e.g. a settings shortcut):
+            iconBtn (Tabler icon name) · iconBtnLabel (aria-label, required with it) · iconBtnHref · iconBtnAction (raw JS)
   cells     how many header-cell items the block holds (1–4). Without it the block is ignored and there are no cells.
   plain=true  no sheet, for list pages that go straight into a table
   id        heading id (default page-title) · level  heading level (default 1; examples inside docs use 3)
@@ -32,10 +34,11 @@
       </p>
       {{/if}}
     </div>
-    {{#if (or primary secondary)}}
+    {{#if (or primary secondary iconBtn)}}
     <div class="page-header-actions">
       {{#if secondary}}<button type="button" class="btn btn-secondary"{{#if secondaryAction}} @click="{{{secondaryAction}}}"{{/if}}>{{#if secondaryIcon}}{{icon secondaryIcon}}{{/if}}<span>{{secondary}}</span></button>{{/if}}
       {{#if primary}}<button type="button" class="btn btn-primary"{{#if primaryAction}} @click="{{{primaryAction}}}"{{/if}}>{{#if primaryIcon}}{{icon primaryIcon}}{{/if}}<span>{{primary}}</span></button>{{/if}}
+      {{#if iconBtn}}{{#if iconBtnHref}}<a class="btn btn-ghost btn-icon" href="{{iconBtnHref}}" aria-label="{{iconBtnLabel}}">{{icon iconBtn}}</a>{{else}}<button type="button" class="btn btn-ghost btn-icon"{{#if iconBtnAction}} @click="{{{iconBtnAction}}}"{{/if}} aria-label="{{iconBtnLabel}}">{{icon iconBtn}}</button>{{/if}}{{/if}}
     </div>
     {{/if}}
   </div>

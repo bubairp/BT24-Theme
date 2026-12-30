@@ -13,19 +13,10 @@
     <main id="main" class="app-content" tabindex="-1">
       {{> talk/crumbs page="Notifications"}}
 
-      <section class="page-header page-header-plain mb-4" aria-labelledby="page-title">
-        <div class="page-header-main">
-          <div class="page-header-text">
-            <div class="page-header-title"><h1 id="page-title">Notifications</h1>{{> components/badge label="5 unread" tone="accent"}}</div>
-            <p class="page-header-desc">What needs your eye: assignments, mentions, chat, files and meetings.</p>
-          </div>
-          <div class="page-header-actions">
-            <button type="button" class="btn btn-secondary">{{icon "checks"}}<span>Mark all as read</span></button>
-            <button type="button" class="btn btn-secondary">{{icon "eraser"}}<span>Clear all read</span></button>
-            <button type="button" class="btn btn-ghost btn-icon" aria-label="Notification settings">{{icon "settings"}}</button>
-          </div>
-        </div>
-      </section>
+      {{> patterns/page-header plain=true class="mb-4" title="Notifications" status="5 unread" statusTone="accent"
+          desc="What needs your eye: assignments, mentions, chat, files and meetings."
+          secondary="Clear all read" secondaryIcon="eraser" primary="Mark all as read" primaryIcon="checks"
+          iconBtn="settings" iconBtnLabel="Notification settings"}}
 
       {{#> components/tabs active="all" class="mt-2"}}
         {{#> components/tablist label="Notification type"}}
