@@ -14,8 +14,8 @@
     </span>
   </td>
   <td>{{#if (eq sev "1")}}{{> components/badge label="SEV1" dot="critical"}}{{else if (eq sev "2")}}{{> components/badge label="SEV2" dot="warning"}}{{else}}{{> components/badge label="SEV3" dot="info"}}{{/if}}</td>
-  {{!-- One consistent pill style for every workflow state: a dot carries the stage, Resolved reads green, Archived is quiet. --}}
-  <td>{{#if (eq status "Resolved")}}{{> components/badge label=status tone="success" dot="ok"}}{{else if (eq status "Archived")}}{{> components/badge label=status}}{{else}}{{> components/badge label=status dot="info"}}{{/if}}</td>
+  {{!-- One colour per workflow state so the queue scans by status. --}}
+  <td>{{#if (eq status "Resolved")}}{{> components/badge label=status tone="success" dot="ok"}}{{else if (eq status "Pending closure")}}{{> components/badge label=status tone="success"}}{{else if (eq status "Investigating")}}{{> components/badge label=status tone="warning"}}{{else if (eq status "Monitoring")}}{{> components/badge label=status tone="accent"}}{{else if (eq status "Assigned")}}{{> components/badge label=status tone="accent"}}{{else if (eq status "Reopened")}}{{> components/badge label=status tone="danger"}}{{else if (eq status "Archived")}}{{> components/badge label=status}}{{else}}{{> components/badge label=status tone="info"}}{{/if}}</td>
   <td>{{#if handler}}<span class="inline-flex items-center gap-2">{{> components/avatar name=handler initials=initials size="sm"}}<span>{{handler}}</span></span>{{else}}<span class="text-ink-3">Unassigned</span>{{/if}}</td>
   <td>
     <span class="block {{#if (eq slaTone 'warning')}}text-warning-ink font-medium{{else if (eq slaTone 'danger')}}text-danger-ink font-medium{{else}}text-ink{{/if}}">{{#if (eq slaTone 'warning')}}{{icon "clock-exclamation" class="ti-sm"}} {{/if}}{{sla}}</span>
