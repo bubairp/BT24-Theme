@@ -1,0 +1,26 @@
+{{!--
+  Talk · one person row for the Access control lists (Talk Admins, People & roles).
+    {{> talk/person-row name="Priya Das" initials="PD" email="priya.das@bt24.example"
+         role1="Talk Admin" role1scope="Setup only" role2="Talk Manager" role2scope="Everywhere" }}
+  name · initials · email · you (marks "(you)")
+  Up to three roles: roleN + roleNscope. No roles → pass noRole=true.
+  href defaults to # (demo). Every row is a link to that person's detail.
+--}}
+<a href="{{#if href}}{{href}}{{else}}#{{/if}}"
+   class="flex items-center gap-3 px-4 py-3 border-b border-[var(--ds-line)] last:border-0 hover:bg-[var(--ds-surface-2)] transition-colors">
+  {{> components/avatar name=name initials=initials neutral=true}}
+  <span class="min-w-0 sm:w-72 shrink-0">
+    <span class="block font-medium text-ink truncate">{{name}}{{#if you}} <span class="font-normal text-ink-3">(you)</span>{{/if}}</span>
+    <span class="block type-small text-ink-3 truncate">{{email}}</span>
+  </span>
+  <span class="flex flex-wrap items-center gap-1.5 flex-1 min-w-0">
+    {{#if noRole}}
+      <span class="badge badge-outline text-ink-3">{{icon "user-off"}}No role</span>
+    {{else}}
+      {{#if role1}}<span class="badge badge-outline">{{icon "shield-check"}}{{role1}}{{#if role1scope}}<span class="text-ink-3">· {{role1scope}}</span>{{/if}}</span>{{/if}}
+      {{#if role2}}<span class="badge badge-outline">{{icon "users"}}{{role2}}{{#if role2scope}}<span class="text-ink-3">· {{role2scope}}</span>{{/if}}</span>{{/if}}
+      {{#if role3}}<span class="badge badge-outline">{{icon "urgent"}}{{role3}}{{#if role3scope}}<span class="text-ink-3">· {{role3scope}}</span>{{/if}}</span>{{/if}}
+    {{/if}}
+  </span>
+  <span class="shrink-0 text-ink-3">{{icon "chevron-right"}}</span>
+</a>

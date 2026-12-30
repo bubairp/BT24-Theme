@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en" data-module-fixed="suite">
+<head>
+  {{> layouts/head title="Talk Admins · BT24 Talk"}}
+</head>
+<body class="app" x-data="appShell" :data-rail="rail" :data-nav="navOpen && 'open'">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:px-3 focus:py-2 focus:rounded-sm">Skip to content</a>
+  {{!-- Talk · Access control · Talk Admins: the people who set Talk24 up. Demo data. --}}
+  {{> talk/rail}}
+  <div class="app-main">
+    <div class="app-header">{{> talk/topbar}}</div>
+    <main id="main" class="app-content" tabindex="-1">
+      {{> talk/crumbs page="Talk Admins" parent="Access control"}}
+      {{#> patterns/page-header title="Talk Admins" plain=true
+            desc="Talk Admins set Talk24 up: locations, incident types, widgets, settings, and who manages incidents."
+            primary="Add Talk Admin" primaryIcon="plus" secondary="Sync people" secondaryIcon="refresh"}}
+      {{/patterns/page-header}}
+
+      <div class="card" style="padding:0; overflow:hidden">
+        <div class="px-4 py-3 border-b border-[var(--ds-line)]">
+          <div class="input-group"><span class="lead">{{icon "search"}}</span>
+            <input class="input" type="search" placeholder="Search by name or email" aria-label="Search Talk Admins" />
+          </div>
+        </div>
+        {{> talk/person-row name="Bubai Majumder" initials="BM" email="bubai.majumder@bt24.example" you=true role1="Talk Admin" role1scope="Setup only"}}
+        {{> talk/person-row name="Priya Das" initials="PD" email="priya.das@bt24.example" role1="Talk Admin" role1scope="Setup only"}}
+        {{> talk/person-row name="Lutfal Hoque" initials="LH" email="lutfal.hoque@bt24.example" role1="Talk Admin" role1scope="Setup only"}}
+        {{> talk/person-row name="Nadia Karim" initials="NK" email="nadia.karim@bt24.example" role1="Talk Admin" role1scope="Setup only"}}
+      </div>
+      <p class="flex items-center gap-2 text-ink-3 type-small mt-3">{{icon "info-circle"}}Not in the list? Give them the Talk User role in BT24, then sync people.</p>
+    </main>
+  </div>
+  {{> components/toast-region}}
+</body>
+</html>

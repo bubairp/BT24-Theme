@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en" data-module-fixed="suite">
+<head>
+  {{> layouts/head title="People & roles · BT24 Talk"}}
+</head>
+<body class="app" x-data="appShell" :data-rail="rail" :data-nav="navOpen && 'open'">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:px-3 focus:py-2 focus:rounded-sm">Skip to content</a>
+  {{!-- Talk · Access control · People & roles: who holds each role and its scope. Demo data. --}}
+  {{> talk/rail}}
+  <div class="app-main">
+    <div class="app-header">{{> talk/topbar}}</div>
+    <main id="main" class="app-content" tabindex="-1">
+      {{> talk/crumbs page="People & roles" parent="Access control"}}
+      {{#> patterns/page-header title="People & roles" plain=true
+            desc="See who holds each role and its scope. Pick a person to change their roles."
+            primary="Sync people" primaryIcon="refresh"
+            secondary="Roles & permissions" secondaryIcon="shield-lock" secondaryAction="location.href='roles.html'"}}
+      {{/patterns/page-header}}
+
+      {{!-- Filter by role, then search within. --}}
+      <div class="flex flex-wrap items-center gap-3 mb-4">
+        <div class="input-group w-full sm:w-72"><span class="lead">{{icon "search"}}</span>
+          <input class="input" type="search" placeholder="Search people" aria-label="Search people" />
+        </div>
+        <div class="segmented" role="group" aria-label="Filter by role">
+          <button type="button" aria-pressed="true">{{icon "users"}}<span>Everyone</span><span class="badge badge-count ml-1">11</span></button>
+          <button type="button" aria-pressed="false">{{icon "shield-check"}}<span>Talk Admin</span><span class="badge badge-count ml-1">4</span></button>
+          <button type="button" aria-pressed="false">{{icon "users"}}<span>Talk Manager</span><span class="badge badge-count ml-1">4</span></button>
+          <button type="button" aria-pressed="false">{{icon "urgent"}}<span>Incident Manager</span><span class="badge badge-count ml-1">1</span></button>
+          <button type="button" aria-pressed="false">{{icon "user-off"}}<span>No role</span><span class="badge badge-count ml-1">7</span></button>
+        </div>
+      </div>
+
+      <div class="card" style="padding:0; overflow:hidden">
+        {{> talk/person-row name="Arjun Mitra" initials="AM" email="arjun.mitra@bt24.example" noRole=true}}
+        {{> talk/person-row name="Bubai Majumder" initials="BM" email="bubai.majumder@bt24.example" you=true role1="Talk Admin" role1scope="Setup only" role2="Talk Manager" role2scope="Everywhere"}}
+        {{> talk/person-row name="Imran Chowdhury" initials="IC" email="imran.chowdhury@bt24.example" noRole=true}}
+        {{> talk/person-row name="Lutfal Hoque" initials="LH" email="lutfal.hoque@bt24.example" role1="Talk Admin" role1scope="Setup only" role2="Talk Manager" role2scope="Everywhere" role3="Incident Manager" role3scope="Everywhere"}}
+        {{> talk/person-row name="Mehedi Hasan" initials="MH" email="mehedi.hasan@bt24.example" noRole=true}}
+        {{> talk/person-row name="Nadia Karim" initials="NK" email="nadia.karim@bt24.example" role1="Talk Admin" role1scope="Setup only" role2="Talk Manager" role2scope="Everywhere"}}
+        {{> talk/person-row name="Priya Das" initials="PD" email="priya.das@bt24.example" role1="Talk Admin" role1scope="Setup only" role2="Talk Manager" role2scope="Everywhere"}}
+        {{> talk/person-row name="Rafiq Islam" initials="RI" email="rafiq.islam@bt24.example" noRole=true}}
+        {{> talk/person-row name="Sabrina Akter" initials="SA" email="sabrina.akter@bt24.example" noRole=true}}
+        {{> talk/person-row name="Sourav Ghosh" initials="SG" email="sourav.ghosh@bt24.example" noRole=true}}
+        {{> talk/person-row name="Tania Rahman" initials="TR" email="tania.rahman@bt24.example" noRole=true}}
+      </div>
+      <p class="text-ink-3 type-small mt-3">11 people · 4 with a role, 7 without</p>
+    </main>
+  </div>
+  {{> components/toast-region}}
+</body>
+</html>

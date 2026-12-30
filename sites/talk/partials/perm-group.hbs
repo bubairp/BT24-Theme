@@ -1,0 +1,24 @@
+{{!--
+  Talk · a permission group in the Roles & permissions matrix. Toggles go in the block.
+    {{#> talk/perm-group icon="map-pin" name="Locations" count="4/4"}}
+      {{> components/toggle id="loc-v" on=true label="View" desc="See locations"}}
+    {{/talk/perm-group}}
+  icon · name · count ("4/4") · locked (always-on, hides All on/off) · last (no divider)
+--}}
+<div class="py-4 {{#unless last}}border-b border-[var(--ds-line)]{{/unless}}">
+  <div class="flex items-center justify-between gap-3 mb-3">
+    <h3 class="flex items-center gap-2 font-semibold text-ink [&>svg]:size-4 [&>svg]:text-ink-3">
+      {{icon this.icon}}<span>{{name}}</span><span class="type-small font-normal text-ink-3">{{count}}</span>
+      {{#if locked}}<span class="text-ink-3 [&>svg]:size-3.5" title="Always on for this role" aria-label="Always on">{{icon "lock"}}</span>{{/if}}
+    </h3>
+    {{#unless locked}}
+    <span class="flex items-center gap-3 type-small shrink-0">
+      <button type="button" class="text-ink-3 hover:text-ink">All on</button>
+      <button type="button" class="text-[var(--ds-accent-ink)] hover:underline">All off</button>
+    </span>
+    {{/unless}}
+  </div>
+  <div class="grid gap-x-8 gap-y-3 sm:grid-cols-2">
+    {{> @partial-block}}
+  </div>
+</div>

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en" data-module-fixed="suite">
+<head>
+  {{> layouts/head title="Roles & permissions · BT24 Talk"}}
+</head>
+<body class="app" x-data="appShell" :data-rail="rail" :data-nav="navOpen && 'open'">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:px-3 focus:py-2 focus:rounded-sm">Skip to content</a>
+  {{!-- Talk · Access control · Roles & permissions: what each role may do. Demo data; Talk Admin selected. --}}
+  {{> talk/rail}}
+  <div class="app-main">
+    <div class="app-header">{{> talk/topbar}}</div>
+    <main id="main" class="app-content" tabindex="-1">
+      {{> talk/crumbs page="Roles & permissions" parent="Access control"}}
+      {{#> patterns/page-header title="Roles & permissions" plain=true
+            desc="Decide what each role may do. Give roles to people on People & roles."
+            primary="New role" primaryIcon="plus"}}
+      {{/patterns/page-header}}
+
+      <div class="grid gap-6 lg:grid-cols-[19rem_minmax(0,1fr)] items-start">
+        {{!-- Left: the roles people can hold --}}
+        <div class="card" style="padding:0.5rem">
+          <p class="px-3 pt-2 pb-1 type-label text-ink-3">Roles people hold</p>
+          {{> talk/role-item icon="shield-check" name="Talk Admin" sub="Setup only" count="4" active=true}}
+          {{> talk/role-item icon="users" name="Talk Manager" sub="All incidents in scope" count="4"}}
+          {{> talk/role-item icon="urgent" name="Incident Manager" sub="Only assigned incidents" count="1"}}
+          <p class="px-3 pt-3 pb-1 type-label text-ink-3">Everyone else on an incident</p>
+          {{> talk/role-item icon="user" name="Reporter" sub="Everyone who reports"}}
+          {{> talk/role-item icon="user-check" name="Talker (Full Access)" sub="Added with full access"}}
+          {{> talk/role-item icon="user-plus" name="Talker (Partial Access)" sub="Added with partial access"}}
+          {{> talk/role-item icon="user-question" name="Guest" sub="Guests"}}
+        </div>
+
+        {{!-- Right: the selected role's permissions --}}
+        <div class="card" style="padding:0">
+          <div class="card-header">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="grid place-items-center size-10 rounded-md bg-[var(--ds-accent-soft)] text-[var(--ds-accent-ink)] shrink-0 [&>svg]:size-5">{{icon "shield-check"}}</span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <h2 class="card-title">Talk Admin</h2>
+                  {{> components/badge label="System Default" tone="outline"}}
+                </div>
+                <p class="type-small text-ink-3 flex items-center gap-3 mt-0.5">
+                  <span class="flex items-center gap-1 [&>svg]:size-3.5">{{icon "key"}}Setup only</span>
+                  <span class="flex items-center gap-1 [&>svg]:size-3.5">{{icon "users"}}4 people</span>
+                </p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" class="btn btn-secondary btn-sm">{{icon "plus"}}<span>Add a reach</span></button>
+              <button type="button" class="btn btn-ghost btn-icon btn-sm" aria-label="More actions">{{icon "dots-vertical"}}</button>
+            </div>
+          </div>
+
+          {{!-- How much of its reach is switched on --}}
+          <div class="px-5 pt-4">
+            <div class="flex items-center justify-between type-small mb-1.5">
+              <span class="font-medium text-ink">Setup</span><span class="text-ink-3">18 of 18</span>
+            </div>
+            <div class="h-1.5 rounded-full bg-[var(--ds-line)] overflow-hidden"><div class="h-full rounded-full bg-[var(--ds-accent)]" style="width:100%"></div></div>
+          </div>
+
+          <div class="px-5 pb-1">
+            {{#> talk/perm-group icon="map-pin" name="Locations" count="4/4"}}
+              {{> components/toggle id="loc-v" on=true label="View" desc="See locations"}}
+              {{> components/toggle id="loc-c" on=true label="Create" desc="Add locations"}}
+              {{> components/toggle id="loc-e" on=true label="Edit" desc="Change locations, switch on or off"}}
+              {{> components/toggle id="loc-d" on=true label="Delete" desc="Remove locations"}}
+            {{/talk/perm-group}}
+
+            {{#> talk/perm-group icon="tags" name="Incident types" count="4/4"}}
+              {{> components/toggle id="typ-v" on=true label="View" desc="See incident types"}}
+              {{> components/toggle id="typ-c" on=true label="Create" desc="Add incident types"}}
+              {{> components/toggle id="typ-e" on=true label="Edit" desc="Change incident types, switch on or off"}}
+              {{> components/toggle id="typ-d" on=true label="Delete" desc="Remove incident types"}}
+            {{/talk/perm-group}}
+
+            {{#> talk/perm-group icon="browser" name="Widgets" count="4/4"}}
+              {{> components/toggle id="wid-v" on=true label="View" desc="See widgets"}}
+              {{> components/toggle id="wid-c" on=true label="Create" desc="Add widgets"}}
+              {{> components/toggle id="wid-e" on=true label="Edit" desc="Change widgets, switch on or off"}}
+              {{> components/toggle id="wid-d" on=true label="Delete" desc="Remove widgets"}}
+            {{/talk/perm-group}}
+
+            {{#> talk/perm-group icon="settings" name="Organisation settings" count="2/2"}}
+              {{> components/toggle id="org-v" on=true label="View" desc="See the settings"}}
+              {{> components/toggle id="org-e" on=true label="Edit" desc="Change the settings"}}
+            {{/talk/perm-group}}
+
+            {{#> talk/perm-group icon="users" name="People & roles" count="2/2" locked=true}}
+              {{> components/toggle id="ppl-v" on=true disabled=true label="View" desc="See people, their roles and scopes. Always on for Talk Admin."}}
+              {{> components/toggle id="ppl-e" on=true disabled=true label="Edit" desc="Give and take roles, set scopes, sync people. Always on for Talk Admin."}}
+            {{/talk/perm-group}}
+
+            {{#> talk/perm-group icon="shield-lock" name="Roles & permissions" count="2/2" locked=true last=true}}
+              {{> components/toggle id="rol-v" on=true disabled=true label="View" desc="See this matrix. Always on for Talk Admin."}}
+              {{> components/toggle id="rol-e" on=true disabled=true label="Edit" desc="Create, rename and change roles. Always on for Talk Admin."}}
+            {{/talk/perm-group}}
+          </div>
+
+          <button type="button" class="flex items-center gap-2 w-full px-5 py-3 border-t border-[var(--ds-line)] text-ink-3 type-small hover:bg-[var(--ds-surface-2)] transition-colors">
+            {{icon "chevron-right"}}<span>Not available without a reach</span>
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
+  {{> components/toast-region}}
+</body>
+</html>

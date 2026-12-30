@@ -1,0 +1,13 @@
+{{!--
+  Talk · one role in the Roles & permissions left list.
+    {{> talk/role-item icon="shield-check" name="Talk Admin" sub="Setup only" count="4" active=true}}
+  icon · name · sub · count (people, optional) · active (the role being viewed)
+--}}
+<button type="button" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-left transition-colors {{#if active}}bg-[var(--ds-accent-soft)]{{else}}hover:bg-[var(--ds-surface-2)]{{/if}}"{{#if active}} aria-current="true"{{/if}}>
+  <span class="grid place-items-center size-8 rounded-md shrink-0 [&>svg]:size-4 {{#if active}}bg-[var(--ds-accent)] text-white{{else}}bg-[var(--ds-surface-2)] text-ink-3{{/if}}">{{icon this.icon}}</span>
+  <span class="min-w-0 flex-1">
+    <span class="block font-medium text-ink truncate">{{name}}</span>
+    <span class="block type-small text-ink-3 truncate">{{sub}}</span>
+  </span>
+  {{#if count}}<span class="flex items-center gap-1 type-small text-ink-3 shrink-0 [&>svg]:size-3.5">{{icon "users"}}{{count}}</span>{{/if}}
+</button>
