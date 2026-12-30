@@ -1,0 +1,14 @@
+{{!--
+  One numeric setting row.   {{> talk/setting-num id="sla1" label="SEV1 · Critical" hint="Default 4 hours · 1–720" value="4" unit="hours"}}
+--}}
+<div class="flex items-center justify-between gap-4 py-3 border-b border-line last:border-0">
+  <div class="min-w-0">
+    <label class="block font-medium text-ink" for="{{id}}">{{label}}</label>
+    {{#if hint}}<p class="type-caption text-ink-3">{{hint}}</p>{{/if}}
+  </div>
+  <div class="flex items-center gap-2 shrink-0">
+    {{> components/badge label="Default" tone="outline"}}
+    <input class="input input-sm w-20 text-right num" id="{{id}}" type="text" inputmode="numeric" value="{{value}}" aria-label="{{label}}" />
+    <span class="type-small text-ink-3 w-16">{{unit}}</span>
+  </div>
+</div>

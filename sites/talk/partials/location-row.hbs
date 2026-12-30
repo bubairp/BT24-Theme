@@ -1,0 +1,12 @@
+{{!--
+  One row in the App Location table.   {{> talk/location-row id="works" name="BT24 Works" domain="portal-works.agile24.net"}}
+--}}
+<tr>
+  <td><b>{{name}}</b></td>
+  <td>{{> components/toggle id=id label="Active" on=true}}</td>
+  <td><a class="link type-id" href="#">{{domain}}</a></td>
+  <td class="whitespace-nowrap text-right">
+    <button type="button" class="btn btn-ghost btn-sm">{{icon "edit"}}<span>Edit</span></button>
+    <button type="button" class="btn btn-secondary btn-sm">{{icon "code"}}<span>Generate widget</span></button>
+  </td>
+</tr>

@@ -1,0 +1,9 @@
+{{!--
+  One notification row for .list-group.   {{> talk/notif icon="at" tone="danger" unread=true title="<b>…</b> mentioned you" meta="… · 40 min ago"}}
+  icon (Tabler) · tone danger|warning|success (default neutral) · unread · title (raw HTML) · meta · href (default incident.html)
+--}}
+<li><a class="list-item" href="{{#if href}}{{href}}{{else}}incident.html{{/if}}">
+  <span class="inline-flex items-center justify-center shrink-0 w-8 h-8 rounded-full {{#if (eq tone 'danger')}}bg-danger-soft text-danger-ink{{else if (eq tone 'warning')}}bg-warning-soft text-warning-ink{{else if (eq tone 'success')}}bg-success-soft text-success-ink{{else}}bg-surface-2 text-ink-2{{/if}}" aria-hidden="true">{{icon this.icon}}</span>
+  <span class="list-item-text"><span{{#if unread}} class="font-semibold text-ink"{{/if}}>{{{title}}}</span><span class="meta">{{meta}}</span></span>
+  {{#if unread}}<span class="inline-block shrink-0 w-2 h-2 rounded-full bg-accent" role="img" aria-label="Unread"></span>{{else}}<span class="w-2 shrink-0" aria-hidden="true"></span>{{/if}}
+</a></li>

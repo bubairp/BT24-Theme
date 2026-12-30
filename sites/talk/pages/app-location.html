@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en" data-module-fixed="suite">
+<head>
+  {{> layouts/head title="App Location · BT24 Talk"}}
+</head>
+<body class="app" x-data="appShell" :data-rail="rail" :data-nav="navOpen && 'open'">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:px-3 focus:py-2 focus:rounded-sm">Skip to content</a>
+  {{!-- Talk · Setup · App Location: where the report-an-incident widget may be embedded. Demo data. --}}
+  {{> talk/rail}}
+  <div class="app-main">
+    <div class="app-header">{{> talk/topbar}}</div>
+    <main id="main" class="app-content" tabindex="-1">
+      {{> talk/crumbs page="App Location" parent="Setup"}}
+      {{#> patterns/page-header title="App Location" plain=true
+            desc="Manage where the report-an-incident widget can be embedded, and activate or deactivate locations."
+            primary="Add location" primaryIcon="plus"}}
+      {{/patterns/page-header}}
+
+      <div class="flex gap-3 flex-wrap items-end mb-4">
+        {{#> components/select id="loc-status" label="Status" size="sm" class="w-44"}}
+          <option>All statuses</option><option>Active</option><option>Inactive</option>
+        {{/components/select}}
+        <button type="button" class="btn btn-secondary btn-sm">{{icon "arrow-up"}}<span>Name</span></button>
+      </div>
+
+      <div class="card" style="padding:0">
+        <div class="table-wrap">
+          <table class="table">
+            <caption class="sr-only">Locations</caption>
+            <thead><tr><th scope="col">Name</th><th scope="col">Status</th><th scope="col">Domain URL</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+            <tbody>
+              {{> talk/location-row id="account" name="BT24 Account" domain="portal-account.agile24.net"}}
+              {{> talk/location-row id="hr" name="BT24 HR" domain="portal-hr.agile24.net"}}
+              {{> talk/location-row id="reports" name="BT24 Reports" domain="portal-reports.agile24.net"}}
+              {{> talk/location-row id="watch" name="BT24 Watch" domain="portal-watch.agile24.net"}}
+              {{> talk/location-row id="works" name="BT24 Works" domain="portal-works.agile24.net"}}
+              {{> talk/location-row id="talk" name="UAT Talk24 Widget" domain="uat-widget.talk24.app"}}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <p class="text-ink-3 type-small mt-3">6 locations · all active</p>
+    </main>
+  </div>
+  {{> components/toast-region}}
+</body>
+</html>
