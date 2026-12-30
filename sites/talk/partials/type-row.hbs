@@ -1,0 +1,15 @@
+{{!-- One row in the Incident types table.   {{> talk/type-row id="t1" name="App slow" parent="Technical Issue"}}
+     Each parent category keeps a consistent colour so the list scans by group. --}}
+<tr>
+  <td><b>{{name}}</b></td>
+  <td>
+    {{#if (eq parent "Technical Issue")}}{{> components/badge label=parent tone="info"}}
+    {{else if (eq parent "Access and Accounts")}}{{> components/badge label=parent tone="accent"}}
+    {{else if (eq parent "Data and Reports")}}{{> components/badge label=parent tone="success"}}
+    {{else if (eq parent "Work and Delivery")}}{{> components/badge label=parent tone="warning"}}
+    {{else if (eq parent "Security and Privacy")}}{{> components/badge label=parent tone="danger"}}
+    {{else if (eq parent "Service")}}{{> components/badge label=parent tone="outline"}}
+    {{else}}{{> components/badge label=parent}}{{/if}}
+  </td>
+  <td>{{> components/toggle id=id label="Active" on=true}}</td>
+</tr>

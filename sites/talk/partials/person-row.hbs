@@ -17,9 +17,9 @@
     {{#if noRole}}
       <span class="badge badge-outline text-ink-3">{{icon "user-off"}}No role</span>
     {{else}}
-      {{#if role1}}<span class="badge badge-outline">{{icon "shield-check"}}{{role1}}{{#if role1scope}}<span class="text-ink-3">· {{role1scope}}</span>{{/if}}</span>{{/if}}
-      {{#if role2}}<span class="badge badge-outline">{{icon "users"}}{{role2}}{{#if role2scope}}<span class="text-ink-3">· {{role2scope}}</span>{{/if}}</span>{{/if}}
-      {{#if role3}}<span class="badge badge-outline">{{icon "urgent"}}{{role3}}{{#if role3scope}}<span class="text-ink-3">· {{role3scope}}</span>{{/if}}</span>{{/if}}
+      {{#if role1}}<span class="badge badge-accent">{{icon "shield-check"}}{{role1}}{{#if role1scope}}<span class="opacity-70">· {{role1scope}}</span>{{/if}}</span>{{/if}}
+      {{#if role2}}<span class="badge badge-info">{{icon "users"}}{{role2}}{{#if role2scope}}<span class="opacity-70">· {{role2scope}}</span>{{/if}}</span>{{/if}}
+      {{#if role3}}<span class="badge badge-warning">{{icon "urgent"}}{{role3}}{{#if role3scope}}<span class="opacity-70">· {{role3scope}}</span>{{/if}}</span>{{/if}}
     {{/if}}
   </span>
   <span class="shrink-0 text-ink-3">{{icon "chevron-right"}}</span>
