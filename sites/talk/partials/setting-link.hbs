@@ -1,0 +1,10 @@
+{{!--
+  Talk · one item in the Settings side menu (scrollspy TOC), styled like the Roles left pane.
+    {{> talk/setting-link href="#s-sla" icon="clock" label="Incident SLA"}}
+  href (section anchor) · icon · label. x-bind="link" lets scrollspy mark it aria-current in view.
+--}}
+<a href="{{href}}" x-bind="link"
+   class="group flex items-center gap-2.5 px-3 py-2 rounded-md transition-colors text-ink-2 hover:bg-[var(--ds-surface-2)] aria-[current=true]:bg-[var(--ds-accent-soft)] aria-[current=true]:text-[var(--ds-accent-ink)] aria-[current=true]:font-medium">
+  <span class="grid place-items-center w-5 shrink-0 text-ink-3 [&>svg]:size-[1.125rem] group-aria-[current=true]:text-[var(--ds-accent-ink)]">{{icon this.icon}}</span>
+  <span class="truncate type-small">{{label}}</span>
+</a>

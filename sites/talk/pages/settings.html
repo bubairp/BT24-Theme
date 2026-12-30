@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en" data-module-fixed="suite">
+<head>
+  {{> layouts/head title="Settings · BT24 Talk"}}
+</head>
+<body class="app" x-data="appShell" :data-rail="rail" :data-nav="navOpen && 'open'">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:px-3 focus:py-2 focus:rounded-sm">Skip to content</a>
+  {{!-- Talk · Setup · Settings: org-wide timings and switches. Demo defaults. --}}
+  {{> talk/rail}}
+  <div class="app-main">
+    <div class="app-header">{{> talk/topbar}}</div>
+    <main id="main" class="app-content" tabindex="-1">
+      {{> talk/crumbs page="Settings" parent="Setup"}}
+      {{#> patterns/page-header title="Settings" plain=true
+            desc="Timings and switches for your organisation. Every value has a default; change only what you need."}}
+      {{/patterns/page-header}}
+
+      <div class="grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)] items-start mt-2">
+        {{!-- Side menu, styled like the Roles & permissions left pane: a card of icon items.
+             Still a scrollspy TOC — each link marks itself aria-current while its section is in view. --}}
+        <nav class="card lg:sticky lg:top-[calc(var(--ds-topbar-h)+1rem)]" style="padding:0.5rem" x-data="scrollspy({ root: null, offset: '-80px 0px -70% 0px' })" aria-label="On this page">
+          <p class="px-2 pt-1 pb-1.5 type-label text-ink-3">On this page</p>
+          {{> talk/setting-link href="#s-sla" icon="clock" label="Incident SLA"}}
+          {{> talk/setting-link href="#s-guests" icon="user-question" label="Guests"}}
+          {{> talk/setting-link href="#s-public" icon="world" label="Public reports"}}
+          {{> talk/setting-link href="#s-files" icon="paperclip" label="Files"}}
+          {{> talk/setting-link href="#s-sessions" icon="device-desktop" label="Sessions"}}
+          {{> talk/setting-link href="#s-emails" icon="mail" label="Emails"}}
+          {{> talk/setting-link href="#s-guestperm" icon="lock" label="Guest permissions"}}
+        </nav>
+
+        <div class="grid gap-6 min-w-0 [&_section]:scroll-mt-[calc(var(--ds-topbar-h)+1rem)]">
+          <section id="s-sla" aria-labelledby="h-sla">
+            {{#> components/card title="Incident SLA" subtitle="How long the team has to respond, by severity. SEV1 must be the shortest and SEV3 the longest." actions='<button type="button" class="btn btn-ghost btn-sm">Reset to default</button>'}}
+              {{> talk/setting-num id="sla1" label="SEV1 · High" hint="Default 4 hours · 1–720" value="4" unit="hours"}}
+              {{> talk/setting-num id="sla2" label="SEV2 · Medium" hint="Default 8 hours · 1–720" value="8" unit="hours"}}
+              {{> talk/setting-num id="sla3" label="SEV3 · Low" hint="Default 24 hours · 1–720" value="24" unit="hours"}}
+              {{#> components/alert tone="info" class="mt-4"}}Applies to incidents reported from now on. Due times already set are not changed; a manager can still edit an incident's due time.{{/components/alert}}
+            {{/components/card}}
+          </section>
+
+          <section id="s-guests" aria-labelledby="h-guests">
+            {{#> components/card title="Guests" subtitle="How long a guest's invitation link works. Staff get the default; they can ask for less, never more than the longest allowed." actions='<button type="button" class="btn btn-ghost btn-sm">Reset to default</button>'}}
+              {{> talk/setting-num id="g1" label="Default invitation length" hint="Default 168 hours · 1–2160" value="168" unit="hours"}}
+              {{> talk/setting-num id="g2" label="Longest invitation allowed" hint="Default 720 hours · 1–2160" value="720" unit="hours"}}
+            {{/components/card}}
+          </section>
+
+          <section id="s-public" aria-labelledby="h-public">
+            {{#> components/card title="Public reports" subtitle="Reports from a location's widget: the emailed confirmation link, and the reminders after the team resolves the incident." actions='<button type="button" class="btn btn-ghost btn-sm">Reset to default</button>'}}
+              {{> talk/setting-num id="p1" label="Confirmation link valid for" hint="Default 24 hours · 1–168" value="24" unit="hours"}}
+              {{> talk/setting-num id="p2" label="First reminder after" hint="Default 7 days · 1–180" value="7" unit="days"}}
+              {{> talk/setting-num id="p3" label="Second reminder after" hint="Default 15 days · 1–180" value="15" unit="days"}}
+              {{> talk/setting-num id="p4" label="Close automatically after" hint="Default 30 days · 2–365" value="30" unit="days"}}
+            {{/components/card}}
+          </section>
+
+          <section id="s-files" aria-labelledby="h-files">
+            {{#> components/card title="Files" subtitle="How long uploaded files are kept once an incident is resolved. By default they are kept and never deleted." actions='<button type="button" class="btn btn-ghost btn-sm">Reset to default</button>'}}
+              <div class="flex items-center justify-between gap-4 py-3">
+                <div class="min-w-0"><p class="font-medium text-ink">Keep uploads after the resolve</p><p class="type-caption text-ink-3">Default: Keep (never delete) · or 7–3650 days</p></div>
+                <div class="flex items-center gap-2 shrink-0">
+                  {{#> components/select id="files-keep" size="sm" class="w-36"}}<option>Keep (never delete)</option><option>Delete after…</option>{{/components/select}}
+                </div>
+              </div>
+            {{/components/card}}
+          </section>
+
+          <section id="s-sessions" aria-labelledby="h-sessions">
+            {{#> components/card title="Sessions" subtitle="When a meeting, screen share or co-browse ends by itself: one nobody but the host joined; one everyone else left." actions='<button type="button" class="btn btn-ghost btn-sm">Reset to default</button>'}}
+              {{> talk/setting-num id="s1" label="End a session only the host joined after" hint="Default 60 minutes · 5–240" value="60" unit="minutes"}}
+              {{> talk/setting-num id="s2" label="End a session everyone left after" hint="Default 20 minutes · 5–120" value="20" unit="minutes"}}
+            {{/components/card}}
+          </section>
+
+          <section id="s-emails" aria-labelledby="h-emails">
+            {{#> components/card title="Emails" subtitle="Which emails Talk24 sends for your organisation. All are off until you turn them on; in-app notifications and the timeline are the same either way."}}
+              {{> components/toggle id="em1" label="Email staff reporters about closure" desc="When a manager asks to close an incident, email the staff member who reported it, and remind them on the reminder days."}}
+              {{> components/toggle id="em2" label="Email people mentioned in chat" desc="Email someone named with @ (or reached by @all) while they are away from Talk24, guests included." class="mt-3"}}
+              {{> components/toggle id="em3" label="Email follow-ups to the manager" desc="When a Talk Manager follows up on an incident, email its Incident Manager." class="mt-3"}}
+              <p class="type-caption text-ink-3 mt-3">Each switch is saved as soon as you change it.</p>
+            {{/components/card}}
+          </section>
+
+          <section id="s-guestperm" aria-labelledby="h-guestperm">
+            {{#> components/card title="Guest permissions" subtitle="What guests may do in your organisation. Off until you turn it on; guests can always read what their invitation shows."}}
+              {{> components/toggle id="gp1" label="Guests can upload files and chat" desc="Let guests (people invited from outside the team) upload files and write in incident and session chats, as their access level allows. Off: guests can read only."}}
+              <p class="type-caption text-ink-3 mt-3">Each switch is saved as soon as you change it.</p>
+            {{/components/card}}
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+  {{> components/toast-region}}
+</body>
+</html>
