@@ -37,25 +37,28 @@
         {{#> components/tabpanel id="overview" class="pt-6"}}
           {{!-- Status stepper: Reported done, now Open and assigned. --}}
           <div class="card mb-6">
-            <ol class="flex items-center pt-8 pb-12 px-12" aria-label="Incident status: step 2 of 4, Open">
+            <ol class="flex items-center pt-7 pb-14 px-12" aria-label="Incident status: step 2 of 4, Open">
               <li class="relative flex justify-center shrink-0">
                 <span class="inline-flex items-center justify-center w-8 h-8 rounded-full [&>svg]:size-5" style="background:var(--ds-success);color:var(--ds-success-fg,#fff)">{{icon "check"}}</span>
-                <span class="absolute top-10 left-1/2 -translate-x-1/2 flex flex-col items-center leading-tight w-28 text-center"><span class="type-small font-semibold text-ink">Reported</span><span class="type-caption text-ink-3">Yesterday, 16:33</span></span>
+                <span class="absolute top-10 left-1/2 -translate-x-1/2 type-small font-medium text-ink whitespace-nowrap">Reported</span>
               </li>
               <li class="flex-1 h-0.5 min-w-8 bg-accent mx-2" aria-hidden="true"></li>
               <li class="relative flex justify-center shrink-0">
                 <span class="inline-flex items-center justify-center w-8 h-8 rounded-full text-small font-semibold bg-accent text-accent-fg ring-4 ring-accent-soft">2</span>
-                <span class="absolute top-10 left-1/2 -translate-x-1/2 flex flex-col items-center leading-tight w-28 text-center"><span class="type-small font-semibold text-ink">Open</span><span class="type-caption text-accent-ink">Rohan Singh</span></span>
+                <span class="absolute top-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 whitespace-nowrap">
+                  <span class="type-small font-medium text-ink">Open</span>
+                  <span class="rounded-full bg-surface-2 text-ink-2 px-2 py-0.5 type-caption">Assigned</span>
+                </span>
               </li>
               <li class="flex-1 h-0.5 min-w-8 bg-line mx-2" aria-hidden="true"></li>
               <li class="relative flex justify-center shrink-0">
                 <span class="inline-flex items-center justify-center w-8 h-8 rounded-full text-small font-semibold bg-surface border border-line-strong text-ink-3">3</span>
-                <span class="absolute top-10 left-1/2 -translate-x-1/2 flex flex-col items-center leading-tight w-28 text-center"><span class="type-small text-ink-2">Investigating</span><span class="type-caption text-ink-3">To come</span></span>
+                <span class="absolute top-10 left-1/2 -translate-x-1/2 type-small text-ink-3 whitespace-nowrap">Investigating</span>
               </li>
               <li class="flex-1 h-0.5 min-w-8 bg-line mx-2" aria-hidden="true"></li>
               <li class="relative flex justify-center shrink-0">
                 <span class="inline-flex items-center justify-center w-8 h-8 rounded-full text-small font-semibold bg-surface border border-line-strong text-ink-3">4</span>
-                <span class="absolute top-10 left-1/2 -translate-x-1/2 flex flex-col items-center leading-tight w-28 text-center"><span class="type-small text-ink-2">Resolved</span><span class="type-caption text-ink-3">To come</span></span>
+                <span class="absolute top-10 left-1/2 -translate-x-1/2 type-small text-ink-3 whitespace-nowrap">Resolved</span>
               </li>
             </ol>
           </div>
