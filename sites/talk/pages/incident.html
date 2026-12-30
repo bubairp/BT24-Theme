@@ -35,32 +35,27 @@
 
         {{!-- OVERVIEW --}}
         {{#> components/tabpanel id="overview" class="pt-6"}}
-          {{!-- What needs doing right now: assigned, but the SLA has already been breached. --}}
-          {{#> components/alert tone="danger" class="mb-6" title="SLA breached" actions='<button type="button" class="btn btn-primary btn-sm">Follow up</button><button type="button" class="btn btn-secondary btn-sm">Resolve</button>'}}
-            This SEV1 is overdue by 19 h — the 4 h SLA passed at 20:33 yesterday. Push for a resolution or escalate.
-          {{/components/alert}}
-
           {{!-- Status stepper: Reported done, now Open and assigned. --}}
           <div class="card mb-6">
-            <ol class="flex items-center pb-9 px-12" aria-label="Incident status: step 2 of 4, Open">
+            <ol class="flex items-center pb-12 px-12" aria-label="Incident status: step 2 of 4, Open">
               <li class="relative flex justify-center shrink-0">
                 <span class="inline-flex items-center justify-center w-8 h-8 rounded-full [&>svg]:size-5" style="background:var(--ds-success);color:var(--ds-success-fg,#fff)">{{icon "check"}}</span>
-                <span class="absolute top-10 left-1/2 -translate-x-1/2 flex flex-col items-center leading-tight whitespace-nowrap"><span class="type-small font-semibold text-ink">Reported</span><span class="type-caption text-ink-3">Yesterday, 16:33</span></span>
+                <span class="absolute top-10 left-1/2 -translate-x-1/2 flex flex-col items-center leading-tight w-28 text-center"><span class="type-small font-semibold text-ink">Reported</span><span class="type-caption text-ink-3">Yesterday, 16:33</span></span>
               </li>
               <li class="flex-1 h-0.5 min-w-8 bg-accent mx-2" aria-hidden="true"></li>
               <li class="relative flex justify-center shrink-0">
                 <span class="inline-flex items-center justify-center w-8 h-8 rounded-full text-small font-semibold bg-accent text-accent-fg ring-4 ring-accent-soft">2</span>
-                <span class="absolute top-10 left-1/2 -translate-x-1/2 flex flex-col items-center leading-tight whitespace-nowrap"><span class="type-small font-semibold text-ink">Open</span><span class="type-caption text-accent-ink">Assigned to Rohan Singh</span></span>
+                <span class="absolute top-10 left-1/2 -translate-x-1/2 flex flex-col items-center leading-tight w-28 text-center"><span class="type-small font-semibold text-ink">Open</span><span class="type-caption text-accent-ink">Rohan Singh</span></span>
               </li>
               <li class="flex-1 h-0.5 min-w-8 bg-line mx-2" aria-hidden="true"></li>
               <li class="relative flex justify-center shrink-0">
                 <span class="inline-flex items-center justify-center w-8 h-8 rounded-full text-small font-semibold bg-surface border border-line-strong text-ink-3">3</span>
-                <span class="absolute top-10 left-1/2 -translate-x-1/2 flex flex-col items-center leading-tight whitespace-nowrap"><span class="type-small text-ink-2">Investigating</span><span class="type-caption text-ink-3">To come</span></span>
+                <span class="absolute top-10 left-1/2 -translate-x-1/2 flex flex-col items-center leading-tight w-28 text-center"><span class="type-small text-ink-2">Investigating</span><span class="type-caption text-ink-3">To come</span></span>
               </li>
               <li class="flex-1 h-0.5 min-w-8 bg-line mx-2" aria-hidden="true"></li>
               <li class="relative flex justify-center shrink-0">
                 <span class="inline-flex items-center justify-center w-8 h-8 rounded-full text-small font-semibold bg-surface border border-line-strong text-ink-3">4</span>
-                <span class="absolute top-10 left-1/2 -translate-x-1/2 flex flex-col items-center leading-tight whitespace-nowrap"><span class="type-small text-ink-2">Resolved</span><span class="type-caption text-ink-3">To come</span></span>
+                <span class="absolute top-10 left-1/2 -translate-x-1/2 flex flex-col items-center leading-tight w-28 text-center"><span class="type-small text-ink-2">Resolved</span><span class="type-caption text-ink-3">To come</span></span>
               </li>
             </ol>
           </div>
@@ -186,16 +181,18 @@
         {{#> components/tabpanel id="collab" class="pt-6"}}
           <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_17rem] items-start">
             {{!-- Chat thread --}}
-            <div class="card flex flex-col" style="padding:0; min-height:28rem">
+            <div class="card flex flex-col" style="padding:0; min-height:28rem" x-data="{ view: 'chat' }">
               <div class="flex items-center justify-between gap-2 px-4 py-2.5 border-b border-line">
-                <p class="font-semibold text-ink flex items-center gap-2 [&>svg]:size-4 [&>svg]:text-ink-3">{{icon "message-2"}}Incident chat</p>
+                <p class="font-semibold text-ink flex items-center gap-2 [&>svg]:size-4 [&>svg]:text-ink-3">{{icon "message-2"}}<span x-text="({chat:'Incident chat',sessions:'Sessions',history:'History'})[view]">Incident chat</span></p>
                 <div class="segmented" role="group" aria-label="Collaboration view">
-                  <button type="button" aria-pressed="true">Chat</button>
-                  <button type="button" aria-pressed="false">Sessions</button>
-                  <button type="button" aria-pressed="false">History</button>
+                  <button type="button" @click="view='chat'" :aria-pressed="(view==='chat').toString()">{{icon "message-2"}}<span>Chat</span></button>
+                  <button type="button" @click="view='sessions'" :aria-pressed="(view==='sessions').toString()">{{icon "video"}}<span>Sessions</span></button>
+                  <button type="button" @click="view='history'" :aria-pressed="(view==='history').toString()">{{icon "history"}}<span>History</span></button>
                 </div>
               </div>
 
+              {{!-- Chat view --}}
+              <div x-show="view==='chat'" class="flex-1 flex flex-col min-h-0">
               <div class="flex-1 flex flex-col gap-4 p-4 overflow-y-auto">
                 <p class="text-center"><span class="type-caption text-ink-3 bg-surface-2 rounded-full px-2.5 py-0.5">Today</span></p>
 
@@ -236,6 +233,32 @@
                 <label class="sr-only" for="chat-msg">Message</label>
                 <input id="chat-msg" class="input flex-1" type="text" placeholder="Write a message… (@ to mention)" />
                 <button type="button" class="btn btn-primary btn-icon" aria-label="Send">{{icon "send"}}</button>
+              </div>
+              </div>
+
+              {{!-- Sessions view --}}
+              <div x-show="view==='sessions'" x-cloak class="flex-1 grid place-items-center p-8 text-center">
+                <div class="max-w-sm">
+                  <span class="grid place-items-center size-12 rounded-full bg-surface-2 text-ink-3 mx-auto mb-3 [&>svg]:size-6">{{icon "video"}}</span>
+                  <p class="font-medium text-ink">No live sessions yet</p>
+                  <p class="type-small text-ink-3 mt-1">Work the incident together in real time — start a meeting, share a screen, or co-browse the Backlog page with the reporter.</p>
+                  <div class="flex flex-wrap justify-center gap-2 mt-4">
+                    <button type="button" class="btn btn-primary btn-sm">{{icon "video"}}<span>Meeting</span></button>
+                    <button type="button" class="btn btn-secondary btn-sm">{{icon "device-desktop"}}<span>Screen share</span></button>
+                    <button type="button" class="btn btn-secondary btn-sm">{{icon "browser"}}<span>Co-browse</span></button>
+                  </div>
+                </div>
+              </div>
+
+              {{!-- History view --}}
+              <div x-show="view==='history'" x-cloak class="flex-1 p-4 overflow-y-auto">
+                <ol class="timeline">
+                  <li><span class="timeline-dot is-now" aria-hidden="true">{{icon "message-2"}}</span><div><p><b>Rohan Singh</b> posted a message</p><p class="meta">Today, 2:12 PM</p></div></li>
+                  <li><span class="timeline-dot" aria-hidden="true">{{icon "mood-smile"}}</span><div><p><b>Bubai Majumder</b> reacted to a message</p><p class="meta">Today, 2:12 PM</p></div></li>
+                  <li><span class="timeline-dot" aria-hidden="true">{{icon "message-2"}}</span><div><p><b>Bubai Majumder</b> posted a message</p><p class="meta">Today, 2:06 PM</p></div></li>
+                  <li><span class="timeline-dot" aria-hidden="true">{{icon "user-plus"}}</span><div><p><b>Bubai Majumder</b> joined the collaboration</p><p class="meta">Today, 2:04 PM</p></div></li>
+                  <li><span class="timeline-dot" aria-hidden="true">{{icon "user-check"}}</span><div><p><b>Rohan Singh</b> opened the chat and took the incident</p><p class="meta">Yesterday, 5:02 PM</p></div></li>
+                </ol>
               </div>
             </div>
 
