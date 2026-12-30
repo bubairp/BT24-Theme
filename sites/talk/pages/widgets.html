@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en" data-module-fixed="suite">
+<head>
+  {{> layouts/head title="Widgets · BT24 Talk"}}
+</head>
+<body class="app" x-data="appShell" :data-rail="rail" :data-nav="navOpen && 'open'">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:px-3 focus:py-2 focus:rounded-sm">Skip to content</a>
+  {{!-- Talk · Setup · Widgets: the embeddable report-an-incident widget for each location. Demo data. --}}
+  {{> talk/rail}}
+  <div class="app-main">
+    <div class="app-header">{{> talk/topbar}}</div>
+    <main id="main" class="app-content" tabindex="-1">
+      {{> talk/crumbs page="Widgets" parent="Setup"}}
+      {{#> patterns/page-header title="Widgets" plain=true
+            desc="A widget lets people on a location's website report an incident. Public: anyone, confirmed by email. Private: people signed in to the website, filed at once."
+            primary="New widget" primaryIcon="plus"}}
+      {{/patterns/page-header}}
+
+      <article class="card">
+        <header class="card-header">
+          <div class="min-w-0">
+            <h3 class="card-title inline-flex items-center gap-2">{{icon "map-pin" class="ti-sm"}} UAT Talk24 Widget</h3>
+            <p class="card-subtitle">Created 29 Dec 2026</p>
+          </div>
+          <div class="flex items-center gap-2">
+            {{> components/badge label="Public" tone="outline" icon="world"}}
+            {{> components/badge label="Live" tone="success" dot="ok"}}
+          </div>
+        </header>
+        <div class="card-body">
+          <p class="type-label text-ink-3 mb-2">Incident types offered</p>
+          <div class="flex flex-wrap gap-2 mb-5">
+            {{> components/badge label="Milestone or deadline problem"}}
+            {{> components/badge label="Sprint problem"}}
+            {{> components/badge label="Task or backlog problem"}}
+            {{> components/badge label="Work entry missing or wrong"}}
+          </div>
+
+          <p class="type-label text-ink-3 mb-1">Embed on the location's site</p>
+          <p class="type-small text-ink-2 mb-3 max-w-[70ch]">Paste this one tag into the site, just before <code class="type-id">&lt;/body&gt;</code>. It adds a small Talk24 button in the bottom-right corner that opens the report form in a side panel. Optional: <code class="type-id">data-position="bottom-left"</code> and <code class="type-id">data-label="…"</code>. The form only opens on this location's own site.</p>
+          <div class="rounded-md border border-line bg-surface-2 p-3 overflow-x-auto">
+            <code class="type-id whitespace-pre text-ink-2">&lt;script src="https://uat.talk24.app/embed.js" data-key="twl7p3Myy4Cv4sCZoAsPb8xnXJd9U9VCW9klmnn45cs" async&gt;&lt;/script&gt;</code>
+          </div>
+          <div class="flex justify-end mt-2">
+            <button type="button" class="btn btn-secondary btn-sm">{{icon "copy"}}<span>Copy snippet</span></button>
+          </div>
+          <details class="mt-3 [&[open]_summary_svg]:rotate-90">
+            <summary class="inline-flex items-center gap-1.5 link type-small cursor-pointer list-none [&::-webkit-details-marker]:hidden [&>svg]:size-4 [&>svg]:text-ink-3 [&>svg]:transition-transform">{{icon "chevron-right"}}<span>Embed inline instead</span></summary>
+            <p class="type-small text-ink-2 mt-2 mb-3 max-w-[70ch]">To show the form inside a page of the site rather than behind a button, paste this iframe where it should appear.</p>
+            <div class="rounded-md border border-line bg-surface-2 p-3 overflow-x-auto">
+              <code class="type-id whitespace-pre text-ink-2">&lt;iframe src="https://uat.talk24.app/w/twl7p3Myy4Cv4sCZoAsPb8xnXJd9U9VCW9klmnn45cs" title="Report an incident at UAT Talk24 Widget" width="100%" height="760" style="border:0" loading="lazy"&gt;&lt;/iframe&gt;</code>
+            </div>
+            <div class="flex justify-end mt-2">
+              <button type="button" class="btn btn-secondary btn-sm">{{icon "copy"}}<span>Copy inline snippet</span></button>
+            </div>
+          </details>
+        </div>
+        <footer class="card-footer flex justify-end gap-2">
+          <button type="button" class="btn btn-secondary">{{icon "tags"}}<span>Change types</span></button>
+          <button type="button" class="btn btn-danger">{{icon "ban"}}<span>Revoke</span></button>
+        </footer>
+      </article>
+    </main>
+  </div>
+  {{> components/toast-region}}
+</body>
+</html>
