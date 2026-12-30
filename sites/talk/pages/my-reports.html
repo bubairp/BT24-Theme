@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en" data-module-fixed="suite"
+      data-incident="critical" data-incident-ref="INC-718CE7" data-incident-title="Backlog page is not opening" data-incident-started="2026-12-29T16:33:00">
+<head>
+  {{> layouts/head title="My reports · BT24 Talk"}}
+</head>
+<body class="app" x-data="appShell" :data-rail="rail" :data-nav="navOpen && 'open'">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:px-3 focus:py-2 focus:rounded-sm">Skip to content</a>
+  {{!-- Talk · My reports. Incidents reported by the signed-in person (Bubai Majumder). Demo data. --}}
+  {{> talk/rail}}
+  <div class="app-main">
+    <div class="app-header">{{> talk/topbar}}{{> patterns/incident-bar room="incident.html" me="Bubai Majumder"}}</div>
+    <main id="main" class="app-content" tabindex="-1">
+      {{> talk/crumbs page="My reports"}}
+      {{#> patterns/page-header title="My reports" plain=true
+            desc="Incidents you reported, and where they stand. 3 in this list."
+            primary="Report incident" primaryIcon="plus"}}
+      {{/patterns/page-header}}
+
+
+      <div class="segmented mb-4" role="group" aria-label="Incident view">
+        <button type="button" aria-pressed="false" onclick="location.href='incidents.html'">{{icon "inbox"}}<span>All incidents</span></button>
+        <button type="button" aria-pressed="false" onclick="location.href='incidents.html'">{{icon "user-off"}}<span>Unassigned</span></button>
+        <button type="button" aria-pressed="false" onclick="location.href='incidents.html'">{{icon "user-check"}}<span>Assigned</span></button>
+        <button type="button" aria-pressed="true">{{icon "flame"}}<span>My reports</span></button>
+        <button type="button" aria-pressed="false">{{icon "archive"}}<span>Archived</span></button>
+      </div>
+
+      <div class="card" style="padding:0; overflow:hidden">
+        {{> talk/incident-filters}}
+        <div class="table-wrap" style="border:0; border-radius:0">
+          <table class="table table-hover">
+            <caption class="sr-only">Incidents you reported</caption>
+            <thead><tr>
+              <th scope="col">Incident</th><th scope="col">Severity</th><th scope="col">Status</th>
+              <th scope="col">Handler</th><th scope="col">SLA due</th><th scope="col">Reported</th>
+            </tr></thead>
+            <tbody>
+              {{> talk/incident-row title="App slow during daily scrum" id="INC-70C0F6" loc="BT24 Works" type="App slow" sev="2" status="Investigating" statusTone="accent" handler="Sourav Ghosh" initials="SG" sla="At risk · 2 h 20 m left" slaTone="warning" slaDue="Due 29 Dec 2026, 19:48" reported="7 h ago"}}
+              {{> talk/incident-row title="Screenshots not uploading from Watch" id="INC-70B3A9" loc="BT24 Watch" type="Screenshots not uploading" sev="3" status="Reported" statusDot="info" handler="" sla="On track" slaTone="ok" slaDue="Due 30 Dec 2026, 18:00" reported="8 h ago"}}
+              {{> talk/incident-row title="Daily scrum problem, missing entries" id="INC-7077E5" loc="BT24 Works" type="Daily scrum problem" sev="3" status="Resolved" statusTone="success" statusDot="ok" handler="Sourav Ghosh" initials="SG" sla="Met" slaTone="ok" slaDue="Resolved within SLA" reported="2 days ago"}}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <p class="text-ink-3 type-small mt-3">Showing 3 of 3</p>
+    </main>
+  </div>
+  {{> components/toast-region}}
+</body>
+</html>

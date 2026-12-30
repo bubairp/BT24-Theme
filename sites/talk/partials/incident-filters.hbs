@@ -1,0 +1,105 @@
+{{!--
+  Search + filter toolbar for the incident list pages (Incidents, My reports).
+  Sits at the TOP of the list card (place it before .table-wrap inside the card) — one surface, a
+  divider separates it from the rows.   {{> talk/incident-filters}}
+
+  Layout: a single row that wraps on small screens.
+    Left  — search · Status · Severity · More filters (count badge when filters are set)
+    Right — Sort · Clear (shown only when something is active)
+  Location / Type / Handler live in a collapsible panel (max-height toggle, so Select2 keeps its
+  width while hidden). Filter labels are visually hidden; the placeholder names each one.
+  `count` tracks how many filter comboboxes have a value (combobox-change bubbles to the form).
+--}}
+<form class="px-4 py-3 border-b border-[var(--ds-line)]" role="search" @submit.prevent
+      x-data="{ more: false, q: '', count: 0 }"
+      @combobox-change="count = [...$el.querySelectorAll('.combo select')].filter(s => s.value).length">
+  <div class="flex flex-wrap items-center gap-2 [&_.field]:m-0 [&_.label]:sr-only">
+    {{!-- Left group: search + the two everyday filters + the panel toggle --}}
+    <div class="input-group w-full sm:flex-1 sm:min-w-56"><span class="lead">{{icon "search"}}</span>
+      <input class="input" type="search" x-model="q" placeholder="Search incidents…" aria-label="Search incidents" />
+    </div>
+    <div class="w-full sm:w-40">
+      {{#> components/combobox id="f-status" label="Status" placeholder="Any status" clearable=true}}
+        <option value="">Any status</option>
+        <option>Reported</option><option>Assigned</option><option>Open</option><option>Investigating</option>
+        <option>Monitoring</option><option>Pending closure</option><option>Resolved</option><option>Reopened</option><option>Archived</option>
+      {{/components/combobox}}
+    </div>
+    <div class="w-full sm:w-40">
+      {{#> components/combobox id="f-severity" label="Severity" placeholder="Any severity" clearable=true}}
+        <option value="">Any severity</option>
+        <option>SEV1 · High</option><option>SEV2 · Medium</option><option>SEV3 · Low</option>
+      {{/components/combobox}}
+    </div>
+    <button type="button" class="btn btn-ghost shrink-0" @click="more = !more" :aria-expanded="more.toString()" aria-controls="inc-more-filters">
+      {{icon "adjustments-horizontal"}}<span x-text="more ? 'Fewer filters' : 'More filters'">More filters</span>
+      <span class="badge badge-count badge-accent" x-show="count" x-cloak x-text="count"></span>
+    </button>
+
+    {{!-- Apply / clear. Nothing filters on its own — people pick values, then press Filter.
+         Clear resets the search + every filter. --}}
+    <button type="submit" class="btn btn-primary shrink-0">{{icon "filter"}}<span>Filter</span></button>
+    <button type="reset" class="btn btn-ghost shrink-0" @click="more = false; q = ''; count = 0" aria-label="Clear search and filters">
+      {{icon "x"}}<span>Clear</span>
+    </button>
+
+    {{!-- Sort is its own thing, not a filter. The search grows to fill the row, so this sits at the
+         far right with a divider marking it off from the filter controls. --}}
+    <div class="flex items-center gap-2 w-full sm:w-auto sm:border-l sm:border-[var(--ds-line)] sm:pl-3 text-ink-2">
+      <span class="shrink-0 text-ink-3 [&>svg]:size-4" aria-hidden="true">{{icon "arrows-sort"}}</span>
+      <label class="shrink-0 type-small whitespace-nowrap text-ink-2" for="inc-sort">Sort</label>
+      <select id="inc-sort" class="select w-full sm:w-44 shrink-0">
+        <option>Newest first</option>
+        <option>Oldest first</option>
+        <option>Recently updated</option>
+        <option>Severity first</option>
+        <option>SLA due soonest</option>
+      </select>
+    </div>
+  </div>
+
+  {{!-- Collapsible: the occasional filters. max-height toggle keeps the element in flow so Select2 sizes correctly. --}}
+  <div id="inc-more-filters" x-ref="more" class="overflow-hidden transition-[max-height] duration-200 ease-out" :style="more ? `max-height: ${$refs.more.scrollHeight}px` : 'max-height: 0px'">
+    <div class="grid gap-2 sm:grid-cols-3 pt-3 [&_.field]:m-0 [&_.label]:sr-only">
+      {{#> components/combobox id="f-location" label="Location" placeholder="Any location" clearable=true}}
+        <option value="">Any location</option>
+        <option>BT24 Account</option><option>BT24 HR</option><option>BT24 Reports</option>
+        <option>BT24 Watch</option><option>BT24 Works</option><option>UAT Talk24 Widget</option>
+      {{/components/combobox}}
+      {{#> components/combobox id="f-type" label="Type" placeholder="Any type" clearable=true}}
+        <option value="">Any type</option>
+        <optgroup label="Technical Issue">
+          <option>App down or not loading</option><option>App slow</option><option>Error when saving</option>
+          <option>Screenshots not uploading</option><option>Watch app not tracking time</option>
+        </optgroup>
+        <optgroup label="Access and Accounts">
+          <option>Cannot sign in</option><option>New user or team access</option>
+          <option>Password or verification code problem</option><option>Role or permission change</option>
+        </optgroup>
+        <optgroup label="Data and Reports">
+          <option>Data missing from a report</option><option>Report not loading</option><option>Report totals look wrong</option>
+        </optgroup>
+        <optgroup label="Work and Delivery">
+          <option>Daily scrum problem</option><option>Milestone or deadline problem</option><option>Sprint problem</option>
+          <option>Task or backlog problem</option><option>Work entry missing or wrong</option>
+        </optgroup>
+        <optgroup label="Case Management">
+          <option>Attendance correction</option><option>Holiday calendar correction</option><option>Logged hours dispute</option>
+        </optgroup>
+        <optgroup label="Security and Privacy">
+          <option>Lost or stolen device</option><option>Suspicious sign-in</option><option>Information visible to the wrong person</option>
+        </optgroup>
+      {{/components/combobox}}
+      {{#> components/combobox id="f-handler" label="Handler" placeholder="Any handler" clearable=true}}
+        <option value="">Any handler</option>
+        <option>No handler</option>
+        <option data-desc="Talk Manager">Lutfal Hoque</option>
+        <option data-desc="Talk Manager">Priya Das</option>
+        <option data-desc="Talk Manager">Nadia Karim</option>
+        <option data-desc="Talk Manager">Rafiq Islam</option>
+        <option data-desc="Talk Manager">Arjun Mitra</option>
+        <option data-desc="Talk Manager">Sourav Ghosh</option>
+      {{/components/combobox}}
+    </div>
+  </div>
+</form>

@@ -1,0 +1,19 @@
+{{!--
+  Talk navigation rail.   {{> talk/rail}}
+  Mirrors the live Talk24 app: Dashboard · Notifications · Incidents (Incidents, My reports).
+  Talk is the suite default (Prussian) accent. The current page is marked from the page address.
+--}}
+{{#> patterns/rail product="Talk" logo="T" app="talk" suiteHref="../../{app}/pages/index.html" note="Talk Manager scope · UAT"}}
+  {{> patterns/rail-link href="index.html" icon="layout-dashboard" label="Dashboard"}}
+  {{> patterns/rail-link href="notifications.html" icon="bell" label="Notifications"}}
+  {{#> patterns/rail-section id="talk-incidents" label="Incidents" icon="urgent"}}
+    {{> patterns/rail-link href="incidents.html" icon="inbox" label="Incidents" count="9"}}
+    {{> patterns/rail-link href="my-reports.html" icon="flame" label="My reports" count="3"}}
+  {{/patterns/rail-section}}
+  {{#> patterns/rail-section id="talk-setup" label="Setup" icon="adjustments"}}
+    {{> patterns/rail-link href="app-location.html" icon="map-pin" label="App Location"}}
+    {{> patterns/rail-link href="incident-types.html" icon="tags" label="Incident types"}}
+    {{> patterns/rail-link href="widgets.html" icon="browser" label="Widgets"}}
+  {{/patterns/rail-section}}
+  {{> patterns/rail-link href="settings.html" icon="settings" label="Settings"}}
+{{/patterns/rail}}

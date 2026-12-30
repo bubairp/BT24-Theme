@@ -75,6 +75,10 @@ export default (cfg = {}) => {
       if (el.required) box.attr('aria-required', 'true')
 
       $el.on('change.bt24', () => this.$dispatch('combobox-change', { value: $el.val() }))
+
+      // A native form reset restores the <select> value but leaves Select2 showing the old
+      // selection. Re-render once the reset has settled (and re-emit so listeners recount).
+      el.form?.addEventListener('reset', () => setTimeout(() => $el.trigger('change')))
     },
 
     destroy() {
