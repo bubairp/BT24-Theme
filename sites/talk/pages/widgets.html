@@ -27,7 +27,7 @@
             {{> components/badge label="Live" tone="success" dot="ok"}}
           </div>
         </header>
-        <div class="card-body">
+        <div class="card-body grid-cols-[minmax(0,1fr)]">
           <p class="type-label text-ink-3 mb-2">Incident types offered</p>
           <div class="flex flex-wrap gap-2 mb-5">
             {{> components/badge label="Milestone or deadline problem"}}
@@ -38,7 +38,7 @@
 
           <p class="type-label text-ink-3 mb-1">Embed on the location's site</p>
           <p class="type-small text-ink-2 mb-3 max-w-[70ch]">Paste this one tag into the site, just before <code class="type-id">&lt;/body&gt;</code>. It adds a small Talk24 button in the bottom-right corner that opens the report form in a side panel. Optional: <code class="type-id">data-position="bottom-left"</code> and <code class="type-id">data-label="…"</code>. The form only opens on this location's own site.</p>
-          <div class="rounded-md border border-line bg-surface-2 p-3 overflow-x-auto">
+          <div class="rounded-md border border-line bg-surface-2 p-3 overflow-x-auto min-w-0">
             <code class="type-id whitespace-pre text-ink-2">&lt;script src="https://uat.talk24.app/embed.js" data-key="twl7p3Myy4Cv4sCZoAsPb8xnXJd9U9VCW9klmnn45cs" async&gt;&lt;/script&gt;</code>
           </div>
           <div class="flex justify-end mt-2">
@@ -47,7 +47,7 @@
           <details class="mt-3 [&[open]_summary_svg]:rotate-90">
             <summary class="inline-flex items-center gap-1.5 link type-small cursor-pointer list-none [&::-webkit-details-marker]:hidden [&>svg]:size-4 [&>svg]:text-ink-3 [&>svg]:transition-transform">{{icon "chevron-right"}}<span>Embed inline instead</span></summary>
             <p class="type-small text-ink-2 mt-2 mb-3 max-w-[70ch]">To show the form inside a page of the site rather than behind a button, paste this iframe where it should appear.</p>
-            <div class="rounded-md border border-line bg-surface-2 p-3 overflow-x-auto">
+            <div class="rounded-md border border-line bg-surface-2 p-3 overflow-x-auto min-w-0">
               <code class="type-id whitespace-pre text-ink-2">&lt;iframe src="https://uat.talk24.app/w/twl7p3Myy4Cv4sCZoAsPb8xnXJd9U9VCW9klmnn45cs" title="Report an incident at UAT Talk24 Widget" width="100%" height="760" style="border:0" loading="lazy"&gt;&lt;/iframe&gt;</code>
             </div>
             <div class="flex justify-end mt-2">
