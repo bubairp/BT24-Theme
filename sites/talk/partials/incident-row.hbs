@@ -4,11 +4,11 @@
   sla · slaTone (ok|warning|danger) · slaDue · reported
 --}}
 <tr onclick="location.href='incident.html'" style="cursor:pointer">
-  <td class="type-id text-xs text-ink-3 whitespace-nowrap align-top pr-2" style="width:1%">{{id}}</td>
   <td>
     {{!-- Long title/location/category clip to an ellipsis; the full text is in the tooltip. --}}
     <a class="link block truncate max-w-[26rem]" href="incident.html" title="{{title}}"><b>{{title}}</b></a>
     <span class="meta flex items-center gap-x-3 mt-1 [&_svg]:size-3.5 [&_svg]:text-ink-3 [&_svg]:shrink-0">
+      <span class="type-id shrink-0">{{id}}</span>
       <span class="inline-flex items-center gap-1 min-w-0 max-w-[11rem]" title="{{loc}}">{{icon "map-pin"}}<span class="truncate">{{loc}}</span></span>
       <span class="inline-flex items-center gap-1 min-w-0 max-w-[17rem]" title="{{type}}">{{icon "tag"}}<span class="truncate">{{type}}</span></span>
     </span>
