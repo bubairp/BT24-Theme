@@ -14,7 +14,7 @@
     <main id="main" class="app-content" tabindex="-1">
       {{> talk/crumbs page="Incidents"}}
       {{#> patterns/page-header title="Incidents" plain=true
-            desc="Every incident you can open, in one place. 9 in this list."
+            desc="Every incident you can open, in one place."
 }}
       {{/patterns/page-header}}
 
@@ -25,7 +25,7 @@
         {{> talk/incident-filters}}
         <div class="table-wrap" style="border:0; border-radius:0">
           <table class="table table-hover">
-            <caption class="sr-only">Incidents, 9 shown</caption>
+            <caption class="sr-only">Incidents</caption>
             <thead><tr>
               <th scope="col">Incident</th><th scope="col">Severity</th><th scope="col">Status</th>
               <th scope="col">Handler</th><th scope="col">SLA due</th><th scope="col">Reported</th>
@@ -43,8 +43,11 @@
             </tbody>
           </table>
         </div>
+        {{!-- Paginate the queue. Demo: page 1 of a larger set; the control emits page-change. --}}
+        <div class="px-4 py-3 border-t border-line">
+          {{> components/pagination total=94 pageSize=10 label="Incidents pages"}}
+        </div>
       </div>
-      <p class="text-ink-3 type-small mt-3">Showing 9 of 9</p>
     </main>
   </div>
   {{> components/toast-region}}
