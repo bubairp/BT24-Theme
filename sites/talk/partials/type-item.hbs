@@ -1,0 +1,11 @@
+{{!-- One incident type inside a grouped list (name + active toggle).
+       {{> talk/type-item id="t1" name="App down or not loading"}}
+     Reads the group's `active` (from talk/type-group): when the parent category is off, the type is
+     greyed and its toggle is disabled. `on` is the type's own switch state. --}}
+<li class="flex items-center justify-between gap-3 px-4 py-2 border-b border-line" x-data="{ on: true }">
+  <b class="min-w-0 truncate" :class="!active && 'text-ink-3 font-normal'">{{name}}</b>
+  <span class="inline-flex items-center gap-2 shrink-0">
+    <button type="button" class="switch" role="switch" :aria-checked="(active && on).toString()" :disabled="!active" @click="on = !on" aria-label="Active — {{name}}"></button>
+    <span class="type-small cursor-pointer select-none" :class="active ? 'text-ink-2' : 'text-ink-3'" @click="active && (on = !on)">Active</span>
+  </span>
+</li>

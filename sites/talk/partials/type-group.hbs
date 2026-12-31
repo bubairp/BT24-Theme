@@ -1,0 +1,31 @@
+{{!-- Collapsible, sticky parent-type group for the Incident types list.
+       {{#> talk/type-group parent="Technical Issue" count="5"}} …type-items… {{/talk/type-group}}
+     The header sticks under the topbar on scroll; the chevron area collapses the group; the Active
+     toggle switches the whole category on/off and cascades to every type inside it (x-data `active`).
+     Reuses the same per-parent colour as talk/type-item so each group reads at a glance. --}}
+<section x-data="{ open: true, active: true }">
+  {{!-- The sticky header must be a direct child of the section (whose height spans the rows),
+        so it stays pinned while the group's items scroll past. --}}
+  <div class="sticky z-[5] flex items-center gap-2 bg-surface-2 border-b border-line" style="top: var(--ds-topbar-h)">
+    <button type="button" @click="open = !open" :aria-expanded="open.toString()"
+            class="flex items-center gap-2 flex-1 min-w-0 px-4 py-2.5 text-left hover:bg-surface-3 transition-colors">
+      <span class="[&>svg]:size-4 text-ink-3 shrink-0 transition-transform" :class="!open && '-rotate-90'">{{icon "chevron-down"}}</span>
+      {{#if (eq parent "Technical Issue")}}{{> components/badge label=parent tone="info"}}
+      {{else if (eq parent "Access and Accounts")}}{{> components/badge label=parent tone="accent"}}
+      {{else if (eq parent "Data and Reports")}}{{> components/badge label=parent tone="success"}}
+      {{else if (eq parent "Work and Delivery")}}{{> components/badge label=parent tone="warning"}}
+      {{else if (eq parent "Security and Privacy")}}{{> components/badge label=parent tone="danger"}}
+      {{else if (eq parent "Service")}}{{> components/badge label=parent tone="outline"}}
+      {{else}}{{> components/badge label=parent}}{{/if}}
+      <span class="task-group-count num">{{count}}</span>
+    </button>
+    {{!-- Parent-level active: switches the whole category on/off and cascades to its types. --}}
+    <span class="inline-flex items-center gap-2 pr-4 shrink-0">
+      <button type="button" class="switch" role="switch" :aria-checked="active.toString()" @click="active = !active" aria-label="Active — all {{parent}} types"></button>
+      <span class="type-small font-medium text-ink-2 cursor-pointer select-none" @click="active = !active">Active</span>
+    </span>
+  </div>
+  <ul x-show="open" x-collapse>
+    {{> @partial-block}}
+  </ul>
+</section>

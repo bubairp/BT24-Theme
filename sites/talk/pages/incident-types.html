@@ -27,43 +27,51 @@
         {{/components/select}}
       </div>
 
+      {{!-- Grouped by parent type: each group header sticks under the topbar on scroll and
+            collapses when clicked (like the Works backlog). --}}
       <div class="card" style="padding:0">
-        <div class="table-wrap">
-          <table class="table">
-            <caption class="sr-only">Incident types</caption>
-            <thead><tr><th scope="col">Name</th><th scope="col">Parent type</th><th scope="col">Status</th></tr></thead>
-            <tbody>
-              {{> talk/type-row id="t1" name="App down or not loading" parent="Technical Issue"}}
-              {{> talk/type-row id="t2" name="App slow" parent="Technical Issue"}}
-              {{> talk/type-row id="t3" name="Attendance correction" parent="Case Management"}}
-              {{> talk/type-row id="t4" name="Cannot sign in" parent="Access and Accounts"}}
-              {{> talk/type-row id="t5" name="Daily scrum problem" parent="Work and Delivery"}}
-              {{> talk/type-row id="t6" name="Data missing from a report" parent="Data and Reports"}}
-              {{> talk/type-row id="t7" name="Error when saving" parent="Technical Issue"}}
-              {{> talk/type-row id="t8" name="Help using an app" parent="Service"}}
-              {{> talk/type-row id="t9" name="Holiday calendar correction" parent="Service"}}
-              {{> talk/type-row id="t10" name="Idle time justification review" parent="Case Management"}}
-              {{> talk/type-row id="t11" name="Information visible to the wrong person" parent="Security and Privacy"}}
-              {{> talk/type-row id="t12" name="Leave or time off dispute" parent="Case Management"}}
-              {{> talk/type-row id="t13" name="Logged hours dispute" parent="Case Management"}}
-              {{> talk/type-row id="t14" name="Lost or stolen device" parent="Security and Privacy"}}
-              {{> talk/type-row id="t15" name="Milestone or deadline problem" parent="Work and Delivery"}}
-              {{> talk/type-row id="t16" name="New feature request" parent="Service"}}
-              {{> talk/type-row id="t17" name="New user or team access" parent="Access and Accounts"}}
-              {{> talk/type-row id="t18" name="Password or verification code problem" parent="Access and Accounts"}}
-              {{> talk/type-row id="t19" name="Report not loading" parent="Data and Reports"}}
-              {{> talk/type-row id="t20" name="Report totals look wrong" parent="Data and Reports"}}
-              {{> talk/type-row id="t21" name="Role or permission change" parent="Access and Accounts"}}
-              {{> talk/type-row id="t22" name="Screenshots not uploading" parent="Technical Issue"}}
-              {{> talk/type-row id="t23" name="Settings change request" parent="Service"}}
-              {{> talk/type-row id="t24" name="Sprint problem" parent="Work and Delivery"}}
-              {{> talk/type-row id="t25" name="Suspicious sign-in" parent="Security and Privacy"}}
-              {{> talk/type-row id="t26" name="Task or backlog problem" parent="Work and Delivery"}}
-              {{> talk/type-row id="t27" name="Watch app not tracking time" parent="Technical Issue"}}
-              {{> talk/type-row id="t28" name="Work entry missing or wrong" parent="Work and Delivery"}}
-            </tbody>
-          </table>
-        </div>
+        {{#> talk/type-group parent="Technical Issue" count="5"}}
+          {{> talk/type-item id="t1" name="App down or not loading"}}
+          {{> talk/type-item id="t2" name="App slow"}}
+          {{> talk/type-item id="t7" name="Error when saving"}}
+          {{> talk/type-item id="t22" name="Screenshots not uploading"}}
+          {{> talk/type-item id="t27" name="Watch app not tracking time"}}
+        {{/talk/type-group}}
+        {{#> talk/type-group parent="Access and Accounts" count="4"}}
+          {{> talk/type-item id="t4" name="Cannot sign in"}}
+          {{> talk/type-item id="t17" name="New user or team access"}}
+          {{> talk/type-item id="t18" name="Password or verification code problem"}}
+          {{> talk/type-item id="t21" name="Role or permission change"}}
+        {{/talk/type-group}}
+        {{#> talk/type-group parent="Data and Reports" count="3"}}
+          {{> talk/type-item id="t6" name="Data missing from a report"}}
+          {{> talk/type-item id="t19" name="Report not loading"}}
+          {{> talk/type-item id="t20" name="Report totals look wrong"}}
+        {{/talk/type-group}}
+        {{#> talk/type-group parent="Work and Delivery" count="5"}}
+          {{> talk/type-item id="t5" name="Daily scrum problem"}}
+          {{> talk/type-item id="t15" name="Milestone or deadline problem"}}
+          {{> talk/type-item id="t24" name="Sprint problem"}}
+          {{> talk/type-item id="t26" name="Task or backlog problem"}}
+          {{> talk/type-item id="t28" name="Work entry missing or wrong"}}
+        {{/talk/type-group}}
+        {{#> talk/type-group parent="Case Management" count="4"}}
+          {{> talk/type-item id="t3" name="Attendance correction"}}
+          {{> talk/type-item id="t10" name="Idle time justification review"}}
+          {{> talk/type-item id="t12" name="Leave or time off dispute"}}
+          {{> talk/type-item id="t13" name="Logged hours dispute"}}
+        {{/talk/type-group}}
+        {{#> talk/type-group parent="Security and Privacy" count="3"}}
+          {{> talk/type-item id="t11" name="Information visible to the wrong person"}}
+          {{> talk/type-item id="t14" name="Lost or stolen device"}}
+          {{> talk/type-item id="t25" name="Suspicious sign-in"}}
+        {{/talk/type-group}}
+        {{#> talk/type-group parent="Service" count="4"}}
+          {{> talk/type-item id="t8" name="Help using an app"}}
+          {{> talk/type-item id="t9" name="Holiday calendar correction"}}
+          {{> talk/type-item id="t16" name="New feature request"}}
+          {{> talk/type-item id="t23" name="Settings change request"}}
+        {{/talk/type-group}}
       </div>
       <p class="text-ink-3 type-small mt-3">28 types across 7 parent categories · all active</p>
     </main>
