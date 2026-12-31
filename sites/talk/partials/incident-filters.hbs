@@ -1,7 +1,13 @@
 {{!--
-  Search + filter toolbar for the incident list pages (Incidents, My reports).
+  Search + filter toolbar for the incident list pages.
   Sits at the TOP of the list card (place it before .table-wrap inside the card) — one surface, a
-  divider separates it from the rows.   {{> talk/incident-filters}}
+  divider separates it from the rows.   {{> talk/incident-filters scope="unassigned"}}
+
+  scope tailors which filters apply to the page:
+    (default / my-reports) every status · Handler with a "No handler" option
+    unassigned  pre-pickup statuses · NO Handler filter (they're all unassigned)
+    assigned    active statuses · Handler without "No handler"
+    archived    closed/archived statuses · Handler kept
 
   Layout: a single row that wraps on small screens.
     Left  — search · Status · Severity · More filters (count badge when filters are set)
@@ -19,10 +25,12 @@
       <input class="input" type="search" x-model="q" placeholder="Search incidents…" aria-label="Search incidents" />
     </div>
     <div class="w-full sm:w-40">
-      {{#> components/combobox id="f-status" label="Status" placeholder="Any status" clearable=true}}
+      {{#> components/combobox id="f-status" label="Status" placeholder="Any status" clearable=true scope=scope}}
         <option value="">Any status</option>
-        <option>Reported</option><option>Assigned</option><option>Open</option><option>Investigating</option>
-        <option>Monitoring</option><option>Pending closure</option><option>Resolved</option><option>Reopened</option><option>Archived</option>
+        {{#if (eq ../scope "unassigned")}}<option>Reported</option><option>Reopened</option>{{/if}}
+        {{#if (eq ../scope "assigned")}}<option>Assigned</option><option>Open</option><option>Investigating</option><option>Monitoring</option><option>Pending closure</option>{{/if}}
+        {{#if (eq ../scope "archived")}}<option>Resolved</option><option>Reopened</option><option>Archived</option>{{/if}}
+        {{#unless ../scope}}<option>Reported</option><option>Assigned</option><option>Open</option><option>Investigating</option><option>Monitoring</option><option>Pending closure</option><option>Resolved</option><option>Reopened</option><option>Archived</option>{{/unless}}
       {{/components/combobox}}
     </div>
     <div class="w-full sm:w-40">
@@ -60,7 +68,7 @@
 
   {{!-- Collapsible: the occasional filters. max-height toggle keeps the element in flow so Select2 sizes correctly. --}}
   <div id="inc-more-filters" x-ref="more" class="overflow-hidden transition-[max-height] duration-200 ease-out" :style="more ? `max-height: ${$refs.more.scrollHeight}px` : 'max-height: 0px'">
-    <div class="grid gap-2 sm:grid-cols-3 pt-3 [&_.field]:m-0 [&_.label]:sr-only">
+    <div class="grid gap-2 {{#if (eq scope "unassigned")}}sm:grid-cols-2{{else}}sm:grid-cols-3{{/if}} pt-3 [&_.field]:m-0 [&_.label]:sr-only">
       {{#> components/combobox id="f-location" label="Location" placeholder="Any location" clearable=true}}
         <option value="">Any location</option>
         <option>BT24 Account</option><option>BT24 HR</option><option>BT24 Reports</option>
@@ -90,9 +98,10 @@
           <option>Lost or stolen device</option><option>Suspicious sign-in</option><option>Information visible to the wrong person</option>
         </optgroup>
       {{/components/combobox}}
-      {{#> components/combobox id="f-handler" label="Handler" placeholder="Any handler" clearable=true}}
+      {{#unless (eq scope "unassigned")}}
+      {{#> components/combobox id="f-handler" label="Handler" placeholder="Any handler" clearable=true scope=scope}}
         <option value="">Any handler</option>
-        <option>No handler</option>
+        {{#unless (eq ../scope "assigned")}}<option>No handler</option>{{/unless}}
         <option data-desc="Talk Manager">Lutfal Hoque</option>
         <option data-desc="Talk Manager">Priya Das</option>
         <option data-desc="Talk Manager">Nadia Karim</option>
@@ -100,6 +109,7 @@
         <option data-desc="Talk Manager">Arjun Mitra</option>
         <option data-desc="Talk Manager">Sourav Ghosh</option>
       {{/components/combobox}}
+      {{/unless}}
     </div>
   </div>
 </form>
