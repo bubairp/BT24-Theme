@@ -13,7 +13,7 @@
       {{> talk/crumbs page="Roles & permissions" parent="Access control"}}
       {{#> patterns/page-header title="Roles & permissions" plain=true
             desc="Decide what each role may do. Give roles to people on People & roles."
-            primary="New role" primaryIcon="plus"}}
+            primary="New role" primaryIcon="plus" primaryAction="$dispatch('dialog:open', 'new-role')"}}
       {{/patterns/page-header}}
 
       <div class="grid gap-6 lg:grid-cols-[19rem_minmax(0,1fr)] items-start">
@@ -120,6 +120,36 @@
           </div>
         </div>
       </div>
+
+      {{!-- New role: opened from the page-header's "New role" button. Name the role and choose which
+            role's permissions to start from; its reach (locations × incident types) and switches are
+            set on the role itself afterwards. --}}
+      {{#> components/modal dialog="new-role" title="New role"
+            desc="Name it and pick a starting point. You'll set its reach and permissions next."
+            confirm="Create role"
+            onConfirm="toast({ title: 'Role created', message: 'Give it a reach, then switch its permissions on', tone: 'success' })"}}
+        <form class="grid gap-5" @submit.prevent>
+          {{> components/field id="role-name" label="Role name" placeholder="e.g. Support Lead" required=true
+                hint="People will see this where roles are listed and given out."}}
+
+          <fieldset class="fieldset">
+            <legend class="label">Start from</legend>
+            <p class="hint mb-2">Copy an existing role's switches as a starting point, or begin with everything off. You can change any switch afterwards.</p>
+            <div class="grid gap-2">
+              {{> components/radio id="base-blank" name="role-base" value="blank" checked=true
+                    label="A blank role" desc="Every permission starts off."}}
+              {{> components/radio id="base-manager" name="role-base" value="manager"
+                    label="Based on Talk Manager" desc="All incidents in scope."}}
+              {{> components/radio id="base-im" name="role-base" value="im"
+                    label="Based on Incident Manager" desc="Only assigned incidents."}}
+              {{> components/radio id="base-admin" name="role-base" value="admin"
+                    label="Based on Talk Admin" desc="Setup only — no incident handling."}}
+            </div>
+          </fieldset>
+
+          <p class="rounded-md border border-line bg-surface-2 p-3 type-small text-ink-2 flex items-start gap-2 [&>svg]:size-[1.125rem] [&>svg]:text-ink-3 [&>svg]:mt-0.5 [&>svg]:shrink-0">{{icon "route"}}<span>Incident-handling and collaboration switches turn on only once you give the role a <b class="font-medium text-ink">reach</b> — the locations and incident types it covers. Add that on the role after it's created.</span></p>
+        </form>
+      {{/components/modal}}
     </main>
   </div>
   {{> components/toast-region}}
