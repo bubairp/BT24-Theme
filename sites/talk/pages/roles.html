@@ -16,13 +16,67 @@
             primary="New role" primaryIcon="plus" primaryAction="$dispatch('dialog:open', 'new-role')"}}
       {{/patterns/page-header}}
 
+      {{!-- Roles & the New role modal share this Alpine state so a created role lands in the list and
+            gets selected. Demo only — nothing persists across a refresh. --}}
+      <div x-data="{
+        active: 'admin', name: '', base: 'blank', seq: 0, reachLoc: 'all', reachType: 'all',
+        roles: [
+          { id:'admin',   name:'Talk Admin',       sub:'Setup only',              people:4, kind:'System Default', reach:true, builtin:true },
+          { id:'manager', name:'Talk Manager',     sub:'All incidents in scope',  people:4, kind:'System Default', reach:true, builtin:true, perms:{ h1:true, h2:true, h3:true, c1:true, c2:true } },
+          { id:'im',      name:'Incident Manager', sub:'Only assigned incidents', people:1, kind:'System Default', reach:true, builtin:true, perms:{ h1:true, h2:true, h3:false, c1:true, c2:false } }
+        ],
+        get custom() { return this.roles.filter(r => !r.builtin); },
+        get current() { return this.roles.find(r => r.id === this.active); },
+        subFor(b) { return b==='manager' ? 'All incidents in scope' : b==='im' ? 'Only assigned incidents' : b==='admin' ? 'Setup only' : 'Reach not set'; },
+        basePerms(b) { return b==='manager' ? { h1:true, h2:true, h3:true, c1:true, c2:true } : b==='im' ? { h1:true, h2:true, h3:false, c1:true, c2:false } : { h1:false, h2:false, h3:false, c1:false, c2:false }; },
+        permCount(r) { return r && r.perms ? Object.values(r.perms).filter(Boolean).length : 0; },
+        create() {
+          const nm = this.name.trim(); if (!nm) return;
+          const id = 'c' + (++this.seq);
+          const reach = this.base !== 'blank' && this.base !== 'admin';
+          this.roles.push({ id, name: nm, sub: this.subFor(this.base), people: 0, kind:'Custom role', reach, builtin:false, perms: this.basePerms(this.base) });
+          this.active = id;
+          toast({ title:'Role created', message: reach ? (nm + ' · switch its permissions on') : (nm + ' · give it a reach next'), tone:'success' });
+          this.name = ''; this.base = 'blank';
+        },
+        openReach() { if (!this.current) return; this.reachLoc = 'all'; this.reachType = 'all'; this.$dispatch('dialog:open', 'add-reach'); },
+        saveReach() {
+          const r = this.current; if (!r) return;
+          const both = this.reachLoc==='all' && this.reachType==='all';
+          r.reach = true;
+          r.sub = both ? 'All incidents in scope' : ((this.reachLoc==='all' ? 'All locations' : 'Specific locations') + ' · ' + (this.reachType==='all' ? 'all types' : 'specific types'));
+          if (!r.perms) r.perms = this.basePerms('blank');
+          toast({ title:'Reach added', message: r.name + ' can now be given permissions', tone:'success' });
+        }
+      }">
       <div class="grid gap-6 lg:grid-cols-[19rem_minmax(0,1fr)] items-start">
         {{!-- Left: the roles people can hold --}}
         <div class="card" style="padding:0.5rem">
           <p class="px-3 pt-2 pb-1 type-label text-ink-3">Roles people hold</p>
-          {{> talk/role-item icon="shield-check" name="Talk Admin" sub="Setup only" count="4" active=true}}
-          {{> talk/role-item icon="users" name="Talk Manager" sub="All incidents in scope" count="4"}}
-          {{> talk/role-item icon="urgent" name="Incident Manager" sub="Only assigned incidents" count="1"}}
+          {{!-- Built-in holdable roles — now selectable --}}
+          <button type="button" @click="active='admin'" :aria-current="active==='admin' ? 'true' : null" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-left transition-colors" :class="active==='admin' ? 'bg-[var(--ds-accent-soft)]' : 'hover:bg-[var(--ds-surface-2)]'">
+            <span class="grid place-items-center size-8 rounded-md shrink-0 [&>svg]:size-4" :class="active==='admin' ? 'bg-[var(--ds-accent)] text-white' : 'bg-[var(--ds-surface-2)] text-ink-3'">{{icon "shield-check"}}</span>
+            <span class="min-w-0 flex-1"><span class="block font-medium text-ink truncate">Talk Admin</span><span class="block type-small text-ink-3 truncate">Setup only</span></span>
+            <span class="flex items-center gap-1 type-small text-ink-3 shrink-0 [&>svg]:size-3.5">{{icon "users"}}4</span>
+          </button>
+          <button type="button" @click="active='manager'" :aria-current="active==='manager' ? 'true' : null" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-left transition-colors" :class="active==='manager' ? 'bg-[var(--ds-accent-soft)]' : 'hover:bg-[var(--ds-surface-2)]'">
+            <span class="grid place-items-center size-8 rounded-md shrink-0 [&>svg]:size-4" :class="active==='manager' ? 'bg-[var(--ds-accent)] text-white' : 'bg-[var(--ds-surface-2)] text-ink-3'">{{icon "users"}}</span>
+            <span class="min-w-0 flex-1"><span class="block font-medium text-ink truncate">Talk Manager</span><span class="block type-small text-ink-3 truncate">All incidents in scope</span></span>
+            <span class="flex items-center gap-1 type-small text-ink-3 shrink-0 [&>svg]:size-3.5">{{icon "users"}}4</span>
+          </button>
+          <button type="button" @click="active='im'" :aria-current="active==='im' ? 'true' : null" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-left transition-colors" :class="active==='im' ? 'bg-[var(--ds-accent-soft)]' : 'hover:bg-[var(--ds-surface-2)]'">
+            <span class="grid place-items-center size-8 rounded-md shrink-0 [&>svg]:size-4" :class="active==='im' ? 'bg-[var(--ds-accent)] text-white' : 'bg-[var(--ds-surface-2)] text-ink-3'">{{icon "urgent"}}</span>
+            <span class="min-w-0 flex-1"><span class="block font-medium text-ink truncate">Incident Manager</span><span class="block type-small text-ink-3 truncate">Only assigned incidents</span></span>
+            <span class="flex items-center gap-1 type-small text-ink-3 shrink-0 [&>svg]:size-3.5">{{icon "users"}}1</span>
+          </button>
+          {{!-- Custom roles created from the New role modal land here --}}
+          <template x-for="r in custom" :key="r.id">
+            <button type="button" @click="active=r.id" :aria-current="active===r.id ? 'true' : null" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-left transition-colors" :class="active===r.id ? 'bg-[var(--ds-accent-soft)]' : 'hover:bg-[var(--ds-surface-2)]'">
+              <span class="grid place-items-center size-8 rounded-md shrink-0 [&>svg]:size-4" :class="active===r.id ? 'bg-[var(--ds-accent)] text-white' : 'bg-[var(--ds-surface-2)] text-ink-3'">{{icon "shield-check"}}</span>
+              <span class="min-w-0 flex-1"><span class="block font-medium text-ink truncate" x-text="r.name"></span><span class="block type-small text-ink-3 truncate" x-text="r.sub"></span></span>
+              <span class="flex items-center gap-1 type-small text-ink-3 shrink-0 [&>svg]:size-3.5" x-show="r.people > 0">{{icon "users"}}<span x-text="r.people"></span></span>
+            </button>
+          </template>
           <p class="px-3 pt-3 pb-1 type-label text-ink-3">Everyone else on an incident</p>
           {{> talk/role-item icon="user" name="Reporter" sub="Everyone who reports"}}
           {{> talk/role-item icon="user-check" name="Talker (Full Access)" sub="Added with full access"}}
@@ -30,8 +84,9 @@
           {{> talk/role-item icon="user-question" name="Guest" sub="Guests"}}
         </div>
 
-        {{!-- Right: the selected role's permissions --}}
-        <div class="card" style="padding:0">
+        {{!-- Right: the selected role's permissions. Talk Admin has the full matrix; other roles
+              (built-in or newly created) show a lighter panel that guides reach + permission setup. --}}
+        <div class="card" style="padding:0" x-show="active==='admin'">
           <div class="card-header">
             <div class="flex items-center gap-3 min-w-0">
               <span class="grid place-items-center size-10 rounded-md bg-[var(--ds-accent-soft)] text-[var(--ds-accent-ink)] shrink-0 [&>svg]:size-5">{{icon "shield-check"}}</span>
@@ -119,6 +174,79 @@
             </div>
           </div>
         </div>
+
+        {{!-- Generic panel: shown for any role other than Talk Admin (Talk Manager, Incident Manager,
+              and freshly created custom roles). Reflects whether the role has a reach yet. --}}
+        <div class="card" style="padding:0" x-show="active!=='admin'" x-cloak>
+          <div class="card-header">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="grid place-items-center size-10 rounded-md bg-[var(--ds-accent-soft)] text-[var(--ds-accent-ink)] shrink-0 [&>svg]:size-5">{{icon "shield-check"}}</span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h2 class="card-title" x-text="current && current.name"></h2>
+                  <span class="badge badge-outline" x-text="current && current.kind"></span>
+                </div>
+                <p class="type-small text-ink-3 flex items-center gap-3 mt-0.5">
+                  <span class="flex items-center gap-1 [&>svg]:size-3.5">{{icon "key"}}<span x-text="current && current.sub"></span></span>
+                  <span class="flex items-center gap-1 [&>svg]:size-3.5">{{icon "users"}}<span x-text="current && (current.people + (current.people===1 ? ' person' : ' people'))"></span></span>
+                </p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" class="btn btn-secondary btn-sm">{{icon "plus"}}<span>Add a reach</span></button>
+              <button type="button" class="btn btn-ghost btn-icon btn-sm" aria-label="More actions">{{icon "dots-vertical"}}</button>
+            </div>
+          </div>
+
+          {{!-- No reach yet (a blank custom role) --}}
+          <div class="p-5" x-show="current && !current.reach">
+            <div class="rounded-lg border border-line bg-surface-2 p-6 text-center">
+              <span class="grid place-items-center size-11 rounded-full bg-surface text-ink-3 mx-auto [&>svg]:size-5">{{icon "route"}}</span>
+              <p class="font-medium text-ink mt-3">No reach yet</p>
+              <p class="type-small text-ink-3 mt-1 max-w-sm mx-auto">Give this role the locations and incident types it covers. Until it has a reach, incident-handling and collaboration stay off — and every other permission starts off too.</p>
+              <button type="button" class="btn btn-primary btn-sm mt-4" @click="openReach()">{{icon "plus"}}<span>Add a reach</span></button>
+            </div>
+          </div>
+
+          {{!-- Has a reach: show its reach and the switches it unlocks. --}}
+          <template x-if="current && current.reach && current.perms">
+          <div>
+            <div class="px-5 pt-4">
+              <div class="flex items-center justify-between gap-3 rounded-md border border-line bg-surface-2 px-3 py-2.5">
+                <p class="flex items-center gap-2 type-small text-ink-2 min-w-0 [&>svg]:size-[1.125rem] [&>svg]:text-ink-3 [&>svg]:shrink-0">{{icon "route"}}<span class="truncate">Reach — <b class="font-medium text-ink" x-text="current.sub.toLowerCase()"></b></span></p>
+                <button type="button" class="btn btn-ghost btn-sm shrink-0" @click="openReach()">{{icon "pencil"}}<span>Edit</span></button>
+              </div>
+
+              <div class="flex items-center justify-between type-small mt-5 mb-1.5">
+                <span class="font-medium text-ink">Permissions on</span>
+                <span class="text-ink-3"><span x-text="permCount(current)"></span> of 5</span>
+              </div>
+              <div class="h-1.5 rounded-full bg-[var(--ds-line)] overflow-hidden"><div class="h-full rounded-full bg-[var(--ds-accent)] transition-[width]" :style="'width:' + (permCount(current) / 5 * 100) + '%'"></div></div>
+            </div>
+
+            <div class="px-5 pb-1">
+              {{!-- Handle incidents --}}
+              <div class="py-4 border-b border-[var(--ds-line)]">
+                <h3 class="flex items-center gap-2 font-semibold text-ink mb-3 [&>svg]:size-4 [&>svg]:text-ink-3">{{icon "urgent"}}<span>Handle incidents</span><span class="type-small font-normal text-ink-3"><span x-text="[current.perms.h1, current.perms.h2, current.perms.h3].filter(Boolean).length"></span>/3</span></h3>
+                <div class="grid gap-x-8 gap-y-3 sm:grid-cols-2">
+                  <div class="switch-row"><button type="button" class="switch" role="switch" :aria-checked="current.perms.h1 ? 'true' : 'false'" @click="current.perms.h1 = !current.perms.h1" aria-label="View assigned incidents"></button><span class="check-text"><label class="cursor-pointer" @click="current.perms.h1 = !current.perms.h1">View assigned incidents</label><span class="check-desc">See incidents within the role's reach</span></span></div>
+                  <div class="switch-row"><button type="button" class="switch" role="switch" :aria-checked="current.perms.h2 ? 'true' : 'false'" @click="current.perms.h2 = !current.perms.h2" aria-label="Act on incidents"></button><span class="check-text"><label class="cursor-pointer" @click="current.perms.h2 = !current.perms.h2">Act on incidents</label><span class="check-desc">Acknowledge, update and resolve</span></span></div>
+                  <div class="switch-row"><button type="button" class="switch" role="switch" :aria-checked="current.perms.h3 ? 'true' : 'false'" @click="current.perms.h3 = !current.perms.h3" aria-label="Reassign"></button><span class="check-text"><label class="cursor-pointer" @click="current.perms.h3 = !current.perms.h3">Reassign</label><span class="check-desc">Hand an incident to another manager</span></span></div>
+                </div>
+              </div>
+
+              {{!-- Collaboration --}}
+              <div class="py-4">
+                <h3 class="flex items-center gap-2 font-semibold text-ink mb-3 [&>svg]:size-4 [&>svg]:text-ink-3">{{icon "message-2"}}<span>Collaboration</span><span class="type-small font-normal text-ink-3"><span x-text="[current.perms.c1, current.perms.c2].filter(Boolean).length"></span>/2</span></h3>
+                <div class="grid gap-x-8 gap-y-3 sm:grid-cols-2">
+                  <div class="switch-row"><button type="button" class="switch" role="switch" :aria-checked="current.perms.c1 ? 'true' : 'false'" @click="current.perms.c1 = !current.perms.c1" aria-label="Chat and sessions"></button><span class="check-text"><label class="cursor-pointer" @click="current.perms.c1 = !current.perms.c1">Chat and sessions</label><span class="check-desc">Post messages, start a meeting or screen share</span></span></div>
+                  <div class="switch-row"><button type="button" class="switch" role="switch" :aria-checked="current.perms.c2 ? 'true' : 'false'" @click="current.perms.c2 = !current.perms.c2" aria-label="Invite guests"></button><span class="check-text"><label class="cursor-pointer" @click="current.perms.c2 = !current.perms.c2">Invite guests</label><span class="check-desc">Bring in someone from outside the team</span></span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          </template>
+        </div>
       </div>
 
       {{!-- New role: opened from the page-header's "New role" button. Name the role and choose which
@@ -127,29 +255,83 @@
       {{#> components/modal dialog="new-role" title="New role"
             desc="Name it and pick a starting point. You'll set its reach and permissions next."
             confirm="Create role"
-            onConfirm="toast({ title: 'Role created', message: 'Give it a reach, then switch its permissions on', tone: 'success' })"}}
-        <form class="grid gap-5" @submit.prevent>
-          {{> components/field id="role-name" label="Role name" placeholder="e.g. Support Lead" required=true
-                hint="People will see this where roles are listed and given out."}}
+            onConfirm="create()"}}
+        <form class="grid gap-5" @submit.prevent="create(); hide()">
+          <div class="field">
+            <label class="label" for="role-name">Role name<span class="req" aria-hidden="true">*</span></label>
+            <input class="input" id="role-name" type="text" x-model.trim="name" placeholder="e.g. Support Lead" required aria-describedby="role-name-hint" />
+            <p class="hint" id="role-name-hint">People will see this where roles are listed and given out.</p>
+          </div>
 
           <fieldset class="fieldset">
             <legend class="label">Start from</legend>
             <p class="hint mb-2">Copy an existing role's switches as a starting point, or begin with everything off. You can change any switch afterwards.</p>
             <div class="grid gap-2">
-              {{> components/radio id="base-blank" name="role-base" value="blank" checked=true
-                    label="A blank role" desc="Every permission starts off."}}
-              {{> components/radio id="base-manager" name="role-base" value="manager"
-                    label="Based on Talk Manager" desc="All incidents in scope."}}
-              {{> components/radio id="base-im" name="role-base" value="im"
-                    label="Based on Incident Manager" desc="Only assigned incidents."}}
-              {{> components/radio id="base-admin" name="role-base" value="admin"
-                    label="Based on Talk Admin" desc="Setup only — no incident handling."}}
+              <label class="check" for="base-blank"><input type="radio" class="radio" id="base-blank" name="role-base" value="blank" x-model="base" /><span class="check-text"><span>A blank role</span><span class="check-desc">Every permission starts off.</span></span></label>
+              <label class="check" for="base-manager"><input type="radio" class="radio" id="base-manager" name="role-base" value="manager" x-model="base" /><span class="check-text"><span>Based on Talk Manager</span><span class="check-desc">All incidents in scope.</span></span></label>
+              <label class="check" for="base-im"><input type="radio" class="radio" id="base-im" name="role-base" value="im" x-model="base" /><span class="check-text"><span>Based on Incident Manager</span><span class="check-desc">Only assigned incidents.</span></span></label>
+              <label class="check" for="base-admin"><input type="radio" class="radio" id="base-admin" name="role-base" value="admin" x-model="base" /><span class="check-text"><span>Based on Talk Admin</span><span class="check-desc">Setup only — no incident handling.</span></span></label>
             </div>
           </fieldset>
 
           <p class="rounded-md border border-line bg-surface-2 p-3 type-small text-ink-2 flex items-start gap-2 [&>svg]:size-[1.125rem] [&>svg]:text-ink-3 [&>svg]:mt-0.5 [&>svg]:shrink-0">{{icon "route"}}<span>Incident-handling and collaboration switches turn on only once you give the role a <b class="font-medium text-ink">reach</b> — the locations and incident types it covers. Add that on the role after it's created.</span></p>
         </form>
       {{/components/modal}}
+
+      {{!-- Add a reach: define the selected role's reach (locations × incident types). Saving it turns
+            on the incident-handling and collaboration switches. --}}
+      {{#> components/modal dialog="add-reach" size="lg" title="Add a reach"
+            desc="Pick the locations and incident types this role covers. A reach is what makes incident-handling available."
+            confirm="Save reach" onConfirm="saveReach()"}}
+        <div class="grid gap-6">
+          {{!-- Locations --}}
+          <section>
+            <div class="flex items-center gap-2 [&>svg]:size-[1.125rem] [&>svg]:text-ink-3">{{icon "map-pin"}}<h3 class="font-semibold text-ink">Locations</h3></div>
+            <p class="type-small text-ink-3 mt-0.5 mb-3">Which locations’ incidents can this role work on?</p>
+            <div class="segmented mb-3" role="group" aria-label="Location scope">
+              <button type="button" @click="reachLoc='all'" :aria-pressed="(reachLoc==='all').toString()">{{icon "world"}}<span>All locations</span></button>
+              <button type="button" @click="reachLoc='specific'" :aria-pressed="(reachLoc==='specific').toString()">{{icon "map-pin"}}<span>Specific locations</span></button>
+            </div>
+            <p x-show="reachLoc==='all'" class="flex items-center gap-1.5 type-small text-ink-2 [&>svg]:size-4 [&>svg]:text-ink-3">{{icon "circle-check"}}Every location, including ones added later.</p>
+            <div x-show="reachLoc==='specific'" x-collapse>
+              <p class="type-small text-ink-3 mb-2">Pick the locations it covers:</p>
+              <div class="flex flex-wrap gap-2">
+                {{> talk/scope-chip label="BT24 Account"}}
+                {{> talk/scope-chip label="BT24 HR"}}
+                {{> talk/scope-chip label="BT24 Reports"}}
+                {{> talk/scope-chip label="BT24 Watch"}}
+                {{> talk/scope-chip label="BT24 Works"}}
+                {{> talk/scope-chip label="UAT Talk24 Widget"}}
+              </div>
+            </div>
+          </section>
+
+          <hr class="border-t border-[var(--ds-line)]" />
+
+          {{!-- Incident types --}}
+          <section>
+            <div class="flex items-center gap-2 [&>svg]:size-[1.125rem] [&>svg]:text-ink-3">{{icon "tags"}}<h3 class="font-semibold text-ink">Incident types</h3></div>
+            <p class="type-small text-ink-3 mt-0.5 mb-3">Which kinds of incidents can it handle?</p>
+            <div class="segmented mb-3" role="group" aria-label="Incident type scope">
+              <button type="button" @click="reachType='all'" :aria-pressed="(reachType==='all').toString()">{{icon "stack-2"}}<span>All types</span></button>
+              <button type="button" @click="reachType='specific'" :aria-pressed="(reachType==='specific').toString()">{{icon "tags"}}<span>Specific types</span></button>
+            </div>
+            <p x-show="reachType==='all'" class="flex items-center gap-1.5 type-small text-ink-2 [&>svg]:size-4 [&>svg]:text-ink-3">{{icon "circle-check"}}Every incident type, including ones added later.</p>
+            <div x-show="reachType==='specific'" x-collapse>
+              {{#> talk/scope-group label="Technical Issue"}}
+                {{> talk/scope-chip label="App down or not loading"}}
+                {{> talk/scope-chip label="App slow"}}
+                {{> talk/scope-chip label="Error when saving"}}
+              {{/talk/scope-group}}
+              {{#> talk/scope-group label="Access and Accounts" last=true}}
+                {{> talk/scope-chip label="Cannot sign in"}}
+                {{> talk/scope-chip label="Role or permission change"}}
+              {{/talk/scope-group}}
+            </div>
+          </section>
+        </div>
+      {{/components/modal}}
+      </div>
     </main>
   </div>
   {{> components/toast-region}}
