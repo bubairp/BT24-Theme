@@ -14,14 +14,15 @@
     <main id="main" class="app-content" tabindex="-1">
       {{> talk/crumbs page="INC-718CE7" parent="Incidents" parentHref="incidents.html"}}
 
-      {{!-- Record header: id · title, status/severity/SLA badges, and the Follow up / More menus.
+      {{!-- Record header: design-system page-header (title block) carrying the id · title, the
+            status/severity/SLA badges, and the Follow up / More menus on the right.
             Red inset edge marks this as a live SEV1 critical. --}}
-      <div class="card mb-6 shadow-[inset_4px_0_0_0_var(--ds-danger)]" style="padding:1rem 1.25rem">
-        <div class="flex items-start justify-between gap-4 flex-wrap">
-          <div class="min-w-0">
-            <div class="flex items-center gap-2 flex-wrap">
+      <section class="page-header mb-6 shadow-[inset_4px_0_0_0_var(--ds-danger)]" aria-labelledby="page-title">
+        <div class="page-header-main">
+          <div class="page-header-text">
+            <div class="page-header-title">
               <span class="type-id text-ink-3">INC-718CE7</span>
-              <h1 class="type-heading font-semibold text-ink">Backlog page is not opening</h1>
+              <h1 id="page-title">Backlog page is not opening</h1>
             </div>
             <div class="flex items-center gap-x-2 gap-y-1 flex-wrap mt-2 type-small">
               {{> components/badge label="Assigned" tone="accent" dot="info"}}
@@ -31,7 +32,7 @@
               <span class="inline-flex items-center gap-1 text-ink-3"><span class="size-1.5 rounded-full" style="background:var(--ds-success)"></span>Live</span>
             </div>
           </div>
-          <div class="flex items-center gap-2 shrink-0">
+          <div class="page-header-actions">
             {{!-- Follow up --}}
             <div class="dropdown" x-data="dropdown">
               <button type="button" class="btn btn-primary" x-bind="trigger">{{icon "bell"}}<span>Follow up</span>{{icon "chevron-down"}}</button>
@@ -49,7 +50,7 @@
             </div>
           </div>
         </div>
-      </div>
+      </section>
 
       {{#> components/tabs active="overview" class="mt-6"}}
         {{#> components/tablist label="Incident record"}}
@@ -62,45 +63,39 @@
 
         {{!-- OVERVIEW --}}
         {{#> components/tabpanel id="overview" class="pt-6"}}
-          {{!-- Status stepper: Reported done, now Open and assigned. --}}
+          {{!-- Status stepper: Reported done, now Open and assigned. Labels sit in normal flow under
+                each node; the connectors use mt-4 to meet the 2rem node's centre, so nothing overlaps
+                and the row grows with its content. --}}
           <div class="card mb-6">
-            <ol class="flex items-center pt-7 pb-14 px-12" aria-label="Incident status: step 2 of 4, Open">
-              <li class="relative flex justify-center shrink-0">
+            <ol class="flex items-start gap-1 sm:gap-2 px-3 sm:px-6 py-6" aria-label="Incident status: step 2 of 4, Open">
+              {{!-- 1 · Reported — done --}}
+              <li class="flex flex-col items-center text-center w-20 sm:w-28 shrink-0">
                 <span class="inline-flex items-center justify-center w-8 h-8 rounded-full [&>svg]:size-5" style="background:var(--ds-success);color:var(--ds-success-fg,#fff)">{{icon "check"}}</span>
-                <span class="absolute top-10 left-1/2 -translate-x-1/2 flex flex-col items-center leading-tight w-28 text-center"><span class="type-small font-medium text-ink">Reported</span><span class="type-caption text-ink-3">Yesterday, 16:33</span></span>
+                <span class="type-small font-medium text-ink mt-2 leading-tight">Reported</span>
+                <span class="type-caption text-ink-3 leading-tight">Yesterday, 16:33</span>
               </li>
-              <li class="flex-1 h-0.5 min-w-8 bg-accent mx-2" aria-hidden="true"></li>
-              <li class="relative flex justify-center shrink-0">
+              <li class="flex-1 h-0.5 min-w-4 bg-accent mt-4 rounded-full" aria-hidden="true"></li>
+              {{!-- 2 · Open — current --}}
+              <li class="flex flex-col items-center text-center w-20 sm:w-28 shrink-0" aria-current="step">
                 <span class="inline-flex items-center justify-center w-8 h-8 rounded-full text-small font-semibold bg-accent text-accent-fg ring-4 ring-accent-soft">2</span>
-                <span class="absolute top-10 left-1/2 -translate-x-1/2 flex flex-col items-center leading-tight w-28 text-center"><span class="type-small font-medium text-ink">Open</span><span class="type-caption text-accent-ink">Rohan Singh</span></span>
+                <span class="type-small font-semibold text-ink mt-2 leading-tight">Open</span>
+                <span class="type-caption text-accent-ink leading-tight">Rohan Singh</span>
               </li>
-              <li class="flex-1 h-0.5 min-w-8 bg-line mx-2" aria-hidden="true"></li>
-              <li class="relative flex justify-center shrink-0">
+              <li class="flex-1 h-0.5 min-w-4 bg-line mt-4 rounded-full" aria-hidden="true"></li>
+              {{!-- 3 · Investigating — upcoming --}}
+              <li class="flex flex-col items-center text-center w-20 sm:w-28 shrink-0">
                 <span class="inline-flex items-center justify-center w-8 h-8 rounded-full text-small font-semibold bg-surface border border-line-strong text-ink-3">3</span>
-                <span class="absolute top-10 left-1/2 -translate-x-1/2 flex flex-col items-center leading-tight w-28 text-center"><span class="type-small text-ink-2">Investigating</span><span class="type-caption text-ink-3">To come</span></span>
+                <span class="type-small text-ink-2 mt-2 leading-tight">Investigating</span>
+                <span class="type-caption text-ink-3 leading-tight">To come</span>
               </li>
-              <li class="flex-1 h-0.5 min-w-8 bg-line mx-2" aria-hidden="true"></li>
-              <li class="relative flex justify-center shrink-0">
+              <li class="flex-1 h-0.5 min-w-4 bg-line mt-4 rounded-full" aria-hidden="true"></li>
+              {{!-- 4 · Resolved — upcoming --}}
+              <li class="flex flex-col items-center text-center w-20 sm:w-28 shrink-0">
                 <span class="inline-flex items-center justify-center w-8 h-8 rounded-full text-small font-semibold bg-surface border border-line-strong text-ink-3">4</span>
-                <span class="absolute top-10 left-1/2 -translate-x-1/2 flex flex-col items-center leading-tight w-28 text-center"><span class="type-small text-ink-2">Resolved</span><span class="type-caption text-ink-3">To come</span></span>
+                <span class="type-small text-ink-2 mt-2 leading-tight">Resolved</span>
+                <span class="type-caption text-ink-3 leading-tight">To come</span>
               </li>
             </ol>
-          </div>
-
-          {{!-- Count tiles --}}
-          <div class="grid gap-3 sm:grid-cols-3 mb-6">
-            <button type="button" @click="$dispatch('tabs:select', 'files')" class="card w-full text-left hover:border-[var(--ds-line-strong)] hover:shadow-[var(--ds-shadow-1)] transition-shadow" style="padding:0.75rem 1rem; flex-direction:row; align-items:center; gap:0.75rem">
-              <span class="grid place-items-center size-9 rounded-lg bg-surface-2 text-ink-3 shrink-0 [&>svg]:size-[1.125rem]">{{icon "file-text"}}</span>
-              <p class="flex items-baseline gap-1.5"><span class="type-heading num text-ink leading-none">2</span><span class="type-small text-ink-2">Files</span></p>
-            </button>
-            <button type="button" @click="$dispatch('tabs:select', 'people')" class="card w-full text-left hover:border-[var(--ds-line-strong)] hover:shadow-[var(--ds-shadow-1)] transition-shadow" style="padding:0.75rem 1rem; flex-direction:row; align-items:center; gap:0.75rem">
-              <span class="grid place-items-center size-9 rounded-lg bg-surface-2 text-ink-3 shrink-0 [&>svg]:size-[1.125rem]">{{icon "users"}}</span>
-              <p class="flex items-baseline gap-1.5"><span class="type-heading num text-ink leading-none">3</span><span class="type-small text-ink-2">People</span></p>
-            </button>
-            <button type="button" @click="$dispatch('tabs:select', 'collab')" class="card w-full text-left hover:border-[var(--ds-line-strong)] hover:shadow-[var(--ds-shadow-1)] transition-shadow" style="padding:0.75rem 1rem; flex-direction:row; align-items:center; gap:0.75rem">
-              <span class="grid place-items-center size-9 rounded-lg bg-surface-2 text-ink-3 shrink-0 [&>svg]:size-[1.125rem]">{{icon "video"}}</span>
-              <p class="flex items-baseline gap-1.5"><span class="type-heading num text-ink leading-none">0</span><span class="type-small text-ink-2">Sessions</span></p>
-            </button>
           </div>
 
           <div class="grid gap-6 lg:grid-cols-[2fr_1fr] items-start">
@@ -138,6 +133,19 @@
                   <div class="text-right"><dt class="type-label">SLA due</dt><dd class="text-danger-ink">29 Dec, 20:33</dd></div>
                 </dl>
               {{/components/card}}
+
+              {{!-- Quick links: the attached files, people and sessions — jump straight to the tab. --}}
+              <div class="card" style="padding:0.375rem">
+                <button type="button" @click="$dispatch('tabs:select', 'files')" class="flex items-center gap-3 w-full rounded-md px-2.5 py-2 text-left hover:bg-surface-2 transition-colors [&>svg:first-child]:size-[1.125rem] [&>svg:first-child]:text-ink-3 [&>svg:last-child]:size-4 [&>svg:last-child]:text-ink-3">
+                  {{icon "file-text"}}<span class="type-small text-ink-2 flex-1">Files</span><span class="type-small num font-semibold text-ink">2</span>{{icon "chevron-right"}}
+                </button>
+                <button type="button" @click="$dispatch('tabs:select', 'people')" class="flex items-center gap-3 w-full rounded-md px-2.5 py-2 text-left hover:bg-surface-2 transition-colors [&>svg:first-child]:size-[1.125rem] [&>svg:first-child]:text-ink-3 [&>svg:last-child]:size-4 [&>svg:last-child]:text-ink-3">
+                  {{icon "users"}}<span class="type-small text-ink-2 flex-1">People</span><span class="type-small num font-semibold text-ink">3</span>{{icon "chevron-right"}}
+                </button>
+                <button type="button" @click="$dispatch('tabs:select', 'collab')" class="flex items-center gap-3 w-full rounded-md px-2.5 py-2 text-left hover:bg-surface-2 transition-colors [&>svg:first-child]:size-[1.125rem] [&>svg:first-child]:text-ink-3 [&>svg:last-child]:size-4 [&>svg:last-child]:text-ink-3">
+                  {{icon "video"}}<span class="type-small text-ink-2 flex-1">Sessions</span><span class="type-small num font-semibold text-ink-3">0</span>{{icon "chevron-right"}}
+                </button>
+              </div>
 
               {{#> components/card title="Details"}}
                 <p class="type-label text-ink-3 mb-1">People</p>
