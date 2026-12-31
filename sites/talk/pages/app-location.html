@@ -12,7 +12,7 @@
     <main id="main" class="app-content" tabindex="-1">
       {{> talk/crumbs page="App Location" parent="Setup"}}
       {{#> patterns/page-header title="App Location" plain=true
-            desc="Manage where the report-an-incident widget can be embedded, and activate or deactivate locations."
+            desc="The sites where Talk24 can run. Activate or deactivate a location, and manage its report-an-incident widgets."
             primary="Add location" primaryIcon="plus"}}
       {{/patterns/page-header}}
 
@@ -27,19 +27,19 @@
         <div class="table-wrap">
           <table class="table">
             <caption class="sr-only">Locations</caption>
-            <thead><tr><th scope="col">Name</th><th scope="col">Status</th><th scope="col">Domain URL</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+            <thead><tr><th scope="col">Name</th><th scope="col">Status</th><th scope="col">Domain URL</th><th scope="col"><span class="sr-only">Widgets</span></th></tr></thead>
             <tbody>
-              {{> talk/location-row id="account" name="BT24 Account" domain="portal-account.agile24.net"}}
-              {{> talk/location-row id="hr" name="BT24 HR" domain="portal-hr.agile24.net"}}
-              {{> talk/location-row id="reports" name="BT24 Reports" domain="portal-reports.agile24.net"}}
+              {{> talk/location-row id="account" name="BT24 Account" domain="portal-account.agile24.net" widgets="1"}}
+              {{> talk/location-row id="hr" name="BT24 HR" domain="portal-hr.agile24.net" widgets="1"}}
+              {{> talk/location-row id="reports" name="BT24 Reports" domain="portal-reports.agile24.net" widgets="1"}}
               {{> talk/location-row id="watch" name="BT24 Watch" domain="portal-watch.agile24.net"}}
-              {{> talk/location-row id="works" name="BT24 Works" domain="portal-works.agile24.net"}}
-              {{> talk/location-row id="talk" name="UAT Talk24 Widget" domain="uat-widget.talk24.app"}}
+              {{> talk/location-row id="works" name="BT24 Works" domain="portal-works.agile24.net" widgets="2"}}
+              {{> talk/location-row id="talk" name="UAT Talk24 Widget" domain="uat-widget.talk24.app" widgets="1"}}
             </tbody>
           </table>
         </div>
       </div>
-      <p class="text-ink-3 type-small mt-3">6 locations · all active</p>
+      <p class="text-ink-3 type-small mt-3">6 locations · all active · 6 widgets</p>
     </main>
   </div>
   {{> components/toast-region}}

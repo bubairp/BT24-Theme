@@ -1,5 +1,6 @@
 {{!--
-  One row in the App Location table.   {{> talk/location-row id="works" name="BT24 Works" domain="portal-works.agile24.net"}}
+  One row in the App Location table.   {{> talk/location-row id="works" name="BT24 Works" domain="portal-works.agile24.net" widgets="2"}}
+  widgets  how many widgets this location has (shown on the Manage Widgets button).
 --}}
 <tr>
   <td><b>{{name}}</b></td>
@@ -7,6 +8,10 @@
   <td><a class="link type-id" href="#">{{domain}}</a></td>
   <td class="whitespace-nowrap text-right">
     <button type="button" class="btn btn-ghost btn-sm">{{icon "edit"}}<span>Edit</span></button>
-    <button type="button" class="btn btn-secondary btn-sm">{{icon "code"}}<span>Generate widget</span></button>
+    {{#if widgets}}
+      <a class="btn btn-secondary btn-sm" href="widgets.html?loc={{id}}">{{icon "browser"}}<span>Manage Widgets</span><span class="badge badge-count">{{widgets}}</span></a>
+    {{else}}
+      <a class="btn btn-secondary btn-sm" href="widgets.html?loc={{id}}&new=1">{{icon "code"}}<span>Generate widget</span></a>
+    {{/if}}
   </td>
 </tr>
