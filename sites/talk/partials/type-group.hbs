@@ -3,7 +3,7 @@
      The header sticks under the topbar on scroll; the chevron area collapses the group; the Active
      toggle switches the whole category on/off and cascades to every type inside it (x-data `active`).
      Reuses the same per-parent colour as talk/type-item so each group reads at a glance. --}}
-<section x-data="{ open: true, active: true }">
+<section x-data="{ open: true, active: true }" @types-toggle-all.window="open = $event.detail">
   {{!-- The sticky header must be a direct child of the section (whose height spans the rows),
         so it stays pinned while the group's items scroll past. --}}
   <div class="sticky z-[5] flex items-center gap-2 bg-surface-2 border-b border-line" style="top: var(--ds-topbar-h)">

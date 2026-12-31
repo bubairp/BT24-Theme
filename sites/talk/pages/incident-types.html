@@ -25,6 +25,15 @@
           <option>Data and Reports</option><option>Work and Delivery</option><option>Case Management</option>
           <option>Security and Privacy</option><option>Service</option>
         {{/components/select}}
+
+        {{!-- Expand / collapse every parent group at once. --}}
+        <div class="dropdown ml-auto" x-data="dropdown">
+          <button type="button" class="btn btn-secondary btn-sm" x-bind="trigger">{{icon "list"}}<span>Expand / collapse</span>{{icon "chevron-down"}}</button>
+          <div class="menu menu-end" x-bind="menu" x-cloak>
+            <button type="button" class="menu-item" role="menuitem" @click="$dispatch('types-toggle-all', true)">{{icon "chevrons-down"}} Expand all</button>
+            <button type="button" class="menu-item" role="menuitem" @click="$dispatch('types-toggle-all', false)">{{icon "chevrons-up"}} Collapse all</button>
+          </div>
+        </div>
       </div>
 
       {{!-- Grouped by parent type: each group header sticks under the topbar on scroll and
