@@ -14,7 +14,7 @@
       {{> talk/crumbs page="Widgets" parent="App Location" parentHref="app-location.html" sub="BT24 Works" subHref="app-location.html"}}
       {{#> patterns/page-header title="Widgets · BT24 Works" plain=true
             desc="The report-an-incident widgets embedded on this location's site. Public: anyone, confirmed by email. Private: people signed in to the site, filed at once."
-            primary="New widget" primaryIcon="plus" secondary="Back to App Location" secondaryIcon="arrow-left" secondaryAction="location.href='app-location.html'"}}
+            primary="New widget" primaryIcon="plus" primaryAction="$dispatch('dialog:open', 'new-widget')" secondary="Back to App Location" secondaryIcon="arrow-left" secondaryAction="location.href='app-location.html'"}}
       {{/patterns/page-header}}
 
       <article class="card">
@@ -61,6 +61,40 @@
           <button type="button" class="btn btn-danger">{{icon "ban"}}<span>Revoke</span></button>
         </footer>
       </article>
+
+      {{!-- New widget: opened from the page-header. Name it, choose who can use it, and which of
+            BT24 Works' incident types it offers. Creating it would mint an embed snippet. --}}
+      {{#> components/modal dialog="new-widget" size="lg" title="New widget"
+            desc="Add a report-an-incident widget for BT24 Works. You'll get an embed snippet once it's created."
+            confirm="Create widget"
+            onConfirm="toast({ title: 'Widget created', message: 'Copy its embed snippet onto the site', tone: 'success' })"}}
+        <form class="grid gap-5" @submit.prevent>
+          {{> components/field id="w-name" label="Widget name" placeholder="e.g. Backlog feedback" required=true
+                hint="For your reference here — not shown on the site."}}
+
+          <fieldset class="fieldset">
+            <legend class="label">Who can use it</legend>
+            <div class="grid gap-2">
+              {{> components/radio id="w-public" name="w-visibility" value="public" checked=true
+                    label="Public" desc="Anyone on the site can report; confirmed by email."}}
+              {{> components/radio id="w-private" name="w-visibility" value="private"
+                    label="Private" desc="Only people signed in to the site; filed at once."}}
+            </div>
+          </fieldset>
+
+          <fieldset class="fieldset">
+            <legend class="label">Incident types offered</legend>
+            <p class="hint mb-2">Which kinds of incident this widget lets people report — from BT24 Works' types.</p>
+            <div class="grid gap-2 sm:grid-cols-2">
+              {{> components/checkbox id="wt1" name="w-types" value="milestone" label="Milestone or deadline problem" checked=true}}
+              {{> components/checkbox id="wt2" name="w-types" value="sprint" label="Sprint problem" checked=true}}
+              {{> components/checkbox id="wt3" name="w-types" value="task" label="Task or backlog problem" checked=true}}
+              {{> components/checkbox id="wt4" name="w-types" value="workentry" label="Work entry missing or wrong" checked=true}}
+              {{> components/checkbox id="wt5" name="w-types" value="scrum" label="Daily scrum problem"}}
+            </div>
+          </fieldset>
+        </form>
+      {{/components/modal}}
     </main>
   </div>
   {{> components/toast-region}}
